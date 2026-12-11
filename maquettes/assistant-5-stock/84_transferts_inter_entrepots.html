@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>GID — Transferts inter-entrepôts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/maquette.css">
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand"><div class="logo">G</div><div><div class="name">GID</div><div class="sub">Gestion &amp; Inclusion Digitale</div></div></div>
+    <nav class="nav">
+      <div class="group">Pilotage</div>
+      <a href="#"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>Tableau de bord</a>
+      <a href="#"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>Portefeuille</a>
+      <a href="#"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg>Opérations</a>
+      <a href="#"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>Visites</a>
+      <div class="group">Stock</div>
+      <a href="#"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>Tableau de bord</a>
+      <a href="#"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>Articles</a>
+      <a href="#"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01"/><path d="M16 6h.01"/><path d="M12 6h.01"/><path d="M12 10h.01"/><path d="M12 14h.01"/><path d="M16 10h.01"/><path d="M16 14h.01"/><path d="M8 10h.01"/><path d="M8 14h.01"/></svg>Entrepôts</a>
+      <a href="#"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>Mouvements</a>
+      <a href="#" class="active"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>Transferts</a>
+      <a href="#"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>Commandes</a>
+      <a href="#"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg>Inventaires</a>
+      <div class="group">Administration</div>
+      <a href="#"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Utilisateurs</a>
+      <a href="#"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>Rapports</a>
+      <a href="#"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 1v2m0 18v2M4.2 4.2l1.4 1.4m12.8 12.8 1.4 1.4M1 12h2m18 0h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/></svg>Paramètres</a>
+      <a href="#"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Sécurité</a>
+    </nav>
+    <div class="foot">GID v2.0 · Module M — Stock</div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>Rechercher un client, un reçu, un article…</div>
+      <span class="scope"><span class="flag tg"></span>Togo<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></span>
+      <div class="bell"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="dot"></span></div>
+      <div class="userbox"><div class="avatar">KA</div><div><div class="n">Kossi Amegbor</div><div class="r">Comptabilité · Togo</div></div></div>
+    </header>
+
+    <div class="content">
+      <div class="pagehead">
+        <div>
+          <h1>Transferts inter-entrepôts</h1>
+          <p>Demandé → en transit → reçu (ou écart). Le stock « en transit » n'est ni disponible au départ ni reçu à l'arrivée.</p>
+        </div>
+        <button class="btn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>Nouveau transfert</button>
+      </div>
+
+      <!-- Assistant de création -->
+      <div class="card" style="margin-bottom:16px">
+        <div class="ch"><h3>Créer un transfert</h3><div class="sub">Le stock « en transit » n'est ni disponible au départ ni reçu à l'arrivée</div></div>
+        <div class="cb">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+            <div class="field"><label>Entrepôt de départ <span style="color:var(--danger)">*</span></label>
+              <select class="select"><option>Entrepôt central — Lomé</option><option>Dépôt Agence Lomé Centre</option><option>Dépôt Agence Kara</option><option>Véhicule de livraison 01</option></select></div>
+            <div class="field"><label>Entrepôt d'arrivée <span style="color:var(--danger)">*</span></label>
+              <select class="select"><option>Dépôt Agence Kara</option><option>Dépôt Agence Lomé Centre</option><option>Véhicule de livraison 01</option><option>— Niger : Entrepôt central Niamey (autre pays)</option></select>
+              <div class="hint">Un transfert vers un autre pays exige la validation de la direction (isolation des données).</div></div>
+          </div>
+
+          <div style="font-size:12px;font-weight:600;color:var(--ink-muted);margin-bottom:8px">Articles &amp; quantités (disponible au départ)</div>
+          <div style="display:flex;gap:12px;align-items:flex-end;margin-bottom:10px">
+            <div class="field" style="flex:2;margin:0"><label>Article</label><select class="select"><option>Samsung Galaxy A15 128 Go — dispo 15</option><option>TV LED 43" Full HD — dispo 10</option><option>Riz local 25 kg — dispo 128</option><option>Huile végétale 5 L — dispo 195</option></select></div>
+            <div class="field" style="width:130px;margin:0"><label>Quantité</label><input class="input" type="number" value="5"></div>
+            <div class="field" style="flex:2;margin:0"><label>Numéros de série <span style="font-weight:400;color:var(--ink-subtle)">(article sérialisé)</span></label><input class="input" placeholder="SN3567000020, SN3567000021… — 5/5 saisis"></div>
+            <button class="btn ghost sm">Retirer</button>
+          </div>
+          <button class="btn ghost sm" style="margin-bottom:14px">+ Ajouter une ligne</button>
+
+          <div class="field"><label>Motif <span style="color:var(--danger)">*</span></label>
+            <textarea class="input" rows="2" placeholder="Ex. Réapprovisionnement agence Kara avant fêtes"></textarea>
+            <div class="hint">Obligatoire — entre au journal d'audit.</div></div>
+
+          <div style="display:flex;gap:8px">
+            <button class="btn">Créer le transfert</button>
+            <button class="btn ghost">Annuler</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Règle inter-pays -->
+      <div class="notice danger" style="margin-bottom:16px">
+        <b>Transfert entre pays bloqué :</b> si le départ et l'arrivée sont dans deux pays différents, la création est impossible sans validation de la direction — l'isolation des données (section A) l'exige.
+      </div>
+
+      <div class="card">
+        <div class="cb" style="display:flex;gap:10px;align-items:center">
+          <select class="select" style="width:auto"><option>Tous les entrepôts</option><option>Central Lomé</option><option>Agence Lomé</option><option>Agence Kara</option></select>
+          <span style="font-size:12px;color:var(--ink-subtle)">4 transferts · Togo</span>
+        </div>
+      </div>
+
+      <!-- Cartes transferts -->
+      <div style="display:flex;flex-direction:column;gap:12px;margin-top:12px">
+        <div class="card"><div class="cb">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
+            <div>
+              <div style="display:flex;align-items:center;gap:8px"><span class="num" style="font-weight:700">TRF-2026-021</span><span class="badge blue">En transit</span></div>
+              <div style="font-size:13px;color:var(--ink-muted);margin-top:4px">Entrepôt central — Lomé → Dépôt Agence Kara</div>
+              <div style="font-size:11.5px;color:var(--ink-subtle);margin-top:2px">Réapprovisionnement agence Kara avant fêtes · demandé par Kossi Amegbor le 09/12/2026</div>
+              <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap">
+                <span class="chip" style="cursor:default">Huile végétale 5 L × 30</span>
+                <span class="chip" style="cursor:default">Riz local 25 kg × 40</span>
+              </div>
+            </div>
+          </div>
+          <div style="display:flex;gap:4px;margin-top:14px;align-items:center">
+            <div style="flex:1;display:flex;flex-direction:column;gap:4px"><div style="height:5px;border-radius:99px;background:var(--action)"></div><span style="font-size:10px;color:var(--ink)">Demandé</span></div>
+            <div style="flex:1;display:flex;flex-direction:column;gap:4px"><div style="height:5px;border-radius:99px;background:var(--action)"></div><span style="font-size:10px;color:var(--ink);font-weight:600">En transit</span></div>
+            <div style="flex:1;display:flex;flex-direction:column;gap:4px"><div style="height:5px;border-radius:99px;background:#EDF1F7"></div><span style="font-size:10px;color:var(--ink-subtle)">Reçu</span></div>
+            <div style="flex:1;display:flex;flex-direction:column;gap:4px"><div style="height:5px;border-radius:99px;background:#EDF1F7"></div><span style="font-size:10px;color:var(--ink-subtle)">Écart</span></div>
+          </div>
+        </div></div>
+
+        <div class="card"><div class="cb">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
+            <div>
+              <div style="display:flex;align-items:center;gap:8px"><span class="num" style="font-weight:700">TRF-2026-022</span><span class="badge grey">Demandé</span></div>
+              <div style="font-size:13px;color:var(--ink-muted);margin-top:4px">Dépôt Agence Lomé Centre → Entrepôt central — Lomé</div>
+              <div style="font-size:11.5px;color:var(--ink-subtle);margin-top:2px">Retour excédent frigos agence vers central · demandé par Afi Mensah le 12/12/2026</div>
+              <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap">
+                <span class="chip" style="cursor:default">Réfrigérateur 300 L × 1 · SN FR26TO00007</span>
+              </div>
+            </div>
+          </div>
+          <div style="display:flex;gap:4px;margin-top:14px;align-items:center">
+            <div style="flex:1;display:flex;flex-direction:column;gap:4px"><div style="height:5px;border-radius:99px;background:var(--action)"></div><span style="font-size:10px;color:var(--ink);font-weight:600">Demandé</span></div>
+            <div style="flex:1;display:flex;flex-direction:column;gap:4px"><div style="height:5px;border-radius:99px;background:#EDF1F7"></div><span style="font-size:10px;color:var(--ink-subtle)">En transit</span></div>
+            <div style="flex:1;display:flex;flex-direction:column;gap:4px"><div style="height:5px;border-radius:99px;background:#EDF1F7"></div><span style="font-size:10px;color:var(--ink-subtle)">Reçu</span></div>
+            <div style="flex:1;display:flex;flex-direction:column;gap:4px"><div style="height:5px;border-radius:99px;background:#EDF1F7"></div><span style="font-size:10px;color:var(--ink-subtle)">Écart</span></div>
+          </div>
+        </div></div>
+
+        <div class="card"><div class="cb">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
+            <div>
+              <div style="display:flex;align-items:center;gap:8px"><span class="num" style="font-weight:700">TRF-2026-018</span><span class="badge red">Écart</span></div>
+              <div style="font-size:13px;color:var(--ink-muted);margin-top:4px">Entrepôt central — Lomé → Dépôt Agence Lomé Centre</div>
+              <div style="font-size:11.5px;color:var(--ink-subtle);margin-top:2px">Transfert téléphones · demandé par Yao Atari le 28/11/2026 · <b>1 unité manquante à la réception</b></div>
+              <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap">
+                <span class="chip" style="cursor:default">Samsung Galaxy A15 × 6</span>
+              </div>
+            </div>
+          </div>
+          <div style="display:flex;gap:4px;margin-top:14px;align-items:center">
+            <div style="flex:1;display:flex;flex-direction:column;gap:4px"><div style="height:5px;border-radius:99px;background:var(--action)"></div><span style="font-size:10px;color:var(--ink)">Demandé</span></div>
+            <div style="flex:1;display:flex;flex-direction:column;gap:4px"><div style="height:5px;border-radius:99px;background:var(--action)"></div><span style="font-size:10px;color:var(--ink)">En transit</span></div>
+            <div style="flex:1;display:flex;flex-direction:column;gap:4px"><div style="height:5px;border-radius:99px;background:var(--danger)"></div><span style="font-size:10px;color:var(--ink);font-weight:600">Écart</span></div>
+            <div style="flex:1;display:flex;flex-direction:column;gap:4px"><div style="height:5px;border-radius:99px;background:#EDF1F7"></div><span style="font-size:10px;color:var(--ink-subtle)">Reçu</span></div>
+          </div>
+        </div></div>
+
+        <div class="card"><div class="cb">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
+            <div>
+              <div style="display:flex;align-items:center;gap:8px"><span class="num" style="font-weight:700">TRF-2026-019</span><span class="badge green">Reçu</span></div>
+              <div style="font-size:13px;color:var(--ink-muted);margin-top:4px">Entrepôt central — Lomé → Dépôt Agence Lomé Centre</div>
+              <div style="font-size:11.5px;color:var(--ink-subtle);margin-top:2px">Réappro riz et huile agence Lomé · demandé par Mawuli Dekpo le 03/12/2026 · réceptionné par Afi Mensah</div>
+              <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap">
+                <span class="chip" style="cursor:default">Riz local 25 kg × 45</span>
+                <span class="chip" style="cursor:default">Huile végétale 5 L × 90</span>
+              </div>
+            </div>
+          </div>
+          <div style="display:flex;gap:4px;margin-top:14px;align-items:center">
+            <div style="flex:1;display:flex;flex-direction:column;gap:4px"><div style="height:5px;border-radius:99px;background:var(--action)"></div><span style="font-size:10px;color:var(--ink)">Demandé</span></div>
+            <div style="flex:1;display:flex;flex-direction:column;gap:4px"><div style="height:5px;border-radius:99px;background:var(--action)"></div><span style="font-size:10px;color:var(--ink)">En transit</span></div>
+            <div style="flex:1;display:flex;flex-direction:column;gap:4px"><div style="height:5px;border-radius:99px;background:var(--action)"></div><span style="font-size:10px;color:var(--ink);font-weight:600">Reçu</span></div>
+            <div style="flex:1;display:flex;flex-direction:column;gap:4px"><div style="height:5px;border-radius:99px;background:#EDF1F7"></div><span style="font-size:10px;color:var(--ink-subtle)">Écart</span></div>
+          </div>
+        </div></div>
+      </div>
+
+      <div class="footer-note"><span>Demandeur puis réceptionnaire — le transfert entre pays exige la validation direction</span><span>GID · Module M</span></div>
+    </div>
+  </div>
+</div>
+</body>
+</html>
