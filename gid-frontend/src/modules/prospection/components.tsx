@@ -8,6 +8,7 @@ import { countryOf } from '@/data/store';
 import { cn } from '@/lib/cn';
 import { Logo } from '@/components/layout/Logo';
 import { SyncBanner } from './SyncBanner';
+import { hydrateProspection } from './store';
 import type { Etape, Score } from './types';
 import type { SyncStatus } from '@/types/domain';
 import { ETAPE_LABEL, ETAPE_TONE, SCORE_LABEL, SCORE_TONE } from './labels';
@@ -37,8 +38,9 @@ export function RequireProspection({ children }: { children: ReactNode }) {
 
 /** Coque mobile du module : en-tête pays, bandeau de synchro, barre d'onglets en bas (390 px). */
 export function ProspectionLayout() {
-  const { user, country, logout } = useApp();
+  const { user, country, logout, authenticated } = useApp();
   const c = countryOf(country);
+  useEffect(() => { if (authenticated) hydrateProspection(); }, [authenticated]);
   return (
     <div className="min-h-screen bg-surface lg:flex">
       <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col bg-brand text-white lg:flex">

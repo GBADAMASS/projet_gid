@@ -4,27 +4,32 @@ import { Button, Card, Notice, PageHeader, Segmented } from '@/components/ui';
 import { useApp } from '@/context/AppContext';
 import { dateTime } from '@/lib/format';
 import { ProspectSyncBadge } from '../components';
-import { useProspection } from '../store';
+import { pendingOpsCount, syncProspection, useProspection } from '../store';
 import type { SyncStatus } from '@/types/domain';
 
 /**
  * Opérations du commercial & synchronisation (badges par opération).
- * Route interne au module — pas un écran du cahier des charges, en attendant
- * le branchement sur l'outbox du socle (POST /operations/sync).
+ * Route interne au module — la file de reprise hors ligne est gérée
+ * par le store du module (localStorage + rejeu sur /api/prospection).
  */
 export default function OperationsPage() {
   const { online } = useApp();
   const { ops } = useProspection();
   const [f, setF] = useState<'all' | SyncStatus>('all');
+  const [syncing, setSyncing] = useState(false);
   const rows = ops.filter((o) => f === 'all' || o.sync === f);
-  const pending = ops.filter((o) => o.sync !== 'synchronise').length;
+  const pending = ops.filter((o) => o.sync !== 'synchronise').length + pendingOpsCount();
+  const doSync = async () => {
+    setSyncing(true);
+    try { await syncProspection(); } finally { setSyncing(false); }
+  };
 
   return (
     <>
       <PageHeader title="Opérations & synchronisation"
         subtitle="Prospects et visites saisies sur le terrain"
-        actions={<Button size="sm" variant="secondary" className="h-11" icon={<RefreshCw size={15} />} disabled={!online || !pending}>
-          Synchroniser ({pending})
+        actions={<Button size="sm" variant="secondary" className="h-11" icon={<RefreshCw size={15} />} disabled={!online || !pending || syncing} onClick={doSync}>
+          {syncing ? 'Synchronisation…' : `Synchroniser (${pending})`}
         </Button>} />
       {!online && <Notice tone="offline" className="mb-4">Hors ligne : les {pending} opération(s) en attente partiront automatiquement au retour du réseau.</Notice>}
       <Segmented className="mb-4" value={f} onChange={(v) => setF(v as typeof f)}
@@ -43,7 +48,7 @@ export default function OperationsPage() {
           </li>
         ))}
       </ul>
-      <p className="mt-3 text-center text-[11px] text-ink-subtle">La synchronisation réelle est assurée par le socle (file hors ligne de l'application).</p>
+      <p className="mt-3 text-center text-[11px] text-ink-subtle">Les opérations hors ligne sont conservées sur l'appareil et renvoyées automatiquement au retour du réseau.</p>
     </>
   );
 }
