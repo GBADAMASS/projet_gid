@@ -141,11 +141,13 @@ export const LOTS: Lot[] = [
   { id: 'lot-riz-ml', itemId: 'it-ml-riz', code: 'LOT-ML-RIZ-2501', expiry: '2027-08-20', qty: { 'wh-ml-central': 60, 'wh-ml-agence': 20 } },
 ];
 
+const CLIENTS = ['Kossi Agbeko', 'Aïssata Traoré', 'Moussa Issoufou', 'Fatou Diallo', 'Yao Mensah'];
+
 const serials = (itemId: string, wh: string, count: number, prefix: string, start = 1): SerialNumber[] =>
   Array.from({ length: count }, (_, i) => ({
     id: `sn-${itemId}-${i}`, itemId, warehouseId: wh, value: `${prefix}${String(start + i).padStart(6, '0')}`,
     status: i < count - 2 ? 'en_stock' : i === count - 2 ? 'reserve' : 'vendu',
-    clientName: i >= count - 2 ? 'Client existant' : undefined,
+    clientName: i >= count - 2 ? `${CLIENTS[i % CLIENTS.length]} — ${itemId.slice(3, 5).toUpperCase()}-${String(1200 + i).padStart(4, '0')}` : undefined,
   }));
 
 export const SERIALS: SerialNumber[] = [

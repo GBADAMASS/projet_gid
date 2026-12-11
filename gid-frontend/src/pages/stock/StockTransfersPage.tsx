@@ -3,7 +3,7 @@ import { Plus, ShieldAlert } from 'lucide-react';
 import { Badge, Button, Card, CardBody, CardHeader, Field, Input, Notice, PageHeader, Select, Textarea } from '@/components/ui';
 import { TransferBadge, WarehouseFilter } from '@/components/stock';
 import { useApp } from '@/context/AppContext';
-import { STOCK_ITEMS, TRANSFERS, WAREHOUSES, itemById, qtyOf, warehouseById, type Transfer } from '@/data/stock';
+import { STOCK_ITEMS, TRANSFERS, WAREHOUSES, itemById, qtyOf, serialsOf, warehouseById, type Transfer } from '@/data/stock';
 import { date, num } from '@/lib/format';
 import { cn } from '@/lib/cn';
 
@@ -13,15 +13,16 @@ const STEPS = ['Demandé', 'En transit', 'Reçu', 'Écart'];
 export default function StockTransfersPage() {
   const { scope } = useApp();
   const [whFilter, setWhFilter] = useState('');
+  const [created, setCreated] = useState<Transfer[]>([]);
   const [creating, setCreating] = useState(false);
   const [fromId, setFromId] = useState('');
   const [toId, setToId] = useState('');
   const [motive, setMotive] = useState('');
-  const [lines, setLines] = useState<{ itemId: string; qty: number }[]>([{ itemId: '', qty: 1 }]);
+  const [lines, setLines] = useState<{ itemId: string; qty: number; serials: string }[]>([{ itemId: '', qty: 1, serials: '' }]);
 
   const whs = WAREHOUSES.filter((w) => scope === 'ALL' || w.country === scope);
   const items = useMemo(() => STOCK_ITEMS.filter((i) => scope === 'ALL' || i.country === scope), [scope]);
-  const rows = TRANSFERS.filter((t) => scope === 'ALL' || t.country === scope)
+  const rows = [...created, ...TRANSFERS].filter((t) => scope === 'ALL' || t.country === scope)
     .filter((t) => !whFilter || t.fromId === whFilter || t.toId === whFilter)
     .sort((a, b) => b.date.localeCompare(a.date));
 
@@ -29,7 +30,9 @@ export default function StockTransfersPage() {
   const fromWh = warehouseById(fromId);
   const fromItems = fromWh ? items.filter((i) => i.country === fromWh.country) : [];
 
-  const valid = fromId && toId && fromId !== toId && motive.trim().length >= 5 && lines.every((l) => l.itemId && l.qty > 0);
+  const valid = fromId && toId && fromId !== toId && !crossCountry && motive.trim().length >= 5
+    && lines.every((l) => l.itemId && l.qty > 0
+      && (!itemById(l.itemId)?.hasSerial || l.serials.split(',').map((s) => s.trim()).filter(Boolean).length === l.qty));
 
   const stepIndex = (t: Transfer) => ({ demande: 0, en_transit: 1, recu: 2, ecart: 3 })[t.status];
 
@@ -42,8 +45,8 @@ export default function StockTransfersPage() {
       />
 
       {crossCountry && (
-        <Notice tone="warning" icon={<ShieldAlert size={18} />} title="Transfert entre pays" className="mb-4">
-          Le départ et l'arrivée sont dans deux pays différents — la direction doit valider ce mouvement (isolation des données).
+        <Notice tone="danger" icon={<ShieldAlert size={18} />} title="Transfert entre pays bloqué" className="mb-4">
+          Le départ et l'arrivée sont dans deux pays différents : ce mouvement exige une <b>validation de la direction</b> (isolation des données, section A). Choisissez deux entrepôts du même pays ou soumettez la demande à la direction.
         </Notice>
       )}
 
@@ -53,7 +56,7 @@ export default function StockTransfersPage() {
           <CardBody className="space-y-4">
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label="Entrepôt de départ" required>
-                <Select value={fromId} onChange={(e) => { setFromId(e.target.value); setLines([{ itemId: '', qty: 1 }]); }}>
+                <Select value={fromId} onChange={(e) => { setFromId(e.target.value); setLines([{ itemId: '', qty: 1, serials: '' }]); }}>
                   <option value="">Choisir…</option>
                   {whs.map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}
                 </Select>
@@ -83,11 +86,24 @@ export default function StockTransfersPage() {
                       <Field label={`Quantité (dispo. ${num(avail)})`} className="w-40">
                         <Input type="number" min={1} max={avail || undefined} value={l.qty || ''} onChange={(e) => setLines(lines.map((x, j) => j === i ? { ...x, qty: Number(e.target.value) } : x))} />
                       </Field>
+                      {item?.hasSerial && (
+                        <Field label="Numéros de série" className="min-w-52 flex-1" hint={`${l.serials.split(',').filter((s) => s.trim()).length}/${l.qty} saisi(s)`}>
+                          <Input
+                            list={`sn-list-${l.itemId}`}
+                            value={l.serials}
+                            onChange={(e) => setLines(lines.map((x, j) => j === i ? { ...x, serials: e.target.value } : x))}
+                            placeholder="SN…, séparés par des virgules"
+                          />
+                          <datalist id={`sn-list-${l.itemId}`}>
+                            {serialsOf(l.itemId).filter((s) => s.warehouseId === fromId && s.status !== 'vendu').map((s) => <option key={s.id} value={s.value} />)}
+                          </datalist>
+                        </Field>
+                      )}
                       {lines.length > 1 && <Button variant="ghost" size="sm" onClick={() => setLines(lines.filter((_, j) => j !== i))}>Retirer</Button>}
                     </div>
                   );
                 })}
-                <Button variant="secondary" size="sm" icon={<Plus size={14} />} onClick={() => setLines([...lines, { itemId: '', qty: 1 }])}>Ajouter une ligne</Button>
+                <Button variant="secondary" size="sm" icon={<Plus size={14} />} onClick={() => setLines([...lines, { itemId: '', qty: 1, serials: '' }])}>Ajouter une ligne</Button>
               </div>
             )}
 
@@ -96,7 +112,23 @@ export default function StockTransfersPage() {
             </Field>
 
             <div className="flex gap-2">
-              <Button disabled={!valid} onClick={() => { setCreating(false); setFromId(''); setToId(''); setMotive(''); setLines([{ itemId: '', qty: 1 }]); }}>Créer le transfert</Button>
+              <Button
+                disabled={!valid}
+                title={crossCountry ? 'Validation de la direction requise pour un transfert inter-pays' : undefined}
+                onClick={() => {
+                  const wh = warehouseById(fromId)!;
+                  setCreated((prev) => [{
+                    id: `tr-new-${prev.length + 1}`, ref: `TRF-2026-${String(100 + prev.length + 1)}`,
+                    country: wh.country, fromId, toId, status: 'demande',
+                    requestedBy: 'Magasinier', date: new Date().toISOString().slice(0, 10), motive: motive.trim(),
+                    lines: lines.map((l) => ({
+                      itemId: l.itemId, qty: l.qty,
+                      serials: l.serials.split(',').map((s) => s.trim()).filter(Boolean),
+                    })),
+                  }, ...prev]);
+                  setCreating(false); setFromId(''); setToId(''); setMotive(''); setLines([{ itemId: '', qty: 1, serials: '' }]);
+                }}
+              >Créer le transfert</Button>
               <Button variant="ghost" onClick={() => setCreating(false)}>Annuler</Button>
             </div>
           </CardBody>
@@ -126,7 +158,10 @@ export default function StockTransfersPage() {
               </div>
               <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
                 {t.lines.map((l, i) => (
-                  <span key={i} className="rounded-md bg-surface-muted px-2 py-1 num">{itemById(l.itemId)?.name} × {num(l.qty)}</span>
+                  <span key={i} className="rounded-md bg-surface-muted px-2 py-1 num">
+                    {itemById(l.itemId)?.name} × {num(l.qty)}
+                    {l.serials && l.serials.length > 0 && <span className="ml-1 text-ink-subtle">· SN {l.serials.join(', ')}</span>}
+                  </span>
                 ))}
               </div>
               <div className="mt-4 flex items-center gap-1">

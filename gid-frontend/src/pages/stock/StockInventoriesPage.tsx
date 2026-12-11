@@ -1,26 +1,35 @@
-import { useMemo } from 'react';
-import { ClipboardCheck, Lock } from 'lucide-react';
-import { Badge, Card, CardBody, CardHeader, DataTable, Kpi, PageHeader, Progress } from '@/components/ui';
+import { useMemo, useState } from 'react';
+import { CheckCircle2, ClipboardCheck, Lock, Plus } from 'lucide-react';
+import { Badge, Button, Card, CardBody, CardHeader, DataTable, Field, Kpi, Notice, PageHeader, Progress, Select, Textarea } from '@/components/ui';
 import { WarehouseFilter } from '@/components/stock';
 import { useApp } from '@/context/AppContext';
-import { INVENTORIES, STOCK_ITEMS, itemById, qtyOf, warehouseById } from '@/data/stock';
+import { INVENTORIES, STOCK_ITEMS, WAREHOUSES, itemById, qtyOf, warehouseById, type InventoryCount } from '@/data/stock';
 import { dateTime, fcfa, num } from '@/lib/format';
-import { useState } from 'react';
 
 /** Écran 86 — Inventaires (module M, assistant 5). */
 export default function StockInventoriesPage() {
-  const { scope } = useApp();
+  const { scope, user } = useApp();
   const [whId, setWhId] = useState('');
+  const [creating, setCreating] = useState(false);
+  const [newWh, setNewWh] = useState('');
+  const [newType, setNewType] = useState<'tournant' | 'complet'>('tournant');
+  const [created, setCreated] = useState<InventoryCount[]>([]);
+  const [validatedId, setValidatedId] = useState<string | null>(null);
+  const [validMotive, setValidMotive] = useState('');
+  const [validationDone, setValidationDone] = useState(false);
 
-  const campaigns = useMemo(() => INVENTORIES
+  const whs = WAREHOUSES.filter((w) => scope === 'ALL' || w.country === scope);
+  const campaigns = useMemo(() => [...created, ...INVENTORIES]
     .filter((c) => scope === 'ALL' || c.country === scope)
-    .filter((c) => !whId || c.warehouseId === whId), [scope, whId]);
+    .filter((c) => !whId || c.warehouseId === whId), [scope, whId, created]);
 
   // Nombre d'articles attendus dans l'entrepôt (physique > 0) — base de la progression
   const expectedCount = (warehouseId: string) =>
     STOCK_ITEMS.filter((i) => (i.levels[warehouseId]?.physical ?? 0) > 0).length;
 
   const closed = campaigns.find((c) => c.status === 'clos');
+  const closedValidated = closed && (validatedId === closed.id || validationDone);
+
   const gaps = useMemo(() => {
     if (!closed) return [];
     return closed.lines.map((l) => {
@@ -33,12 +42,14 @@ export default function StockInventoriesPage() {
 
   const totalGapValue = gaps.reduce((a, g) => a + Math.abs(g.value), 0);
 
+  const canValidate = ['comptable', 'direction', 'admin'].includes(user.role);
+
   return (
     <>
       <PageHeader
         title="Inventaires"
         subtitle="Comptage tournant par emplacement ou complet par entrepôt — comptage à l'aveugle, stock gelé pendant le comptage"
-        actions={<button className="inline-flex h-10 items-center gap-2 rounded-lg bg-action px-4 text-sm font-medium text-white hover:bg-action-hover">Nouvelle campagne</button>}
+        actions={<Button icon={<Plus size={16} />} onClick={() => setCreating((v) => !v)}>Nouvelle campagne</Button>}
       />
 
       {campaigns.some((c) => c.status === 'en_cours') && (
@@ -46,6 +57,50 @@ export default function StockInventoriesPage() {
           <Lock size={16} />
           <span>Un inventaire est en cours : le stock de l'emplacement est <b>gelé</b> jusqu'à la clôture.</span>
         </div>
+      )}
+
+      {creating && (
+        <Card className="mb-4">
+          <CardHeader title="Nouvelle campagne d'inventaire" subtitle="Le comptage se fait à l'aveugle : la quantité attendue n'est jamais affichée au compteur" />
+          <CardBody>
+            <div className="grid gap-4 sm:grid-cols-3">
+              <Field label="Entrepôt" required>
+                <Select value={newWh} onChange={(e) => setNewWh(e.target.value)}>
+                  <option value="">Choisir…</option>
+                  {whs.map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}
+                </Select>
+              </Field>
+              <Field label="Type" required>
+                <Select value={newType} onChange={(e) => setNewType(e.target.value as 'tournant' | 'complet')}>
+                  <option value="tournant">Tournant (par emplacement)</option>
+                  <option value="complet">Complet (tout l'entrepôt)</option>
+                </Select>
+              </Field>
+              <Field label="Compté par" required>
+                <Select defaultValue={user.fullName} disabled>
+                  <option>{user.fullName}</option>
+                </Select>
+              </Field>
+            </div>
+            <div className="mt-4 flex gap-2">
+              <Button
+                disabled={!newWh}
+                onClick={() => {
+                  const wh = warehouseById(newWh)!;
+                  const items = STOCK_ITEMS.filter((i) => (i.levels[newWh]?.physical ?? 0) > 0);
+                  setCreated((prev) => [{
+                    id: `inv-new-${prev.length + 1}`, ref: `INV-2026-${String(50 + prev.length + 1)}`,
+                    country: wh.country, warehouseId: newWh, type: newType, status: 'en_cours',
+                    startedAt: new Date().toISOString(), countedBy: user.fullName,
+                    lines: items.map((i) => ({ itemId: i.id, counted: i.levels[newWh]?.physical ?? 0 })),
+                  }, ...prev]);
+                  setCreating(false); setNewWh('');
+                }}
+              >Lancer la campagne</Button>
+              <Button variant="ghost" onClick={() => setCreating(false)}>Annuler</Button>
+            </div>
+          </CardBody>
+        </Card>
       )}
 
       <Card className="mb-4 p-4">
@@ -90,7 +145,7 @@ export default function StockInventoriesPage() {
 
         <Card>
           <CardHeader title="Rapport d'écarts" subtitle={closed ? `${closed.ref} — ${warehouseById(closed.warehouseId)?.name}` : 'Aucun inventaire clôturé'} />
-          <CardBody className="p-0">
+          <CardBody className="space-y-4">
             <DataTable
               rows={gaps}
               rowKey={(g) => g.item?.id ?? ''}
@@ -103,6 +158,38 @@ export default function StockInventoriesPage() {
                 { key: 'v', header: 'Valorisation', align: 'right', render: (g) => <span className={`num ${Math.abs(g.value) > 0 ? 'font-semibold text-warning-ink' : ''}`}>{fcfa(g.value)}</span> },
               ]}
             />
+
+            {closed && !closedValidated && (
+              <div className="rounded-lg border border-line bg-surface-muted/50 p-4">
+                <p className="mb-2 text-sm font-medium">Validation comptable des ajustements</p>
+                <p className="mb-3 text-xs text-ink-subtle">
+                  Chaque écart génère un mouvement « ajustement d'inventaire ». Le motif est obligatoire et entre dans le journal d'audit.
+                </p>
+                {canValidate ? (
+                  <>
+                    <Textarea
+                      value={validMotive}
+                      onChange={(e) => setValidMotive(e.target.value)}
+                      placeholder="Motif de régularisation (obligatoire) — ex. casse en rayon A, erreur de saisie…"
+                      className="mb-2"
+                    />
+                    <Button
+                      size="sm"
+                      disabled={validMotive.trim().length < 5}
+                      onClick={() => { setValidatedId(closed.id); setValidationDone(true); }}
+                    >Valider les ajustements ({gaps.length} ligne(s))</Button>
+                  </>
+                ) : (
+                  <p className="text-xs text-ink-subtle">Réservé au comptable, à la direction et à l'administrateur.</p>
+                )}
+              </div>
+            )}
+
+            {closedValidated && (
+              <Notice tone="success" icon={<CheckCircle2 size={16} />} title="Ajustements validés">
+                Régularisation enregistrée avec motif — les écarts figurent au journal des mouvements et au journal d'audit.
+              </Notice>
+            )}
           </CardBody>
         </Card>
       </div>

@@ -61,12 +61,35 @@ export default function StockWarehousesPage() {
                 {locs.length > 0 && (
                   <div className="mt-4">
                     <p className="mb-1.5 flex items-center gap-1 text-xs font-medium text-ink-subtle"><MapPin size={12} /> Emplacements</p>
-                    <div className="flex flex-wrap gap-1.5">
-                      {locs.map((l) => (
-                        <Link key={l.id} to={`/stock/articles?wh=${w.id}`} title={l.label}
-                          className="rounded-md border border-line bg-white px-2 py-1 text-xs num text-ink-muted hover:border-action hover:text-action">
-                          {l.code}
-                        </Link>
+                    <div className="space-y-1.5">
+                      {Object.entries(
+                        locs.reduce<Record<string, typeof locs>>((acc, l) => {
+                          const aisle = l.code.split('-')[0];
+                          (acc[aisle] ??= []).push(l);
+                          return acc;
+                        }, {}),
+                      ).map(([aisle, aisleLocs]) => (
+                        <div key={aisle} className="flex flex-wrap items-center gap-1.5 text-xs">
+                          <span className="w-14 shrink-0 font-semibold text-ink-subtle">Allée {aisle}</span>
+                          {Object.entries(
+                            aisleLocs.reduce<Record<string, typeof aisleLocs>>((acc, l) => {
+                              const shelf = l.code.split('-').slice(0, 2).join('-');
+                              (acc[shelf] ??= []).push(l);
+                              return acc;
+                            }, {}),
+                          ).map(([shelf, shelfLocs]) => (
+                            <span key={shelf} className="inline-flex items-center gap-1 rounded-md border border-line bg-white px-2 py-1">
+                              <span className="text-ink-subtle">R{shelf.split('-')[1]}</span>
+                              {shelfLocs.map((l) => (
+                                <Link key={l.id} to={`/stock/articles?wh=${w.id}`}
+                                  title={`${l.code} — ${l.label}`}
+                                  className="num font-medium text-ink-muted hover:text-action">
+                                  C{l.code.split('-')[2]}
+                                </Link>
+                              ))}
+                            </span>
+                          ))}
+                        </div>
                       ))}
                     </div>
                   </div>

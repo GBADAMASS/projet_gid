@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Download, PackageSearch, ScanLine } from 'lucide-react';
 import { Badge, Button, Card, PageHeader, Segmented } from '@/components/ui';
 import { QtyTriple, StockStateBadge, WarehouseFilter } from '@/components/stock';
@@ -14,9 +14,10 @@ type StateFilter = 'tous' | 'rupture' | 'seuil' | 'ok';
 export default function StockItemsPage() {
   const { scope } = useApp();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const [q, setQ] = useState('');
   const [cat, setCat] = useState('');
-  const [whId, setWhId] = useState('');
+  const [whId, setWhId] = useState(searchParams.get('wh') ?? '');
   const [state, setState] = useState<StateFilter>('tous');
   const [view, setView] = useState<'liste' | 'matrice'>('liste');
 
