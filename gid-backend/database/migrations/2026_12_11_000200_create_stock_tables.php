@@ -98,8 +98,8 @@ return new class extends Migration
             $table->string('motive')->nullable()->comment('Motif obligatoire pour ajustement/perte');
             $table->string('condition', 20)->nullable()->comment('État : neuf, bon, usage, rebut');
             $table->string('attachment')->nullable()->comment('Pièce jointe');
-            $table->foreignId('transfer_id')->nullable()->constrained()->comment('Lien si transfert');
-            $table->foreignId('purchase_order_id')->nullable()->constrained()->comment('Lien si réception');
+            $table->foreignId('transfer_id')->nullable()->constrained('stock_transfers')->comment('Lien si transfert');
+            $table->foreignId('purchase_order_id')->nullable()->constrained('purchase_orders')->comment('Lien si réception');
             $table->timestamps();
         });
 
@@ -122,7 +122,7 @@ return new class extends Migration
         // Lignes de transfert (articles et quantités)
         Schema::create('stock_transfer_lines', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('transfer_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('transfer_id')->constrained('stock_transfers')->cascadeOnDelete();
             $table->foreignId('stock_item_id')->constrained()->cascadeOnDelete();
             $table->unsignedInteger('qty_requested');
             $table->unsignedInteger('qty_sent')->default(0);
@@ -133,7 +133,7 @@ return new class extends Migration
         // Numéros de série transférés
         Schema::create('stock_transfer_serials', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('transfer_line_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('transfer_line_id')->constrained('stock_transfer_lines')->cascadeOnDelete();
             $table->foreignId('serial_number_id')->constrained()->cascadeOnDelete();
             $table->timestamps();
         });
@@ -195,7 +195,7 @@ return new class extends Migration
             $table->foreignId('stock_item_id')->constrained()->cascadeOnDelete();
             $table->foreignId('warehouse_id')->constrained()->cascadeOnDelete();
             $table->string('contract_ref')->comment('Référence du contrat échéancier');
-            $table->foreignId('client_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('client_id')->nullable()->constrained()->nullOnDelete();
             $table->unsignedInteger('qty');
             $table->dateTime('expires_at')->comment('Libération automatique si non suivie de versement');
             $table->string('status', 20)->default('active')->comment('active, libere, soldé');
