@@ -94,6 +94,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     userRef.current = null;
     setUser(null);
     clearPrivate();
+    window.dispatchEvent(new Event('gid:session-end'));
     bump();
   }, []);
 
