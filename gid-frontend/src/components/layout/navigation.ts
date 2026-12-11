@@ -1,7 +1,7 @@
 import {
-  AlertTriangle, BarChart3, Bell, BookOpen, Building2, CalendarCheck, ClipboardCheck, ClipboardList, DatabaseBackup,
-  FileBarChart, FileClock, Home, LayoutDashboard, ListChecks, MapPinned, Package, Receipt, Scale, ScrollText, Settings,
-  ShieldCheck, ShoppingBag, TrendingUp, UserCog, UserPlus, Users, Wallet, Activity, Trophy, type LucideIcon,
+  AlertTriangle, ArrowLeftRight, BarChart3, Bell, BookOpen, Boxes, Building2, CalendarCheck, ClipboardCheck, ClipboardList, DatabaseBackup,
+  FileBarChart, FileClock, Home, LayoutDashboard, ListChecks, MapPinned, Package, PackageCheck, PackageOpen, Receipt, Scale, ScrollText, Settings,
+  ShieldCheck, ShoppingBag, TrendingUp, UserCog, UserPlus, Users, Wallet, Activity, Trophy, Warehouse, type LucideIcon,
 } from 'lucide-react';
 import type { Role } from '@/types/domain';
 
@@ -29,6 +29,20 @@ const shared = {
   alertes: { to: '/alertes', label: 'Alertes & incidents', icon: AlertTriangle },
 };
 
+/** Module M — stock avancé (écrans 79–86). */
+const stockNav: NavGroup = {
+  title: 'Stock',
+  items: [
+    { to: '/stock', label: 'Tableau de bord', icon: PackageCheck, end: true },
+    { to: '/stock/articles', label: 'Articles', icon: Boxes },
+    { to: '/stock/entrepots', label: 'Entrepôts', icon: Warehouse },
+    { to: '/stock/mouvements', label: 'Mouvements', icon: PackageOpen },
+    { to: '/stock/transferts', label: 'Transferts', icon: ArrowLeftRight },
+    { to: '/stock/commandes', label: 'Commandes', icon: ClipboardList },
+    { to: '/stock/inventaires', label: 'Inventaires', icon: ClipboardCheck },
+  ],
+};
+
 export const BACKOFFICE_NAV: Record<Exclude<Role, 'client' | 'agent'>, NavGroup[]> = {
   comptable: [
     { title: 'Comptabilité', items: [
@@ -37,6 +51,7 @@ export const BACKOFFICE_NAV: Record<Exclude<Role, 'client' | 'agent'>, NavGroup[
       { to: '/compta/rapprochement', label: 'Rapprochement de caisse', icon: Scale },
       { to: '/compta/analyse', label: 'Déclaré vs validé', icon: BarChart3 },
     ] },
+    stockNav,
     { title: 'Suivi', items: [shared.operations, shared.rapports] },
   ],
   superviseur: [
@@ -44,6 +59,10 @@ export const BACKOFFICE_NAV: Record<Exclude<Role, 'client' | 'agent'>, NavGroup[
       { to: '/supervision', label: 'Agents & agences', icon: Users, end: true },
       { to: '/supervision/non-visites', label: 'Clients non visités', icon: CalendarCheck },
       { to: '/supervision/activite', label: 'Connexions & activité', icon: Activity },
+    ] },
+    { title: 'Stock', items: [
+      { to: '/stock/mouvements', label: 'Journal des mouvements', icon: PackageOpen },
+      { to: '/stock/transferts', label: 'Transferts', icon: ArrowLeftRight },
     ] },
     { title: 'Suivi', items: [shared.alertes, shared.operations] },
   ],
@@ -54,6 +73,7 @@ export const BACKOFFICE_NAV: Record<Exclude<Role, 'client' | 'agent'>, NavGroup[
       { to: '/direction/performances', label: 'Performances', icon: Trophy },
       { to: '/direction/produits', label: 'Produits demandés', icon: Package },
     ] },
+    stockNav,
     { title: 'Suivi', items: [shared.alertes, shared.operations, shared.rapports,
       { to: '/supervision', label: 'Supervision terrain', icon: Users }] },
   ],
@@ -66,6 +86,7 @@ export const BACKOFFICE_NAV: Record<Exclude<Role, 'client' | 'agent'>, NavGroup[
       { to: '/admin/affectations', label: 'Agences & affectations', icon: Building2 },
       { to: '/admin/parametres', label: 'Paramètres', icon: Settings },
     ] },
+    stockNav,
     { title: 'Sécurité', items: [
       { to: '/securite/audit', label: "Journal d'audit", icon: ShieldCheck },
       { to: '/securite/sauvegardes', label: 'Sauvegardes', icon: DatabaseBackup },

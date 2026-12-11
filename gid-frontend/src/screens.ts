@@ -56,4 +56,13 @@ export const SCREENS: ScreenDef[] = [
   { n: 47, path: '/securite/audit', title: "Journal d'audit", profile: 'Sécurité', section: 'J' },
   { n: 48, path: '/securite/sauvegardes', title: 'Sauvegardes', profile: 'Sécurité', section: 'J' },
   { n: 49, path: '/securite/compte', title: 'Sécurité du compte', profile: 'Sécurité', section: 'J' },
+  // Module M — Stock avancé (assistant 5)
+  { n: 79, path: '/stock', title: 'Tableau de bord stock', profile: 'Comptabilité', section: 'M' },
+  { n: 80, path: '/stock/articles', title: 'Articles en stock', profile: 'Comptabilité', section: 'M' },
+  { n: 81, path: '/stock/articles/it-tg-phone', title: 'Fiche article stock', profile: 'Comptabilité', section: 'M' },
+  { n: 82, path: '/stock/entrepots', title: 'Entrepôts & emplacements', profile: 'Comptabilité', section: 'M' },
+  { n: 83, path: '/stock/mouvements', title: 'Journal des mouvements', profile: 'Comptabilité', section: 'M' },
+  { n: 84, path: '/stock/transferts', title: 'Transferts inter-entrepôts', profile: 'Comptabilité', section: 'M' },
+  { n: 85, path: '/stock/commandes', title: 'Bons de commande fournisseur', profile: 'Comptabilité', section: 'M' },
+  { n: 86, path: '/stock/inventaires', title: 'Inventaires', profile: 'Comptabilité', section: 'M' },
 ];

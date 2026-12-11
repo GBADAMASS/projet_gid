@@ -1,0 +1,82 @@
+import { Link } from 'react-router-dom';
+import { Building2, MapPin, Truck, Warehouse } from 'lucide-react';
+import { Badge, Card, CardBody, CardHeader, Kpi, PageHeader, Progress } from '@/components/ui';
+import { useApp } from '@/context/AppContext';
+import { LOCATIONS, STOCK_ITEMS, WAREHOUSES, occupancy, stockValue, unitsIn } from '@/data/stock';
+import { fcfa, num, pct } from '@/lib/format';
+import { cn } from '@/lib/cn';
+
+const KIND_LABEL = { central: 'Entrepôt central', agence: 'Dépôt d\u2019agence', vehicule: 'Véhicule mobile' } as const;
+const KIND_ICON = { central: Warehouse, agence: Building2, vehicule: Truck } as const;
+
+/** Écran 82 — Entrepôts & emplacements (module M, assistant 5). */
+export default function StockWarehousesPage() {
+  const { scope } = useApp();
+  const whs = WAREHOUSES.filter((w) => scope === 'ALL' || w.country === scope);
+  const totalUnits = whs.reduce((a, w) => a + unitsIn(w.id), 0);
+
+  return (
+    <>
+      <PageHeader title="Entrepôts & emplacements" subtitle="Structure de stockage par pays — central, dépôts d'agence, véhicules" />
+
+      <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Kpi label="Entrepôts" value={whs.filter((w) => w.kind === 'central').length} hint="Un par pays" icon={<Warehouse size={16} />} />
+        <Kpi label="Dépôts d'agence" value={whs.filter((w) => w.kind === 'agence').length} />
+        <Kpi label="Véhicules" value={whs.filter((w) => w.kind === 'vehicule').length} hint="Emplacements mobiles" icon={<Truck size={16} />} />
+        <Kpi label="Unités stockées" value={num(totalUnits)} />
+      </div>
+
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        {whs.map((w) => {
+          const Icon = KIND_ICON[w.kind];
+          const units = unitsIn(w.id);
+          const occ = occupancy(w);
+          const itemsHere = STOCK_ITEMS.filter((i) => (i.levels[w.id]?.physical ?? 0) > 0);
+          const locs = LOCATIONS.filter((l) => l.warehouseId === w.id);
+          return (
+            <Card key={w.id} className={cn(w.isMobile && 'border-dashed')}>
+              <CardHeader
+                title={<span className="flex items-center gap-2"><Icon size={15} className="text-action" />{w.name}</span>}
+                subtitle={w.address}
+                action={<Badge tone={w.kind === 'central' ? 'info' : w.kind === 'agence' ? 'neutral' : 'warning'}>{KIND_LABEL[w.kind]}</Badge>}
+              />
+              <CardBody>
+                <div className="mb-1 flex items-center justify-between text-xs">
+                  <span className="text-ink-muted">Occupation</span>
+                  <span className="num text-ink-subtle">{num(units)} / {num(w.capacity ?? 0)} u. · {pct(occ)}</span>
+                </div>
+                <Progress value={occ} tone={occ > 90 ? 'danger' : occ > 70 ? 'warning' : 'action'} size="sm" className="mb-4" />
+
+                <div className="grid grid-cols-2 gap-2 text-sm">
+                  <div className="rounded-lg bg-surface-muted px-3 py-2">
+                    <p className="text-xs text-ink-subtle">Articles</p>
+                    <p className="num font-semibold">{itemsHere.length}</p>
+                  </div>
+                  <div className="rounded-lg bg-surface-muted px-3 py-2">
+                    <p className="text-xs text-ink-subtle">Valeur (coût)</p>
+                    <p className="num font-semibold">{fcfa(stockValue(w.country, w.id))}</p>
+                  </div>
+                </div>
+
+                {locs.length > 0 && (
+                  <div className="mt-4">
+                    <p className="mb-1.5 flex items-center gap-1 text-xs font-medium text-ink-subtle"><MapPin size={12} /> Emplacements</p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {locs.map((l) => (
+                        <Link key={l.id} to={`/stock/articles?wh=${w.id}`} title={l.label}
+                          className="rounded-md border border-line bg-white px-2 py-1 text-xs num text-ink-muted hover:border-action hover:text-action">
+                          {l.code}
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
+                )}
+                {w.isMobile && <p className="mt-3 text-xs text-warning-ink">Position itinérante — le stock embarqué bouge avec la tournée.</p>}
+              </CardBody>
+            </Card>
+          );
+        })}
+      </div>
+    </>
+  );
+}
