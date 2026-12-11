@@ -63,6 +63,17 @@ export interface Prospect {
   photo?: string;
 }
 
+/** Réponse de GET /prospection/prospects/check et payload `duplicate` d'un 422. */
+export interface DuplicateCheck {
+  type: 'prospect' | 'client';
+  id: string;
+  fullName: string;
+  phone: string;
+  etape?: string;
+  dossier?: string;
+  district?: string;
+}
+
 export interface Tournee {
   id: string;
   startedAt: string;

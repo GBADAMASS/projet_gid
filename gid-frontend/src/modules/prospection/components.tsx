@@ -1,6 +1,6 @@
 import { useEffect, type ReactNode } from 'react';
-import { NavLink, Outlet } from 'react-router-dom';
-import { Flame, Home, MapPinned, Snowflake, ThermometerSun, UserPlus, Users } from 'lucide-react';
+import { Link, NavLink, Outlet } from 'react-router-dom';
+import { AlertTriangle, Flame, Home, MapPinned, Snowflake, ThermometerSun, UserPlus, Users } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { Badge, Flag } from '@/components/ui';
 import { useApp } from '@/context/AppContext';
@@ -8,7 +8,7 @@ import { countryOf } from '@/data/store';
 import { cn } from '@/lib/cn';
 import { Logo } from '@/components/layout/Logo';
 import { SyncBanner } from './SyncBanner';
-import { hydrateProspection } from './store';
+import { clearDuplicate, hydrateProspection, useProspection } from './store';
 import type { Etape, Score } from './types';
 import type { SyncStatus } from '@/types/domain';
 import { ETAPE_LABEL, ETAPE_TONE, SCORE_LABEL, SCORE_TONE } from './labels';
@@ -40,6 +40,7 @@ export function RequireProspection({ children }: { children: ReactNode }) {
 export function ProspectionLayout() {
   const { user, country, logout, authenticated } = useApp();
   const c = countryOf(country);
+  const duplicate = useProspection().duplicate;
   useEffect(() => { if (authenticated) hydrateProspection(); }, [authenticated]);
   return (
     <div className="min-h-screen bg-surface lg:flex">
@@ -70,6 +71,16 @@ export function ProspectionLayout() {
 
         <main className="mx-auto w-full max-w-5xl flex-1 px-4 pb-28 pt-5 lg:px-8 lg:pb-10 lg:pt-8">
           <SyncBanner />
+          {duplicate && (
+            <div className="mb-4 flex items-start gap-2.5 rounded-card border border-warning/40 bg-warning-soft px-4 py-3 text-sm">
+              <AlertTriangle size={17} className="mt-0.5 shrink-0 text-warning" />
+              <p className="min-w-0 flex-1">
+                <span className="font-medium">Numéro déjà enregistré : {duplicate.fullName}.</span>{' '}
+                <Link to={`/prospection/doublon?tel=${encodeURIComponent(duplicate.phone)}&name=${encodeURIComponent(duplicate.fullName)}&type=${duplicate.type}&id=${encodeURIComponent(duplicate.id)}&dossier=${encodeURIComponent(duplicate.dossier ?? '')}`} className="font-medium text-action underline">Voir l'alerte doublon</Link>
+              </p>
+              <button type="button" onClick={clearDuplicate} className="shrink-0 text-xs text-ink-subtle hover:text-ink">Fermer</button>
+            </div>
+          )}
           <Outlet />
         </main>
 

@@ -1,8 +1,9 @@
-import { useMemo, useRef, useState, type ChangeEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { AlertTriangle, Camera, CheckCircle2, ChevronLeft, ChevronRight, ShieldCheck } from 'lucide-react';
+import { AlertTriangle, Camera, CheckCircle2, ChevronLeft, ChevronRight, ShieldCheck, WifiOff } from 'lucide-react';
 import { Button, Card, CardBody, Field, Input, Notice, PageHeader, PhoneInput, Select, Stepper } from '@/components/ui';
 import { useApp } from '@/context/AppContext';
+import { api } from '@/lib/api';
 import { countryOf } from '@/data/store';
 import { cn } from '@/lib/cn';
 import { fcfa } from '@/lib/format';
@@ -10,7 +11,7 @@ import { GpsCard } from '../GpsCard';
 import { NEED_CATEGORIES, SCORES, SOURCES } from '../labels';
 import { EXISTING_CLIENT } from '../mocks';
 import { addProspect, useProspection } from '../store';
-import type { GeoPoint, PaymentMode, Score, Source } from '../types';
+import type { DuplicateCheck, GeoPoint, PaymentMode, Score, Source } from '../types';
 
 const last8 = (s: string) => s.replace(/\D/g, '').slice(-8);
 
@@ -36,13 +37,39 @@ export default function NouveauProspectPage() {
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value });
 
   const fullPhone = `${c.dialCode}${last8(f.phone)}`;
+  const [serverDup, setServerDup] = useState<DuplicateCheck | null>(null);
+  const [checkOffline, setCheckOffline] = useState(false);
+
+  // Détection serveur du doublon (GET /prospection/prospects/check) ; repli local hors ligne.
+  const phone8 = last8(f.phone);
+  useEffect(() => {
+    setServerDup(null); setCheckOffline(false);
+    if (phone8.length !== 8) return;
+    let cancelled = false;
+    const t = setTimeout(() => {
+      api<{ data: DuplicateCheck | null }>(`/prospection/prospects/check?phone=${phone8}`)
+        .then((r) => { if (!cancelled) setServerDup(r.data); })
+        .catch(() => { if (!cancelled) setCheckOffline(true); });
+    }, 400);
+    return () => { cancelled = true; clearTimeout(t); };
+  }, [phone8]);
+
   const duplicate = useMemo(() => {
-    const n = last8(f.phone);
+    if (serverDup) {
+      return { id: serverDup.id, dossier: serverDup.dossier ?? serverDup.id, fullName: serverDup.fullName, phone: serverDup.phone || fullPhone, district: serverDup.district ?? '', agency: '—', agent: '—', purchases: 0, type: serverDup.type };
+    }
+    if (checkOffline) {
+      const n = phone8;
+      if (last8(EXISTING_CLIENT.phone) === n && EXISTING_CLIENT.country === country) return { ...EXISTING_CLIENT, id: '', type: 'client' as const };
+      const p = prospects.find((x) => x.country === country && last8(x.phone) === n);
+      return p ? { id: p.id, dossier: p.id, fullName: p.fullName, phone: fullPhone, district: p.district, agency: '—', agent: '—', purchases: 0, type: 'prospect' as const } : null;
+    }
+    const n = phone8;
     if (n.length !== 8) return null;
-    if (last8(EXISTING_CLIENT.phone) === n && EXISTING_CLIENT.country === country) return EXISTING_CLIENT;
+    if (last8(EXISTING_CLIENT.phone) === n && EXISTING_CLIENT.country === country) return { ...EXISTING_CLIENT, id: '', type: 'client' as const };
     const p = prospects.find((x) => x.country === country && last8(x.phone) === n);
-    return p ? { dossier: p.id, fullName: p.fullName, phone: fullPhone, district: p.district, agency: '—', agent: '—', purchases: 0 } : null;
-  }, [f.phone, country, prospects, fullPhone]);
+    return p ? { id: p.id, dossier: p.id, fullName: p.fullName, phone: fullPhone, district: p.district, agency: '—', agent: '—', purchases: 0, type: 'prospect' as const } : null;
+  }, [serverDup, checkOffline, phone8, country, prospects, fullPhone]);
 
   const stepOk = [
     !!f.lastName.trim() && !!f.firstName.trim() && last8(f.phone).length === 8 && !!f.district.trim(),
@@ -66,7 +93,7 @@ export default function NouveauProspectPage() {
   const submit = () => {
     if (!position) return setError('La position GPS est obligatoire.');
     if (!f.consent) return setError('Le consentement est obligatoire.');
-    if (duplicate) return nav(`/prospection/doublon?tel=${encodeURIComponent(fullPhone)}`);
+    if (duplicate) return nav(`/prospection/doublon?tel=${encodeURIComponent(fullPhone)}&name=${encodeURIComponent(duplicate.fullName)}&type=${duplicate.type}&id=${encodeURIComponent(duplicate.id)}&dossier=${encodeURIComponent(duplicate.dossier ?? '')}`);
     const prospect = addProspect({
       fullName: `${f.firstName} ${f.lastName}`.trim(), phone: last8(f.phone), country,
       district: f.district.trim(), etape: 'nouveau', score: f.score, source: f.source as Source,
@@ -94,11 +121,16 @@ export default function NouveauProspectPage() {
           <Field label="Téléphone" required className="sm:col-span-2" hint="Les numéros déjà enregistrés sont détectés automatiquement.">
             <PhoneInput dialCode={c.dialCode} value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} placeholder="90 12 34 56" />
           </Field>
+          {checkOffline && phone8.length === 8 && (
+            <Notice tone="warning" icon={<WifiOff size={16} />} className="sm:col-span-2">
+              Vérification hors ligne, le doublon sera revérifié à la synchronisation.
+            </Notice>
+          )}
           {duplicate && (
             <Notice tone="warning" icon={<AlertTriangle size={18} />} className="sm:col-span-2"
               title={`Ce numéro existe déjà : ${duplicate.fullName}`}>
               <p>Le dossier sera ouvert à la place de la création du prospect.</p>
-              <Link to={`/prospection/doublon?tel=${encodeURIComponent(fullPhone)}`} className="mt-2 inline-block"><Button size="sm" className="h-11">Voir l'alerte doublon</Button></Link>
+              <Link to={`/prospection/doublon?tel=${encodeURIComponent(fullPhone)}&name=${encodeURIComponent(duplicate.fullName)}&type=${duplicate.type}&id=${encodeURIComponent(duplicate.id)}&dossier=${encodeURIComponent(duplicate.dossier ?? '')}`} className="mt-2 inline-block"><Button size="sm" className="h-11">Voir l'alerte doublon</Button></Link>
             </Notice>
           )}
           <Field label="Quartier / repère" required className="sm:col-span-2"><Input placeholder="Bè, près du marché" value={f.district} onChange={set('district')} /></Field>

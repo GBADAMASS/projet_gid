@@ -7,8 +7,8 @@
  * au prochain chargement ou via syncProspection() — rien n'est perdu.
  */
 import { useSyncExternalStore } from 'react';
-import { api, ApiError } from '@/lib/api';
-import type { Prospect, Tournee, ModuleOp, GeoPoint, ExchangeType } from './types';
+import { api, ApiError, tokenStore } from '@/lib/api';
+import type { Prospect, Tournee, ModuleOp, GeoPoint, ExchangeType, DuplicateCheck } from './types';
 import { MOCK_POSITIONS, MODULE_OPS, PROSPECTS, TOURNEE } from './mocks';
 import type { CountryCode, SyncStatus } from '@/types/domain';
 
@@ -16,9 +16,11 @@ interface ProspectionState {
   prospects: Prospect[];
   tournee: Tournee | null;
   ops: ModuleOp[];
+  /** Dernier doublon signalé par le serveur (422) — affiché en bandeau, lien vers l'écran 53. */
+  duplicate: DuplicateCheck | null;
 }
 
-let state: ProspectionState = { prospects: PROSPECTS, tournee: TOURNEE, ops: MODULE_OPS };
+let state: ProspectionState = { prospects: PROSPECTS, tournee: TOURNEE, ops: MODULE_OPS, duplicate: null };
 const listeners = new Set<() => void>();
 const emit = () => { listeners.forEach((l) => l()); };
 const set = (p: Partial<ProspectionState>) => { state = { ...state, ...p }; emit(); };
@@ -50,26 +52,72 @@ const IDMAP_KEY = 'gid.prospection.idmap';
 const readJSON = <T,>(key: string, fallback: T): T => {
   try { return JSON.parse(localStorage.getItem(key) ?? '') ?? fallback; } catch { return fallback; }
 };
+/** localStorage plein ou indisponible : on ignore sans planter l'application. */
+const safeSet = (key: string, value: string) => { try { localStorage.setItem(key, value); } catch { /* quota */ } };
+const safeRemove = (key: string) => { try { localStorage.removeItem(key); } catch { /* indisponible */ } };
 
 /** Correspondance id local temporaire → id serveur (prospects créés hors ligne). */
 const idMap: Record<string, string> = readJSON(IDMAP_KEY, {});
-const persistIdMap = () => localStorage.setItem(IDMAP_KEY, JSON.stringify(idMap));
+const persistIdMap = () => safeSet(IDMAP_KEY, JSON.stringify(idMap));
 const remoteId = (local: string) => idMap[local] ?? local;
 
 const pendingQueue = {
   list: (): PendingOp[] => readJSON<PendingOp[]>(QUEUE_KEY, []),
-  save: (items: PendingOp[]) => localStorage.setItem(QUEUE_KEY, JSON.stringify(items)),
+  save: (items: PendingOp[]) => safeSet(QUEUE_KEY, JSON.stringify(items)),
 };
-const pushPending = (op: PendingOp) => pendingQueue.save([...pendingQueue.list(), op]);
+const pushPending = (op: PendingOp) => {
+  try { pendingQueue.save([...pendingQueue.list(), op]); } catch { /* file pleine : l'opération reste en mémoire */ }
+};
+
+/** La file ne garde que le strict nécessaire : pas de photo en base64. */
+const sanitizeForQueue = (op: PendingOp): PendingOp =>
+  op.kind === 'create' ? { ...op, payload: { ...op.payload, photo: undefined } } : op;
+
+/** Déconnexion / jeton révoqué : purge file et correspondances locales (événement émis par AppContext). */
+if (typeof window !== 'undefined') {
+  window.addEventListener('gid:session-end', () => {
+    pendingQueue.save([]);
+    safeRemove(IDMAP_KEY);
+    Object.keys(idMap).forEach((k) => delete idMap[k]);
+    set({ prospects: PROSPECTS, tournee: TOURNEE, ops: MODULE_OPS, duplicate: null });
+  });
+}
 
 interface ApiProspect extends Omit<Prospect, 'lastContactAt'> { lastContactAt?: string | null }
+
+const API_BASE = (import.meta.env.VITE_API_URL ?? 'http://localhost:8000/api').replace(/\/$/, '');
+
+/** POST /prospects en fetch brut : conserve le payload `duplicate` du 422 (perdu par ApiError). */
+async function postCreate(body: Record<string, unknown>): Promise<{ data?: ApiProspect; duplicate?: DuplicateCheck }> {
+  const token = tokenStore.get();
+  const res = await fetch(`${API_BASE}/prospection/prospects`, {
+    method: 'POST',
+    headers: {
+      Accept: 'application/json', 'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    body: JSON.stringify(body),
+  });
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    if (res.status === 422 && json.duplicate) return { duplicate: json.duplicate as DuplicateCheck };
+    if (res.status === 0) throw new ApiError(0, 'Serveur injoignable.');
+    throw new ApiError(res.status, json.message ?? `Erreur ${res.status}`, json.errors ?? {});
+  }
+  return { data: json.data as ApiProspect };
+}
 
 /** Envoie une opération au serveur (utilisé à la fois pour l'essai et le rejeu de file). */
 async function replay(op: PendingOp): Promise<unknown> {
   switch (op.kind) {
     case 'create': {
       const { tempId, ...body } = op.payload as { tempId?: string } & Record<string, unknown>;
-      const { data } = await api<{ data: ApiProspect }>('/prospection/prospects', { body });
+      const res = await postCreate(body);
+      if (res.duplicate) {
+        set({ duplicate: res.duplicate });
+        throw new ApiError(422, 'Ce numéro existe déjà.');
+      }
+      const data = res.data!;
       if (tempId) { idMap[tempId] = data.id; persistIdMap(); }
       return data;
     }
@@ -98,7 +146,7 @@ async function attempt(op: PendingOp): Promise<AttemptResult> {
     return { sync: 'synchronise', data: await replay(op) };
   } catch (e) {
     if (e instanceof ApiError && e.status === 0) {
-      pushPending(op);
+      pushPending(sanitizeForQueue(op));
       return { sync: 'local' };
     }
     return { sync: 'echec' };
@@ -131,6 +179,11 @@ export async function flushProspectionQueue(): Promise<void> {
     }
   }
   pendingQueue.save(remaining);
+  // Ne conserve dans la correspondance que les ids encore utiles à la file.
+  const stillNeeded = new Set(remaining.flatMap((o) =>
+    o.kind === 'create' ? [o.tempId] : (o.kind === 'event' || o.kind === 'lost') ? [o.prospectId] : []));
+  Object.keys(idMap).forEach((k) => { if (!stillNeeded.has(k)) { delete idMap[k]; } });
+  persistIdMap();
   if (sent) await fetchRemote();
 }
 
@@ -166,6 +219,11 @@ export async function syncProspection(): Promise<void> {
 /** Nombre d'opérations en file locale (affiché dans SyncBanner / OperationsPage). */
 export function pendingOpsCount(): number {
   return pendingQueue.list().length;
+}
+
+/** Ferme le bandeau d'alerte doublon. */
+export function clearDuplicate() {
+  set({ duplicate: null });
 }
 
 /* ------------------------------------------------------------------ */
