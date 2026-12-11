@@ -4,6 +4,7 @@ import { Download } from 'lucide-react';
 import { Badge, Button, Card, DataTable, Flag, PageHeader, Segmented } from '@/components/ui';
 import { useApp } from '@/context/AppContext';
 import { agencyById, agentById, clientsIn, remaining } from '@/data/selectors';
+import { downloadCsv } from '@/lib/export';
 import { fcfa } from '@/lib/format';
 
 /** Écran 42 — Dossiers clients (back-office) avec onglet doublons potentiels (section D). Source : Camara recensement_liste_des_clients ; ALY 10d écarté. */
@@ -14,7 +15,9 @@ export default function ClientsAdminPage() {
   const rows = clientsIn(scope).filter((c) => f === 'all' || (f === 'linked' ? c.accountLinked : !c.accountLinked));
   return (
     <>
-      <PageHeader title="Dossiers clients" subtitle="Créés par les agents ou depuis l'application" actions={<Button variant="secondary" icon={<Download size={16} />}>Exporter</Button>} />
+      <PageHeader title="Dossiers clients" subtitle="Créés par les agents ou depuis l'application" actions={<Button variant="secondary" icon={<Download size={16} />} onClick={() => downloadCsv(`dossiers-clients-${scope}.csv`,
+  ['Dossier', 'Client', 'Téléphone', 'Agent', 'Agence', 'Achats', 'Solde restant', 'Application'],
+  rows.map((c) => [c.dossier, c.fullName, c.phone, agentById(c.agentId)?.fullName ?? '', agencyById(c.agencyId)?.name ?? '', c.purchases.length, c.purchases.reduce((s, p) => s + remaining(p), 0), c.accountLinked ? 'Rattachée' : 'Non installée']))}>Exporter</Button>} />
       <Segmented className="mb-4" value={f} onChange={setF} options={[{ value: 'all', label: 'Tous' }, { value: 'linked', label: 'Application rattachée' }, { value: 'unlinked', label: 'Sans application' }]} />
       <Card>
         <DataTable rows={rows} rowKey={(c) => c.id} onRowClick={(c) => nav(`/admin/clients/${c.id}`)} columns={[

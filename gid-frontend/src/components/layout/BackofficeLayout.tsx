@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
-import { Bell, KeyRound, LogOut, Menu, Search, X } from 'lucide-react';
+import { Bell, KeyRound, LogOut, Menu, X } from 'lucide-react';
 import { Avatar } from '@/components/ui';
 import { useApp } from '@/context/AppContext';
 import { cn } from '@/lib/cn';
 import { Logo } from './Logo';
 import { BACKOFFICE_NAV, ROLE_LABEL } from './navigation';
+import { GlobalSearch } from './GlobalSearch';
 import { ScopeSwitcher } from './ScopeSwitcher';
 import { SyncIndicator } from './SyncIndicator';
 
@@ -57,10 +58,7 @@ export function BackofficeLayout() {
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-line bg-white/95 px-4 backdrop-blur lg:px-8">
           <button className="text-ink-muted lg:hidden" onClick={() => setOpen(true)} aria-label="Ouvrir le menu"><Menu size={22} /></button>
-          <div className="relative hidden max-w-sm flex-1 md:block">
-            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-subtle" />
-            <input className="input h-9 pl-9" placeholder="Rechercher un client, un reçu, un agent…" />
-          </div>
+          <GlobalSearch />
           <div className="ml-auto flex items-center gap-2">
             <ScopeSwitcher />
             <span className="hidden sm:block"><SyncIndicator /></span>

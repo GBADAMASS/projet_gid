@@ -4,6 +4,7 @@ import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAx
 import { Button, Card, CardBody, CardHeader, DataTable, Flag, Kpi, PageHeader, Segmented } from '@/components/ui';
 import { useApp } from '@/context/AppContext';
 import { CASH_SUMMARY, COUNTRIES, MONTHLY_REVENUE } from '@/data/store';
+import { downloadCsv } from '@/lib/export';
 import { fcfa } from '@/lib/format';
 import { AXIS, CHART_COLORS, GRID } from '@/lib/chart';
 
@@ -18,7 +19,9 @@ export default function RevenuePage() {
     <>
       <PageHeader title="Recettes" subtitle={scope === 'ALL' ? 'Consolidé Togo · Niger · Mali' : countries[0].name}
         actions={<><Segmented value={period} onChange={setPeriod} options={[{ value: 'mois', label: 'Mois' }, { value: 'trimestre', label: 'Trimestre' }, { value: 'annee', label: 'Année' }]} />
-          <Button variant="secondary" icon={<Download size={16} />}>Exporter</Button></>} />
+          <Button variant="secondary" icon={<Download size={16} />} onClick={() => downloadCsv(`recettes-${scope}-${period}.csv`,
+          ['Pays', 'Déclaré', 'Reçu', 'Validé'],
+          [...rows.map((r) => [r.name, r.declared, r.received, r.validated]), ...(scope === 'ALL' ? [['Total consolidé', tot.declared, tot.received, tot.validated] as (string | number)[]] : [])])}>Exporter</Button></>} />
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
         <Kpi label="Recettes validées" value={fcfa(tot.validated)} tone="brand" />
         <Kpi label="Reçues, non validées" value={fcfa(tot.received - tot.validated)} tone="warning" />

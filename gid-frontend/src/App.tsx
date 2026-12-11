@@ -135,7 +135,7 @@ export default function App() {
           <Route path="/rapports" element={g(['direction', 'comptable', 'admin'], <Reports />)} />
           <Route path="/admin/catalogue" element={g(['admin'], <Catalog />)} />
           <Route path="/admin/clients" element={g(['admin'], <ClientsAdmin />)} />
-          <Route path="/admin/clients/:id" element={g(['admin'], <ClientFile />)} />
+          <Route path="/admin/clients/:id" element={g(BO, <ClientFile />)} />
           <Route path="/admin/utilisateurs" element={g(['admin'], <Users />)} />
           <Route path="/admin/affectations" element={g(['admin'], <Assignments />)} />
           <Route path="/admin/parametres" element={g(['admin'], <Settings />)} />

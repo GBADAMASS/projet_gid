@@ -3,6 +3,7 @@ import { Button, Card, DataTable, Kpi, PageHeader, ValidationBadge } from '@/com
 import { useApp } from '@/context/AppContext';
 import { clientById } from '@/data/store';
 import { agentById, operationsIn } from '@/data/selectors';
+import { downloadCsv } from '@/lib/export';
 import { dateTime, fcfa } from '@/lib/format';
 
 /** Écran 28 — Journal des validations (qui a validé quoi, quand). Source : Fintech compta_04 ; AZO compta_03 écarté. */
@@ -13,7 +14,9 @@ export default function JournalPage() {
   return (
     <>
       <PageHeader title="Journal des validations" subtitle="Historique non modifiable de toutes les décisions comptables" breadcrumb={['Comptabilité']}
-        actions={<Button variant="secondary" icon={<Download size={16} />}>Exporter</Button>} />
+        actions={<Button variant="secondary" icon={<Download size={16} />} onClick={() => downloadCsv(`journal-validations-${scope}.csv`,
+  ['Décision le', 'Par', 'Décision', 'Reçu', 'Client', 'Agent', 'Montant', 'Motif'],
+  rows.map((o) => [o.validatedAt ? dateTime(o.validatedAt) : '', o.validatedBy ?? '', o.validation === 'valide' ? 'Validée' : o.validation === 'rejete' ? 'Rejetée' : 'En attente', o.receiptNumber, clientById(o.clientId)?.fullName ?? '', agentById(o.agentId)?.fullName ?? '', o.amount, o.rejectReason ?? '']))}>Exporter</Button>} />
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Kpi label="Décisions" value={rows.length} /><Kpi label="Validées" value={valid.length} tone="success" />
         <Kpi label="Rejetées" value={rows.length - valid.length} tone="danger" /><Kpi label="Montant validé" value={fcfa(valid.reduce((s, o) => s + o.amount, 0))} />
