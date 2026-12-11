@@ -2,6 +2,7 @@ import { lazy, Suspense, type ReactNode } from 'react';
 import { Route, Routes } from 'react-router-dom';
 import { BackofficeLayout } from '@/components/layout/BackofficeLayout';
 import { DevToolbar } from '@/components/layout/DevToolbar';
+import { DossierGate } from '@/components/layout/DossierGate';
 import { MobileAppLayout } from '@/components/layout/MobileAppLayout';
 import { RequireRole } from '@/components/layout/RequireRole';
 import type { Role } from '@/types/domain';
@@ -87,12 +88,12 @@ export default function App() {
         <Route path="/client" element={g(['client'], <MobileAppLayout kind="client" />)}>
           <Route path="catalogue" element={<Catalogue />} />
           <Route path="produit/:id" element={<Product />} />
-          <Route path="portefeuille" element={<Wallet />} />
-          <Route path="historique" element={<History />} />
-          <Route path="recus/:id" element={<Receipt />} />
+          <Route path="portefeuille" element={<DossierGate><Wallet /></DossierGate>} />
+          <Route path="historique" element={<DossierGate><History /></DossierGate>} />
+          <Route path="recus/:id" element={<DossierGate><Receipt /></DossierGate>} />
           <Route path="notifications" element={<Notifications />} />
-          <Route path="recapitulatif" element={<Recap />} />
-          <Route path="profil" element={<Profile />} />
+          <Route path="recapitulatif" element={<DossierGate><Recap /></DossierGate>} />
+          <Route path="profil" element={<DossierGate><Profile /></DossierGate>} />
         </Route>
 
         <Route path="/agent" element={g(['agent'], <MobileAppLayout kind="agent" />)}>

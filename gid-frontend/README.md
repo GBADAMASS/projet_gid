@@ -64,6 +64,8 @@ Règles : chaque statut = **icône + texte** (jamais la couleur seule) ; montant
 | Écran | Action |
 |---|---|
 | Connexion | `POST /auth/login`, session conservée (jeton), déconnexion depuis les menus |
+| Inscription client (pays → numéro → code SMS → rattachement → mot de passe) | `POST /auth/register/*` ; état du parcours dans `src/data/registration.ts` ; en dev le code s'affiche à l'écran |
+| Mot de passe oublié | `POST /auth/password/*` (même écran de code, puis nouveau mot de passe) |
 | Agent — nouveau client → article → paiement | création du dossier (doublons refusés), achat au prix du pays, paiement avec reçu unique ; hors ligne : file d'attente |
 | Agent — visites du jour | enregistrement visité / non visité + motif |
 | Comptabilité — décision | validation (3 contrôles cochés) ou rejet avec motif ; portefeuille et notification client mis à jour |
@@ -75,7 +77,7 @@ Tous les autres écrans lisent les données réelles de l'API (tableaux de bord,
 
 ## Prochaines étapes
 
-1. **Inscription client** (écrans pays → OTP → rattachement → mot de passe) : encore statiques ; il faut l'envoi d'OTP SMS côté API.
+1. Un client inscrit sans dossier voit le catalogue ; portefeuille, historique et profil affichent « Pas encore de dossier » (`DossierGate`) jusqu'à ce qu'un agent l'ouvre.
 2. **Hors ligne (agent)** : la file est dans `localStorage` ; passer à IndexedDB + service worker (vite-plugin-pwa) pour une vraie appli installable. La création de dossier demande encore le réseau.
 3. **Formulaires** : react-hook-form + zod pour la validation côté écran (le serveur valide déjà tout).
 4. **Photos** : photo du reçu et `imageUrl` des produits (stockage de fichiers côté API).

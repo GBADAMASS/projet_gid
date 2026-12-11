@@ -37,6 +37,11 @@ Dans `.env` : `DB_CONNECTION=mysql`, puis `DB_HOST`, `DB_DATABASE`, `DB_USERNAME
 | Méthode | Route | Profil | Rôle |
 |---|---|---|---|
 | POST | `/auth/login` | public | `{ phone, password }` → `{ token, user }`. Blocage après 5 échecs, 10 essais/min |
+| POST | `/auth/register/otp` | public | `{ phone, country }` : envoie un code SMS (refusé si un compte existe déjà) |
+| POST | `/auth/register/verify` | public | `{ phone, code }` → `{ verificationToken, dossier }` (dossier terrain masqué, ou `null`) |
+| POST | `/auth/register/link` | public | `{ verificationToken, fullName, receiptNumber }` : rattache le dossier (3 essais) |
+| POST | `/auth/register/complete` | public | `{ verificationToken, password, password_confirmation, fullName? }` → `{ token, user }` |
+| POST | `/auth/password/otp` · `/verify` · `/reset` | public | mot de passe oublié par code SMS ; débloque le compte et ferme les autres sessions |
 | GET | `/catalog` | public | catégories, articles, prix par pays |
 | GET | `/auth/me` · POST `/auth/logout` | connecté | |
 | GET | `/bootstrap` | connecté | toutes les données visibles par l'utilisateur, en un appel |
@@ -61,8 +66,14 @@ Erreurs : JSON Laravel standard (`422` avec `errors.champ[]` en français pour l
 - `app/Http/Middleware/EnsureRole.php` : `->middleware('role:comptable')`.
 - `app/Models/AuditEntry::record()` : journal d'audit (connexion, saisie, validation, rejet, prix, comptes).
 
+## Codes SMS (inscription, mot de passe oublié)
+
+`app/Services/OtpService.php` : code à 6 chiffres haché en base, valable 10 min, 45 s entre deux envois, 5 envois/heure et 5 saisies erronées maximum par numéro ; une fois vérifié, il est échangé contre un jeton (30 min) qui autorise les étapes suivantes. Le rattachement d'un dossier terrain exige le nom complet (sans tenir compte des accents ni de l'ordre des mots) et le n° d'un reçu papier du client.
+
+Envoi : `SMS_DRIVER=log` (développement : SMS écrit dans `storage/logs/laravel.log`, et code renvoyé à l'écran en `APP_ENV=local`) ou `SMS_DRIVER=http` avec `SMS_HTTP_URL`, `SMS_HTTP_TOKEN`, `SMS_FROM` (`app/Services/Sms/HttpSmsSender.php`, à adapter au fournisseur).
+
 ## Reste à faire
 
-- Inscription client par OTP SMS et rattachement de dossier (écrans 03 à 06 : encore statiques côté front) ; envoi du mot de passe provisoire par SMS.
+- Envoi du mot de passe provisoire des comptes du personnel par SMS ; canal WhatsApp pour les codes.
 - Photo du reçu (stockage de fichiers), remise de caisse réelle (aujourd'hui « reçu » = opérations synchronisées non rejetées).
 - Exports de rapports, paramètres opérationnels, sauvegardes : écrans encore statiques.

@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\BootstrapController;
 use App\Http\Controllers\Api\ClientController;
 use App\Http\Controllers\Api\FieldController;
 use App\Http\Controllers\Api\OperationController;
+use App\Http\Controllers\Api\RegistrationController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -15,6 +16,17 @@ use Illuminate\Support\Facades\Route;
 
 Route::post('/auth/login', [AuthController::class, 'login'])->middleware('throttle:login');
 Route::get('/catalog', [BootstrapController::class, 'catalog']);
+
+// Inscription client et mot de passe oublié, par code SMS (voir RegistrationController).
+Route::middleware('throttle:otp')->group(function () {
+    Route::post('/auth/register/otp', [RegistrationController::class, 'sendRegisterCode']);
+    Route::post('/auth/register/verify', [RegistrationController::class, 'verifyRegisterCode']);
+    Route::post('/auth/register/link', [RegistrationController::class, 'linkDossier']);
+    Route::post('/auth/register/complete', [RegistrationController::class, 'completeRegistration']);
+    Route::post('/auth/password/otp', [RegistrationController::class, 'sendResetCode']);
+    Route::post('/auth/password/verify', [RegistrationController::class, 'verifyResetCode']);
+    Route::post('/auth/password/reset', [RegistrationController::class, 'resetPassword']);
+});
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/auth/me', [AuthController::class, 'me']);

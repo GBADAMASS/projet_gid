@@ -29,6 +29,8 @@ interface AppState {
   login: (phone: string, password: string) => Promise<User>;
   /** Démo (mode dev) : ouvre le compte de démonstration d'un profil. */
   loginAs: (r: Role) => Promise<User>;
+  /** Ouvre la session avec un jeton déjà obtenu (fin d'inscription, nouveau mot de passe). */
+  loginWithToken: (token: string, u: User) => Promise<User>;
   logout: () => Promise<void>;
   /** Recharge les données depuis l'API (après une saisie, une validation…). */
   refresh: () => Promise<void>;
@@ -120,6 +122,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   // Une seule connexion de démo à la fois (le StrictMode de React exécute les effets deux fois en dev).
   const demoLogin = useRef<Promise<User> | null>(null);
+  const loginWithToken = useCallback(async (token: string, u: User) => {
+    tokenStore.set(token);
+    await startSession(u);
+    return u;
+  }, [startSession]);
+
   const loginAs = useCallback((r: Role) => {
     demoLogin.current ??= login(DEMO_PHONES[r], DEMO_PASSWORD).finally(() => { demoLogin.current = null; });
     return demoLogin.current;
@@ -138,9 +146,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const value = useMemo<AppState>(() => ({
     user: user ?? GUEST(country),
     authenticated: !!user,
-    booting, login, loginAs, logout, refresh, dataVersion,
+    booting, login, loginAs, loginWithToken, logout, refresh, dataVersion,
     country, setCountry, scope, setScope, online, setOnline,
-  }), [user, booting, login, loginAs, logout, refresh, dataVersion, country, scope, online]);
+  }), [user, booting, login, loginAs, loginWithToken, logout, refresh, dataVersion, country, scope, online]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
