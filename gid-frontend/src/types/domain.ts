@@ -153,3 +153,216 @@ export interface Notification {
   read: boolean;
   kind: 'validation' | 'rappel' | 'catalogue' | 'recap';
 }
+
+// Module M — Gestion de stock avancée (assistant 5)
+
+export type WarehouseKind = 'central' | 'agence' | 'vehicule';
+
+export interface Warehouse {
+  id: string;
+  country: CountryCode;
+  name: string;
+  kind: WarehouseKind;
+  agencyId?: string;
+  address?: string;
+  capacity?: number;
+  isMobile: boolean;
+  agency?: Agency;
+  locations?: Location[];
+  stockLevels?: StockLevel[];
+}
+
+export interface Location {
+  id: string;
+  warehouseId: string;
+  code: string;
+  label?: string;
+}
+
+export interface StockItem {
+  id: string;
+  country: CountryCode;
+  sku: string;
+  barcode?: string;
+  categoryId?: string;
+  name: string;
+  unit: string;
+  costPrice: number;
+  salePrice: number;
+  threshold: number;
+  safetyStock: number;
+  hasSerial: boolean;
+  hasLots: boolean;
+  trackExpiry: boolean;
+  active: boolean;
+  category?: Category;
+  levels?: StockLevel[];
+  serialNumbers?: SerialNumber[];
+  lots?: Lot[];
+  movements?: StockMovement[];
+  reservations?: Reservation[];
+}
+
+export interface StockLevel {
+  id: string;
+  stockItemId: string;
+  warehouseId: string;
+  physical: number;
+  reserved: number;
+  safety?: number;
+  stockItem?: StockItem;
+  warehouse?: Warehouse;
+  /** Quantité disponible = physique - réservé */
+  get available(): number;
+}
+
+export interface SerialNumber {
+  id: string;
+  stockItemId: string;
+  warehouseId: string;
+  value: string;
+  status: 'en_stock' | 'reserve' | 'vendu' | 'sav';
+  clientId?: string;
+  client?: Client;
+}
+
+export interface Lot {
+  id: string;
+  stockItemId: string;
+  code: string;
+  expiry?: string;
+  qty?: Record<string, number>;
+}
+
+export type StockMovementKind =
+  | 'reception'
+  | 'reservation'
+  | 'livraison'
+  | 'transfert_depart'
+  | 'transfert_arrivee'
+  | 'retour'
+  | 'ajustement'
+  | 'perte';
+
+export interface StockMovement {
+  id: string;
+  stockItemId: string;
+  warehouseId: string;
+  kind: StockMovementKind;
+  qty: number;
+  userId?: string;
+  motive?: string;
+  condition?: 'neuf' | 'bon' | 'usage' | 'rebut';
+  attachment?: string;
+  transferId?: string;
+  purchaseOrderId?: string;
+  stockItem?: StockItem;
+  warehouse?: Warehouse;
+  user?: User;
+}
+
+export type TransferStatus = 'demande' | 'en_transit' | 'recu' | 'ecart';
+
+export interface StockTransfer {
+  id: string;
+  ref: string;
+  fromWarehouseId: string;
+  toWarehouseId: string;
+  status: TransferStatus;
+  requestedBy: string;
+  receivedBy?: string;
+  requestedAt: string;
+  shippedAt?: string;
+  receivedAt?: string;
+  rejectReason?: string;
+  fromWarehouse?: Warehouse;
+  toWarehouse?: Warehouse;
+  requestedByUser?: User;
+  receivedByUser?: User;
+  lines?: StockTransferLine[];
+}
+
+export interface StockTransferLine {
+  id: string;
+  transferId: string;
+  stockItemId: string;
+  qtyRequested: number;
+  qtySent: number;
+  qtyReceived: number;
+  stockItem?: StockItem;
+}
+
+export type PurchaseOrderStatus = 'brouillon' | 'envoye' | 'recu_partiel' | 'recu' | 'cloture';
+
+export interface PurchaseOrder {
+  id: string;
+  ref: string;
+  warehouseId: string;
+  supplier: string;
+  status: PurchaseOrderStatus;
+  expectedAt?: string;
+  createdBy: string;
+  validatedBy?: string;
+  warehouse?: Warehouse;
+  createdByUser?: User;
+  validatedByUser?: User;
+  lines?: PurchaseOrderLine[];
+}
+
+export interface PurchaseOrderLine {
+  id: string;
+  purchaseOrderId: string;
+  stockItemId: string;
+  qtyOrdered: number;
+  qtyReceived: number;
+  unitCost: number;
+  stockItem?: StockItem;
+}
+
+export type InventoryType = 'complet' | 'tournant';
+export type InventoryStatus = 'en_cours' | 'valide' | 'cloture';
+
+export interface InventoryCount {
+  id: string;
+  ref: string;
+  warehouseId: string;
+  type: InventoryType;
+  status: InventoryStatus;
+  createdBy: string;
+  validatedBy?: string;
+  startedAt: string;
+  validatedAt?: string;
+  warehouse?: Warehouse;
+  createdByUser?: User;
+  validatedByUser?: User;
+  lines?: InventoryCountLine[];
+}
+
+export interface InventoryCountLine {
+  id: string;
+  inventoryCountId: string;
+  stockItemId: string;
+  locationId?: string;
+  qtyExpected?: number;
+  qtyCounted: number;
+  variance?: number;
+  motive?: string;
+  stockItem?: StockItem;
+  location?: Location;
+}
+
+export type ReservationStatus = 'active' | 'libere' | 'solde';
+
+export interface Reservation {
+  id: string;
+  stockItemId: string;
+  warehouseId: string;
+  contractRef: string;
+  clientId?: string;
+  qty: number;
+  expiresAt: string;
+  status: ReservationStatus;
+  stockItem?: StockItem;
+  warehouse?: Warehouse;
+  client?: Client;
+}

@@ -13,7 +13,6 @@ use App\Models\StockLevel;
 use App\Models\StockMovement;
 use App\Models\StockTransfer;
 use App\Models\Warehouse;
-use App\Support\Present;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -59,7 +58,7 @@ class StockController extends Controller
             ->with(['stockItem', 'client', 'warehouse'])
             ->get();
 
-        return Present::json([
+        return response()->json([
             'warehouses' => $warehouses,
             'kpi' => [
                 'stock_value' => $stockValue,
@@ -95,8 +94,8 @@ class StockController extends Controller
             $query->where('country', $scope);
         }
         if ($q) {
-            $query->where(function ($q) use ($q) {
-                $q->where('name', 'like', "%{$q}%")
+            $query->where(function ($query) use ($q) {
+                $query->where('name', 'like', "%{$q}%")
                     ->orWhere('sku', 'like', "%{$q}%")
                     ->orWhere('barcode', 'like', "%{$q}%");
             });
@@ -116,7 +115,7 @@ class StockController extends Controller
             return true;
         });
 
-        return Present::json($filtered->values());
+        return response()->json($filtered->values());
     }
 
     /** Écran 81 — Fiche article stock. */
@@ -142,7 +141,7 @@ class StockController extends Controller
             $reservations = $reservations->where('warehouse_id', $warehouseId);
         }
 
-        return Present::json([
+        return response()->json([
             'item' => $item,
             'levels' => $item->levels->filter(fn($l) => !$warehouseId || $l->warehouse_id === $warehouseId),
             'serials' => $serials,
@@ -165,7 +164,7 @@ class StockController extends Controller
 
         $warehouses = $query->with(['agency', 'locations', 'stockLevels.stockItem'])->get();
 
-        return Present::json($warehouses->map(function ($w) {
+        return response()->json($warehouses->map(function ($w) {
             $units = $w->stockLevels->sum('physical');
             $capacity = $w->capacity ?? 0;
             $occupancy = $capacity > 0 ? ($units / $capacity) * 100 : 0;
@@ -214,7 +213,7 @@ class StockController extends Controller
             $query->where('created_at', '>=', now()->subDays((int)$period));
         }
 
-        return Present::json($query->orderByDesc('created_at')->paginate(50));
+        return response()->json($query->orderByDesc('created_at')->paginate(50));
     }
 
     /** Écran 84 — Transferts inter-entrepôts. */
@@ -231,7 +230,7 @@ class StockController extends Controller
             });
         }
 
-        return Present::json($query->orderByDesc('requested_at')->paginate(50));
+        return response()->json($query->orderByDesc('requested_at')->paginate(50));
     }
 
     /** Créer un transfert. */
@@ -270,7 +269,7 @@ class StockController extends Controller
                 ]);
             }
 
-            return Present::json($transfer->load('lines.stockItem'));
+            return response()->json($transfer->load('lines.stockItem'));
         });
     }
 
@@ -293,7 +292,7 @@ class StockController extends Controller
             $query->where('status', $status);
         }
 
-        return Present::json($query->orderByDesc('created_at')->paginate(50));
+        return response()->json($query->orderByDesc('created_at')->paginate(50));
     }
 
     /** Écran 86 — Inventaires. */
@@ -311,7 +310,7 @@ class StockController extends Controller
             $query->where('warehouse_id', $warehouseId);
         }
 
-        return Present::json($query->orderByDesc('started_at')->paginate(50));
+        return response()->json($query->orderByDesc('started_at')->paginate(50));
     }
 
     /** Créer une campagne d'inventaire. */
@@ -331,6 +330,6 @@ class StockController extends Controller
             'started_at' => now(),
         ]);
 
-        return Present::json($inventory);
+        return response()->json($inventory);
     }
 }

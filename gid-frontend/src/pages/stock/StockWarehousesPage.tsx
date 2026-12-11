@@ -3,17 +3,42 @@ import { Building2, MapPin, Truck, Warehouse } from 'lucide-react';
 import { Badge, Card, CardBody, CardHeader, Kpi, PageHeader, Progress } from '@/components/ui';
 import { useApp } from '@/context/AppContext';
 import { LOCATIONS, STOCK_ITEMS, WAREHOUSES, occupancy, stockValue, unitsIn } from '@/data/stock';
+import { stockApi } from '@/lib/stock-api';
 import { fcfa, num, pct } from '@/lib/format';
 import { cn } from '@/lib/cn';
+import { useEffect, useState } from 'react';
 
-const KIND_LABEL = { central: 'Entrepôt central', agence: 'Dépôt d\u2019agence', vehicule: 'Véhicule mobile' } as const;
-const KIND_ICON = { central: Warehouse, agence: Building2, vehicule: Truck } as const;
+const KIND_LABEL: Record<string, string> = { central: 'Entrepôt central', agence: 'Dépôt d\u2019agence', vehicule: 'Véhicule mobile' };
+const KIND_ICON: Record<string, any> = { central: Warehouse, agence: Building2, vehicule: Truck };
+
+// Variable d'environnement pour activer l'API (false par défaut pour ne pas casser l'UI existante)
+const USE_STOCK_API = import.meta.env.VITE_USE_STOCK_API === 'true';
 
 /** Écran 82 — Entrepôts & emplacements (module M, assistant 5). */
 export default function StockWarehousesPage() {
   const { scope } = useApp();
-  const whs = WAREHOUSES.filter((w) => scope === 'ALL' || w.country === scope);
-  const totalUnits = whs.reduce((a, w) => a + unitsIn(w.id), 0);
+  const [apiWarehouses, setApiWarehouses] = useState<any[] | null>(null);
+
+  // Charger les données depuis l'API si activé
+  useEffect(() => {
+    if (!USE_STOCK_API) return;
+
+    stockApi
+      .warehouses({ scope })
+      .then((res) => {
+        setApiWarehouses(res);
+      })
+      .catch((err) => {
+        console.error('Error loading warehouses:', err);
+      });
+  }, [scope]);
+
+  // Utiliser les données de l'API ou les données mockées
+  const whs = USE_STOCK_API
+    ? (apiWarehouses || [])
+    : WAREHOUSES.filter((w) => scope === 'ALL' || w.country === scope);
+
+  const totalUnits = whs.reduce((a, w) => a + (w.units || unitsIn(w.id)), 0);
 
   return (
     <>
