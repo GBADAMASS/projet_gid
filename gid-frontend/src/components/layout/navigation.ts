@@ -29,7 +29,7 @@ const shared = {
   alertes: { to: '/alertes', label: 'Alertes & incidents', icon: AlertTriangle },
 };
 
-export const BACKOFFICE_NAV: Record<Exclude<Role, 'client' | 'agent'>, NavGroup[]> = {
+export const BACKOFFICE_NAV: Record<Exclude<Role, 'client' | 'agent' | 'commercial'>, NavGroup[]> = {
   comptable: [
     { title: 'Comptabilité', items: [
       { to: '/compta', label: 'Centre de traitement', icon: ClipboardCheck, end: true },
@@ -74,6 +74,6 @@ export const BACKOFFICE_NAV: Record<Exclude<Role, 'client' | 'agent'>, NavGroup[
 };
 
 export const ROLE_LABEL: Record<Role, string> = {
-  client: 'Client', agent: 'Agent commercial', comptable: 'Comptabilité',
+  client: 'Client', agent: 'Agent commercial', commercial: 'Commercial', comptable: 'Comptabilité',
   superviseur: 'Supervision', direction: 'Direction', admin: 'Administration centrale',
 };

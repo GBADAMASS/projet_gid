@@ -8,6 +8,7 @@ import { flushOutbox, localOperations } from '@/data/outbox';
 export const DEMO_PHONES: Record<Role, string> = {
   client: '+22890123456',
   agent: '+22890112233',
+  commercial: '+22890112233',
   comptable: '+22890001122',
   superviseur: '+22890003344',
   direction: '+22890005566',

@@ -10,7 +10,7 @@ import { ApiError } from '@/lib/api';
 import type { Role } from '@/types/domain';
 
 export const HOME: Record<Role, string> = {
-  client: '/client/catalogue', agent: '/agent', comptable: '/compta',
+  client: '/client/catalogue', agent: '/agent', commercial: '/prospection', comptable: '/compta',
   superviseur: '/supervision', direction: '/direction', admin: '/direction',
 };
 
