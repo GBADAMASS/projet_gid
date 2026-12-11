@@ -94,7 +94,7 @@ class AdminController extends Controller
             'fullName' => ['required', 'string', 'max:120'],
             'phone' => ['required', 'string', 'max:30'],
             'country' => ['required', Rule::in(self::COUNTRIES)],
-            'role' => ['required', Rule::in(['agent', 'comptable', 'superviseur', 'direction', 'admin'])],
+            'role' => ['required', Rule::in(['agent', 'commercial', 'comptable', 'superviseur', 'direction', 'admin'])],
             'agencyId' => ['nullable', 'exists:agencies,id'],
         ], ['fullName.required' => 'Le nom est obligatoire.', 'phone.required' => 'Le téléphone est obligatoire.']);
 

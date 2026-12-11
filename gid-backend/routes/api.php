@@ -6,7 +6,9 @@ use App\Http\Controllers\Api\BootstrapController;
 use App\Http\Controllers\Api\ClientController;
 use App\Http\Controllers\Api\FieldController;
 use App\Http\Controllers\Api\OperationController;
+use App\Http\Controllers\Api\ProspectController;
 use App\Http\Controllers\Api\RegistrationController;
+use App\Http\Controllers\Api\TourneeController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -63,5 +65,19 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::patch('/users/{user}', [AdminController::class, 'updateUser']);
         Route::post('/products', [AdminController::class, 'storeProduct']);
         Route::put('/products/{product}', [AdminController::class, 'updateProduct']);
+    });
+
+    // Commercial de terrain (module prospection, écrans 50 à 56)
+    Route::middleware('role:commercial')->prefix('prospection')->group(function () {
+        Route::get('/prospects', [ProspectController::class, 'index']);
+        Route::get('/prospects/check', [ProspectController::class, 'checkPhone']);
+        Route::post('/prospects', [ProspectController::class, 'store']);
+        Route::get('/prospects/{id}', [ProspectController::class, 'show']);
+        Route::post('/prospects/{id}/events', [ProspectController::class, 'storeEvent']);
+        Route::post('/prospects/{id}/lost', [ProspectController::class, 'markLost']);
+        Route::get('/tournee', [TourneeController::class, 'current']);
+        Route::post('/tournee/start', [TourneeController::class, 'start']);
+        Route::post('/tournee/end', [TourneeController::class, 'end']);
+        Route::delete('/tournee', [TourneeController::class, 'cancel']);
     });
 });

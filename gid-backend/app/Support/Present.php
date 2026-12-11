@@ -10,7 +10,10 @@ use App\Models\Client;
 use App\Models\ClientNotification;
 use App\Models\Operation;
 use App\Models\Product;
+use App\Models\Prospect;
+use App\Models\ProspectEvent;
 use App\Models\Purchase;
+use App\Models\Tournee;
 use App\Models\User;
 use App\Models\Visit;
 use Carbon\CarbonInterface;
@@ -161,6 +164,69 @@ class Present
             'id' => (string) $e->id, 'at' => self::dt($e->at), 'actor' => $e->actor, 'role' => $e->role,
             'action' => $e->action, 'target' => $e->target, 'country' => $e->country, 'ip' => $e->ip ?? '',
         ];
+    }
+
+    /** « +22890123456 » → « 90123456 » (numéro national, format attendu par le module prospection). */
+    public static function localPhone(?string $phone, string $country): ?string
+    {
+        $dial = ['TG' => '228', 'NE' => '227', 'ML' => '223'][$country] ?? null;
+        if ($dial && str_starts_with((string) $phone, '+'.$dial)) {
+            return substr($phone, 4);
+        }
+
+        return $phone ? preg_replace('/\D/', '', $phone) : $phone;
+    }
+
+    public static function prospect(Prospect $p): array
+    {
+        return array_filter([
+            'id' => (string) $p->id,
+            'fullName' => $p->full_name,
+            'phone' => self::localPhone($p->phone, $p->country),
+            'country' => $p->country,
+            'district' => $p->district,
+            'etape' => $p->etape,
+            'score' => $p->score,
+            'source' => $p->source,
+            'category' => $p->category,
+            'productInterest' => $p->product_interest,
+            'budget' => $p->budget,
+            'payment' => $p->payment,
+            'nextAction' => $p->next_action_label ? [
+                'label' => $p->next_action_label,
+                'at' => $p->next_action_at?->format('Y-m-d'),
+            ] : null,
+            'lastContactAt' => self::dt($p->last_contact_at),
+            'createdAt' => self::dt($p->created_at),
+            'sync' => $p->sync,
+            'position' => $p->position,
+            'events' => $p->events->map(fn ($e) => self::prospectEvent($e))->values(),
+            'lostReason' => $p->lost_reason,
+            'consentAt' => self::dt($p->consent_at),
+            'photo' => $p->photo,
+        ], fn ($v) => $v !== null);
+    }
+
+    public static function prospectEvent(ProspectEvent $e): array
+    {
+        return array_filter([
+            'id' => (string) $e->id,
+            'at' => self::dt($e->at),
+            'kind' => $e->kind,
+            'label' => $e->label,
+            'detail' => $e->detail,
+        ], fn ($v) => $v !== null);
+    }
+
+    public static function tournee(Tournee $t): array
+    {
+        return array_filter([
+            'id' => (string) $t->id,
+            'startedAt' => self::dt($t->started_at),
+            'endedAt' => self::dt($t->ended_at),
+            'position' => $t->position,
+            'selfie' => $t->selfie,
+        ], fn ($v) => $v !== null);
     }
 
     public static function notification(ClientNotification $n): array

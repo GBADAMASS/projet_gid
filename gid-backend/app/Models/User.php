@@ -16,7 +16,7 @@ class User extends Authenticatable
 {
     use HasApiTokens, Notifiable;
 
-    public const ROLES = ['client', 'agent', 'comptable', 'superviseur', 'direction', 'admin'];
+    public const ROLES = ['client', 'agent', 'commercial', 'comptable', 'superviseur', 'direction', 'admin'];
 
     /** Profils autorisés à voir la vue consolidée (tous pays). */
     public const CONSOLIDATING_ROLES = ['direction', 'admin'];
