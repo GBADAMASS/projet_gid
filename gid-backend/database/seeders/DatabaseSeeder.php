@@ -104,6 +104,8 @@ class DatabaseSeeder extends Seeder
         $this->user('u-sp1', 'Afi Mensah', '+228 90 00 33 44', 'superviseur', 'TG', 'ag-tg-1');
         $this->user('u-dg1', 'Direction générale', '+228 90 00 55 66', 'direction', 'TG');
         $this->user('u-ad1', 'Admin central', '+228 90 00 77 88', 'admin', 'TG');
+        // Module M — Stock : magasinier
+        $this->user('u-mg1', 'Kofi Gbedey', '+228 90 00 99 00', 'magasinier', 'TG');
     }
 
     private function catalog(): void
