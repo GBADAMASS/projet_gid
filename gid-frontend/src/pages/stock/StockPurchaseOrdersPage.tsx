@@ -71,6 +71,7 @@ export default function StockPurchaseOrdersPage() {
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="num font-semibold">{po.ref}</span>
                         <PoBadge status={po.status} />
+                        {po.status !== 'cloture' && po.status !== 'recu' && po.expectedAt < new Date().toISOString().slice(0, 10) && <Badge tone="danger">En retard</Badge>}
                       </div>
                       <p className="mt-1 text-sm font-medium">{po.supplier}</p>
                       <p className="mt-0.5 text-xs text-ink-subtle">{warehouseById(po.warehouseId)?.name} · commandé le {date(po.date)} · livraison prévue {date(po.expectedAt)}</p>

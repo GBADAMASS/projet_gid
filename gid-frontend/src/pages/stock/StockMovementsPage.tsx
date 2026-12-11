@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Download, Paperclip, ScrollText } from 'lucide-react';
 import { Button, Card, PageHeader, Segmented } from '@/components/ui';
-import { MovementBadge, SignedQty, WarehouseFilter } from '@/components/stock';
+import { MovementBadge, SignedQty, WarehouseFilter, ConditionBadge } from '@/components/stock';
 import { useApp } from '@/context/AppContext';
 import { MOVEMENT_LABEL, STOCK_ITEMS, itemById, movementsOf, warehouseById, type MovementKind } from '@/data/stock';
 import { downloadCsv } from '@/lib/export';
@@ -31,15 +31,15 @@ export default function StockMovementsPage() {
 
   const exportCsv = () => downloadCsv(
     `mouvements-stock-${scope}-${new Date().toISOString().slice(0, 10)}.csv`,
-    ['Date', 'Type', 'Article', 'Entrepôt', 'Quantité', 'Motif', 'Par', 'Pièce jointe'],
-    rows.map((m) => [dateTime(m.date), MOVEMENT_LABEL[m.kind], itemById(m.itemId)?.name ?? m.itemId, warehouseById(m.warehouseId)?.name ?? '', m.qty, m.motive ?? '', m.user, m.attachment ?? '']),
+    ['Date', 'Type', 'Article', 'Entrepôt', 'Quantité', 'Motif', 'État retour', 'Par', 'Pièce jointe'],
+    rows.map((m) => [dateTime(m.date), MOVEMENT_LABEL[m.kind], itemById(m.itemId)?.name ?? m.itemId, warehouseById(m.warehouseId)?.name ?? '', m.qty, m.motive ?? '', m.condition ?? '', m.user, m.attachment ?? '']),
   );
 
   return (
     <>
       <PageHeader
         title="Journal des mouvements"
-        subtitle="Traçabilité complète — réception, réservation, livraison, transfert, retour, ajustement, perte"
+        subtitle="Traçabilité complète — réception, réservation, libération, livraison, transfert, retour, ajustement, perte"
         actions={<Button variant="secondary" icon={<Download size={16} />} onClick={exportCsv}>Exporter CSV</Button>}
       />
 
@@ -84,7 +84,7 @@ export default function StockMovementsPage() {
                   </td>
                   <td className="td"><span className="text-xs">{warehouseById(m.warehouseId)?.name}</span></td>
                   <td className="td text-right"><SignedQty qty={m.qty} /></td>
-                  <td className="td max-w-56"><span className="block truncate text-xs text-ink-muted" title={m.motive}>{m.motive ?? '—'}</span></td>
+                  <td className="td max-w-56"><span className="flex items-center gap-1.5 text-xs text-ink-muted"><span className="truncate" title={m.motive}>{m.motive ?? '—'}</span>{m.condition && <ConditionBadge condition={m.condition} />}</span></td>
                   <td className="td"><span className="text-xs">{m.user}</span></td>
                   <td className="td">{m.attachment ? <span className="inline-flex items-center gap-1 text-xs text-action"><Paperclip size={12} />{m.attachment}</span> : <span className="text-xs text-ink-subtle">—</span>}</td>
                 </tr>

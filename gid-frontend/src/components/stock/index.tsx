@@ -1,10 +1,12 @@
 import type { ReactNode } from 'react';
-import { AlertTriangle, Archive, ArrowLeftRight, Ban, CheckCircle2, ClipboardList, PackageCheck, PackageMinus, PackageOpen, PackagePlus, PackageSearch, PackageX, PenLine, Send, Truck, Undo2, Warehouse as WarehouseIcon } from 'lucide-react';
+import { AlertTriangle, Archive, ArrowLeftRight, Ban, CalendarClock, CheckCircle2, ClipboardList, PackageCheck, PackageMinus, PackageOpen, PackagePlus, PackageSearch, PackageX, Paperclip, PenLine, Send, TimerOff, Truck, Undo2, Warehouse as WarehouseIcon } from 'lucide-react';
 import { Badge, type Tone } from '@/components/ui';
 import type { CountryCode } from '@/types/domain';
 import {
-  MOVEMENT_LABEL, PO_STATUS_LABEL, SERIAL_STATUS_LABEL, TRANSFER_STATUS_LABEL, WAREHOUSES, qtyForScope, qtyOf,
-  type MovementKind, type PoStatus, type Qty, type SerialStatus, type StockItem, type TransferStatus,
+  MOVEMENT_LABEL, PO_STATUS_LABEL, RETURN_CONDITION_LABEL, SERIAL_STATUS_LABEL, TRANSFER_STATUS_LABEL, WAREHOUSES,
+  daysLeft, isExpired, qtyForScope, qtyOf,
+  type MovementKind, type PoStatus, type Qty, type ReturnCondition, type SerialStatus, type StockItem,
+  type StockReservation, type TransferStatus,
 } from '@/data/stock';
 import { cn } from '@/lib/cn';
 import { num } from '@/lib/format';
@@ -42,17 +44,45 @@ export function StockStateBadge({ item, scope, warehouseId }: { item: StockItem;
 }
 
 const MOVEMENT_TONE: Record<MovementKind, Tone> = {
-  reception: 'success', reservation: 'info', livraison: 'neutral',
+  reception: 'success', reservation: 'info', liberation: 'neutral', livraison: 'neutral',
   transfert: 'info', retour: 'warning', ajustement: 'warning', perte: 'danger',
 };
 const MOVEMENT_ICON: Record<MovementKind, ReactNode> = {
   reception: <PackagePlus size={12} />, reservation: <PackageSearch size={12} />,
-  livraison: <PackageMinus size={12} />, transfert: <ArrowLeftRight size={12} />,
-  retour: <Undo2 size={12} />, ajustement: <ClipboardList size={12} />, perte: <Ban size={12} />,
+  liberation: <TimerOff size={12} />, livraison: <PackageMinus size={12} />,
+  transfert: <ArrowLeftRight size={12} />, retour: <Undo2 size={12} />,
+  ajustement: <ClipboardList size={12} />, perte: <Ban size={12} />,
 };
 
 export function MovementBadge({ kind }: { kind: MovementKind }) {
   return <Badge tone={MOVEMENT_TONE[kind]} icon={MOVEMENT_ICON[kind]}>{MOVEMENT_LABEL[kind]}</Badge>;
+}
+
+/** État contrôlé d'un retour client (M2) : revendable / SAV / rebut. */
+export function ConditionBadge({ condition }: { condition: ReturnCondition }) {
+  const tone: Record<ReturnCondition, Tone> = { revendable: 'success', sav: 'warning', rebut: 'danger' };
+  return <Badge tone={tone[condition]}>{RETURN_CONDITION_LABEL[condition]}</Badge>;
+}
+
+/** Pièce jointe d'un mouvement (photo, PDF de justificatif). */
+export function AttachmentTag({ name }: { name: string }) {
+  return (
+    <span className="inline-flex items-center gap-1 text-xs text-ink-subtle" title={name}>
+      <Paperclip size={12} />{name}
+    </span>
+  );
+}
+
+/** Échéance d'une réservation : compte à rebours ou « expirée — libération auto » (critère §11). */
+export function ReservationExpiryBadge({ reservation }: { reservation: StockReservation }) {
+  if (reservation.status !== 'active') {
+    return <Badge tone={reservation.status === 'consumed' ? 'info' : 'neutral'}>{reservation.status === 'consumed' ? 'Consommée' : 'Libérée'}</Badge>;
+  }
+  if (isExpired(reservation)) return <Badge tone="danger" icon={<TimerOff size={12} />}>Expirée — libération auto</Badge>;
+  const d = daysLeft(reservation);
+  return d <= 3
+    ? <Badge tone="danger" icon={<CalendarClock size={12} />}>Expire dans {d} j</Badge>
+    : <Badge tone="warning" icon={<CalendarClock size={12} />}>Expire dans {d} j</Badge>;
 }
 
 const TRANSFER_META: Record<TransferStatus, { tone: Tone; label: string; icon: ReactNode }> = {

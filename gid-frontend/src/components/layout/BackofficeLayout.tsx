@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
-import { Bell, KeyRound, LogOut, Menu, X } from 'lucide-react';
+import { KeyRound, LogOut, Menu, X } from 'lucide-react';
 import { Avatar } from '@/components/ui';
 import { useApp } from '@/context/AppContext';
 import { cn } from '@/lib/cn';
 import { Logo } from './Logo';
 import { BACKOFFICE_NAV, ROLE_LABEL } from './navigation';
 import { GlobalSearch } from './GlobalSearch';
+import { StockAlertsBell } from './StockAlertsBell';
 import { ScopeSwitcher } from './ScopeSwitcher';
 import { SyncIndicator } from './SyncIndicator';
 
@@ -62,9 +63,7 @@ export function BackofficeLayout() {
           <div className="ml-auto flex items-center gap-2">
             <ScopeSwitcher />
             <span className="hidden sm:block"><SyncIndicator /></span>
-            <button className="relative grid h-9 w-9 place-items-center rounded-lg text-ink-muted hover:bg-surface-muted" aria-label="Notifications">
-              <Bell size={18} /><span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-danger" />
-            </button>
+            <StockAlertsBell />
             <div className="hidden items-center gap-2 pl-2 md:flex">
               <Avatar name={user.fullName} size="sm" />
               <div className="text-xs leading-tight"><p className="font-medium text-ink">{user.fullName}</p><p className="text-ink-subtle">{ROLE_LABEL[role]}</p></div>

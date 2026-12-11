@@ -1,11 +1,11 @@
 import { useMemo } from 'react';
 import { useParams } from 'react-router-dom';
-import { MapPin } from 'lucide-react';
-import { Badge, Card, CardBody, CardHeader, DataTable, Kpi, PageHeader, Stat } from '@/components/ui';
-import { MovementBadge, QtyTriple, SerialBadge, SignedQty, WarehouseFilter } from '@/components/stock';
+import { MapPin, TimerOff } from 'lucide-react';
+import { Badge, Card, CardBody, CardHeader, DataTable, Kpi, Notice, PageHeader, Stat } from '@/components/ui';
+import { AttachmentTag, ConditionBadge, MovementBadge, QtyTriple, ReservationExpiryBadge, SerialBadge, SignedQty, WarehouseFilter } from '@/components/stock';
 import {
-  LOTS, LOCATIONS, STOCK_ITEMS, WAREHOUSES, itemById, movementsOf, qtyForScope,
-  serialsOf, warehouseById,
+  LOTS, LOCATIONS, STOCK_ITEMS, WAREHOUSES, itemById, lotsExpiring, movementsOf, qtyForScope, qtyOf,
+  reservationsOf, serialsOf, warehouseById,
 } from '@/data/stock';
 import { dateTime, fcfa, num } from '@/lib/format';
 import { useState } from 'react';
@@ -21,6 +21,8 @@ export default function StockItemDetailPage() {
     .sort((a, b) => a.expiry.localeCompare(b.expiry)), [item.id]); // FEFO : premier expiré d'abord
   const serials = useMemo(() => serialsOf(item.id).filter((s) => !whId || s.warehouseId === whId), [item.id, whId]);
   const movements = useMemo(() => movementsOf(item.id).filter((m) => !whId || m.warehouseId === whId).slice(0, 20), [item.id, whId]);
+  const reservations = useMemo(() => reservationsOf(item.id).filter((r) => !whId || r.warehouseId === whId), [item.id, whId]);
+  const expiringLots = useMemo(() => lotsExpiring(item.country, 60).filter((l) => l.itemId === item.id), [item.id, item.country]);
 
   const total = qtyForScope(item, item.country);
   const locations = LOCATIONS.filter((l) => whs.some((w) => w.id === l.warehouseId));
@@ -34,6 +36,12 @@ export default function StockItemDetailPage() {
         breadcrumb={['Stock', 'Articles', item.name]}
         actions={<WarehouseFilter scope={item.country} value={whId} onChange={setWhId} includeAll={false} />}
       />
+
+      {expiringLots.length > 0 && (
+        <Notice tone="warning" className="mt-4" icon={<TimerOff size={16} />} title="Péremption proche — sortie FEFO obligatoire">
+          {expiringLots.map((l) => `Lot ${l.code} expire le ${l.expiry}`).join(' · ')}. Vendez en priorité les lots les plus anciens.
+        </Notice>
+      )}
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Kpi label="Disponible" value={num(total.available)} tone={total.available <= 0 ? 'danger' : total.available <= item.threshold ? 'warning' : 'success'} hint={`seuil : ${item.threshold}`} />
@@ -56,6 +64,12 @@ export default function StockItemDetailPage() {
                   const ls = LOCATIONS.filter((l) => l.warehouseId === w.id);
                   return ls.length ? <span className="text-xs num text-ink-muted">{ls.map((l) => l.code).join(', ')}</span> : <span className="text-xs text-ink-subtle">—</span>;
                 } },
+                { key: 'sf', header: 'Stock sécurité', align: 'right', render: (w) => {
+                  const s = item.levels[w.id]?.safety;
+                  if (!s) return <span className="text-xs text-ink-subtle">—</span>;
+                  const avail = qtyOf(item, w.id).available;
+                  return <span className={`num text-xs font-medium ${avail <= s ? 'text-warning-ink' : 'text-ink-muted'}`}>{num(s)}{avail <= s ? ' ⚠' : ''}</span>;
+                } },
               ]}
             />
           </CardBody>
@@ -76,6 +90,26 @@ export default function StockItemDetailPage() {
           </CardBody>
         </Card>
       </div>
+
+      {reservations.length > 0 && (
+        <Card className="mt-6">
+          <CardHeader title="Réservations" subtitle="Contrats échéanciers — libération automatique à expiration" />
+          <CardBody className="p-0">
+            <DataTable
+              rows={reservations}
+              rowKey={(r) => r.id}
+              columns={[
+                { key: 'c', header: 'Contrat', render: (r) => <span className="num font-medium">{r.contract}</span> },
+                { key: 'cl', header: 'Client', render: (r) => <span className="text-sm">{r.client}</span> },
+                { key: 'q', header: 'Qté', align: 'right', render: (r) => <span className="num font-semibold">{num(r.qty)}</span> },
+                { key: 'w', header: 'Entrepôt', render: (r) => <span className="text-xs text-ink-muted">{warehouseById(r.warehouseId)?.name}</span> },
+                { key: 'e', header: 'Expiration', render: (r) => <span className="num text-xs">{dateTime(r.expiresAt)}</span> },
+                { key: 's', header: 'État', render: (r) => <ReservationExpiryBadge reservation={r} /> },
+              ]}
+            />
+          </CardBody>
+        </Card>
+      )}
 
       {item.hasSerial && (
         <Card className="mt-6">
@@ -130,7 +164,13 @@ export default function StockItemDetailPage() {
               { key: 'w', header: 'Entrepôt', render: (m) => <span className="text-xs">{warehouseById(m.warehouseId)?.name}</span> },
               { key: 'q', header: 'Qté', align: 'right', render: (m) => <SignedQty qty={m.qty} /> },
               { key: 'u', header: 'Par', render: (m) => <span className="text-xs">{m.user}</span> },
-              { key: 'm', header: 'Motif', render: (m) => <span className="text-xs text-ink-muted">{m.motive ?? '—'}</span> },
+              { key: 'm', header: 'Motif', render: (m) => (
+                <span className="flex flex-wrap items-center gap-1.5 text-xs text-ink-muted">
+                  {m.motive ?? '—'}
+                  {m.condition && <ConditionBadge condition={m.condition} />}
+                  {m.attachment && <AttachmentTag name={m.attachment} />}
+                </span>
+              ) },
             ]}
           />
         </CardBody>

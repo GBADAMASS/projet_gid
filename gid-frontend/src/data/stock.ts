@@ -9,12 +9,14 @@ import type { CountryCode } from '@/types/domain';
 // ---------------------------------------------------------------- Types
 
 export type WarehouseKind = 'central' | 'agence' | 'vehicule';
-export type MovementKind = 'reception' | 'reservation' | 'livraison' | 'transfert' | 'retour' | 'ajustement' | 'perte';
+export type MovementKind = 'reception' | 'reservation' | 'liberation' | 'livraison' | 'transfert' | 'retour' | 'ajustement' | 'perte';
+export type ReturnCondition = 'revendable' | 'sav' | 'rebut';
+export type ReservationStatus = 'active' | 'released' | 'consumed';
 export type TransferStatus = 'demande' | 'en_transit' | 'recu' | 'ecart';
 export type PoStatus = 'brouillon' | 'envoye' | 'recu_partiel' | 'recu' | 'cloture';
 export type SerialStatus = 'en_stock' | 'reserve' | 'vendu' | 'sav';
 export type CountStatus = 'en_cours' | 'clos';
-export type StockAlertKind = 'rupture' | 'seuil';
+export type StockAlertKind = 'rupture' | 'seuil' | 'securite';
 
 export interface Warehouse {
   id: string; country: CountryCode; name: string; kind: WarehouseKind;
@@ -31,7 +33,8 @@ export interface StockItem {
   country: CountryCode; unit: string; costPrice: number; salePrice: number;
   hasSerial: boolean; hasLots: boolean; trackExpiry: boolean;
   threshold: number; // seuil d'alerte (disponible)
-  levels: Record<string, { physical: number; reserved: number }>; // par warehouseId
+  /** Par entrepôt : physique, réservé, stock de sécurité (M1 — seuil ET sécurité par entrepôt). */
+  levels: Record<string, { physical: number; reserved: number; safety?: number }>;
 }
 
 export interface SerialNumber {
@@ -43,6 +46,14 @@ export interface StockMovement {
   id: string; date: string; country: CountryCode; itemId: string; warehouseId: string;
   kind: MovementKind; qty: number; // signé : + entrée, − sortie
   motive?: string; user: string; attachment?: string; locationId?: string;
+  /** État contrôlé des retours client (M2) : revendable / SAV / rebut. */
+  condition?: ReturnCondition;
+}
+
+/** Réservation d'article (contrat échéancier) — expiration paramétrable, libération automatique (critère §11). */
+export interface StockReservation {
+  id: string; itemId: string; warehouseId: string; qty: number;
+  contract: string; client: string; expiresAt: string; status: ReservationStatus;
 }
 
 export interface Transfer {
@@ -92,26 +103,26 @@ export const locationById = (id: string) => LOCATIONS.find((l) => l.id === id);
 
 // ---------------------------------------------------------------- Articles
 
-const lvl = (entries: [string, number, number][]) =>
-  Object.fromEntries(entries.map(([k, p, r]) => [k, { physical: p, reserved: r }]));
+const lvl = (entries: [string, number, number, number?][]) =>
+  Object.fromEntries(entries.map(([k, p, r, s]) => [k, { physical: p, reserved: r, ...(s ? { safety: s } : {}) }]));
 
 export const STOCK_ITEMS: StockItem[] = [
   // — Togo
-  { id: 'it-tg-phone', sku: 'TEL-SAM-A15', barcode: '6194001000017', name: 'Samsung Galaxy A15 128 Go', category: 'Téléphonie', country: 'TG', unit: 'pièce', costPrice: 185000, salePrice: 249000, hasSerial: true, hasLots: false, trackExpiry: false, threshold: 4, levels: lvl([['wh-tg-central', 18, 3], ['wh-tg-agence-lome', 6, 1], ['wh-tg-agence-kara', 2, 0]]) },
-  { id: 'it-tg-moto', sku: 'MOTO-TV50', barcode: '6194001000024', name: 'Moto TVS Apache RTR 160', category: 'Deux-roues', country: 'TG', unit: 'pièce', costPrice: 980000, salePrice: 1250000, hasSerial: true, hasLots: false, trackExpiry: false, threshold: 2, levels: lvl([['wh-tg-central', 7, 1], ['wh-tg-agence-lome', 3, 0]]) },
-  { id: 'it-tg-frigo', sku: 'ELECT-FR300', barcode: '6194001000031', name: 'Réfrigérateur 300 L double porte', category: 'Électroménager', country: 'TG', unit: 'pièce', costPrice: 145000, salePrice: 198000, hasSerial: true, hasLots: false, trackExpiry: false, threshold: 3, levels: lvl([['wh-tg-central', 9, 2], ['wh-tg-agence-lome', 4, 0], ['wh-tg-agence-kara', 1, 0]]) },
-  { id: 'it-tg-riz', sku: 'ALIM-RIZ25', barcode: '6194001000048', name: 'Riz local 25 kg', category: 'Alimentation', country: 'TG', unit: 'sac', costPrice: 18500, salePrice: 24000, hasSerial: false, hasLots: true, trackExpiry: true, threshold: 20, levels: lvl([['wh-tg-central', 140, 12], ['wh-tg-agence-lome', 45, 5]]) },
-  { id: 'it-tg-huile', sku: 'ALIM-HUI5', barcode: '6194001000055', name: 'Huile végétale 5 L', category: 'Alimentation', country: 'TG', unit: 'bidon', costPrice: 6200, salePrice: 8500, hasSerial: false, hasLots: true, trackExpiry: true, threshold: 30, levels: lvl([['wh-tg-central', 210, 15], ['wh-tg-agence-lome', 60, 8], ['wh-tg-agence-kara', 12, 0]]) },
-  { id: 'it-tg-tv', sku: 'ELECT-TV43', barcode: '6194001000062', name: 'TV LED 43" Full HD', category: 'Électronique', country: 'TG', unit: 'pièce', costPrice: 210000, salePrice: 285000, hasSerial: true, hasLots: false, trackExpiry: false, threshold: 3, levels: lvl([['wh-tg-central', 11, 2], ['wh-tg-agence-lome', 5, 1]]) },
+  { id: 'it-tg-phone', sku: 'TEL-SAM-A15', barcode: '6194001000017', name: 'Samsung Galaxy A15 128 Go', category: 'Téléphonie', country: 'TG', unit: 'pièce', costPrice: 185000, salePrice: 249000, hasSerial: true, hasLots: false, trackExpiry: false, threshold: 4, levels: lvl([['wh-tg-central', 18, 3, 8], ['wh-tg-agence-lome', 6, 1, 2], ['wh-tg-agence-kara', 2, 0, 1]]) },
+  { id: 'it-tg-moto', sku: 'MOTO-TV50', barcode: '6194001000024', name: 'Moto TVS Apache RTR 160', category: 'Deux-roues', country: 'TG', unit: 'pièce', costPrice: 980000, salePrice: 1250000, hasSerial: true, hasLots: false, trackExpiry: false, threshold: 2, levels: lvl([['wh-tg-central', 7, 1, 2], ['wh-tg-agence-lome', 3, 0, 1]]) },
+  { id: 'it-tg-frigo', sku: 'ELECT-FR300', barcode: '6194001000031', name: 'Réfrigérateur 300 L double porte', category: 'Électroménager', country: 'TG', unit: 'pièce', costPrice: 145000, salePrice: 198000, hasSerial: true, hasLots: false, trackExpiry: false, threshold: 3, levels: lvl([['wh-tg-central', 9, 2, 3], ['wh-tg-agence-lome', 4, 0, 1], ['wh-tg-agence-kara', 1, 0, 1]]) },
+  { id: 'it-tg-riz', sku: 'ALIM-RIZ25', barcode: '6194001000048', name: 'Riz local 25 kg', category: 'Alimentation', country: 'TG', unit: 'sac', costPrice: 18500, salePrice: 24000, hasSerial: false, hasLots: true, trackExpiry: true, threshold: 20, levels: lvl([['wh-tg-central', 140, 12, 40], ['wh-tg-agence-lome', 45, 5, 15]]) },
+  { id: 'it-tg-huile', sku: 'ALIM-HUI5', barcode: '6194001000055', name: 'Huile végétale 5 L', category: 'Alimentation', country: 'TG', unit: 'bidon', costPrice: 6200, salePrice: 8500, hasSerial: false, hasLots: true, trackExpiry: true, threshold: 30, levels: lvl([['wh-tg-central', 210, 15, 60], ['wh-tg-agence-lome', 60, 8, 20], ['wh-tg-agence-kara', 12, 0, 10]]) },
+  { id: 'it-tg-tv', sku: 'ELECT-TV43', barcode: '6194001000062', name: 'TV LED 43" Full HD', category: 'Électronique', country: 'TG', unit: 'pièce', costPrice: 210000, salePrice: 285000, hasSerial: true, hasLots: false, trackExpiry: false, threshold: 3, levels: lvl([['wh-tg-central', 11, 2, 4], ['wh-tg-agence-lome', 5, 1, 2]]) },
   // — Niger
-  { id: 'it-ne-phone', sku: 'TEL-INFINIX', barcode: '6194001000079', name: 'Infinix Hot 40i 128 Go', category: 'Téléphonie', country: 'NE', unit: 'pièce', costPrice: 95000, salePrice: 135000, hasSerial: true, hasLots: false, trackExpiry: false, threshold: 5, levels: lvl([['wh-ne-central', 22, 4], ['wh-ne-agence', 8, 1]]) },
-  { id: 'it-ne-mil', sku: 'ALIM-MIL50', barcode: '6194001000086', name: 'Mil local 50 kg', category: 'Alimentation', country: 'NE', unit: 'sac', costPrice: 16000, salePrice: 21000, hasSerial: false, hasLots: true, trackExpiry: true, threshold: 25, levels: lvl([['wh-ne-central', 95, 10], ['wh-ne-agence', 30, 4]]) },
-  { id: 'it-ne-sol', sku: 'ELECT-SOL200', barcode: '6194001000093', name: 'Ventilateur sur pied 16"', category: 'Électroménager', country: 'NE', unit: 'pièce', costPrice: 18500, salePrice: 27000, hasSerial: false, hasLots: false, trackExpiry: false, threshold: 15, levels: lvl([['wh-ne-central', 48, 6], ['wh-ne-agence', 0, 0]]) },
-  { id: 'it-ne-bic', sku: 'ELECT-BICYCLE', barcode: '6194001000100', name: 'Bicyclette de ville', category: 'Deux-roues', country: 'NE', unit: 'pièce', costPrice: 42000, salePrice: 58000, hasSerial: true, hasLots: false, trackExpiry: false, threshold: 4, levels: lvl([['wh-ne-central', 14, 2]]) },
+  { id: 'it-ne-phone', sku: 'TEL-INFINIX', barcode: '6194001000079', name: 'Infinix Hot 40i 128 Go', category: 'Téléphonie', country: 'NE', unit: 'pièce', costPrice: 95000, salePrice: 135000, hasSerial: true, hasLots: false, trackExpiry: false, threshold: 5, levels: lvl([['wh-ne-central', 22, 4, 10], ['wh-ne-agence', 8, 1, 3]]) },
+  { id: 'it-ne-mil', sku: 'ALIM-MIL50', barcode: '6194001000086', name: 'Mil local 50 kg', category: 'Alimentation', country: 'NE', unit: 'sac', costPrice: 16000, salePrice: 21000, hasSerial: false, hasLots: true, trackExpiry: true, threshold: 25, levels: lvl([['wh-ne-central', 95, 10, 25], ['wh-ne-agence', 30, 4, 10]]) },
+  { id: 'it-ne-sol', sku: 'ELECT-SOL200', barcode: '6194001000093', name: 'Ventilateur sur pied 16"', category: 'Électroménager', country: 'NE', unit: 'pièce', costPrice: 18500, salePrice: 27000, hasSerial: false, hasLots: false, trackExpiry: false, threshold: 15, levels: lvl([['wh-ne-central', 48, 6, 15]]) },
+  { id: 'it-ne-bic', sku: 'ELECT-BICYCLE', barcode: '6194001000100', name: 'Bicyclette de ville', category: 'Deux-roues', country: 'NE', unit: 'pièce', costPrice: 42000, salePrice: 58000, hasSerial: true, hasLots: false, trackExpiry: false, threshold: 4, levels: lvl([['wh-ne-central', 14, 2, 3]]) },
   // — Mali
-  { id: 'it-ml-phone', sku: 'TEL-TECNO', barcode: '6194001000117', name: 'Tecno Spark 20 256 Go', category: 'Téléphonie', country: 'ML', unit: 'pièce', costPrice: 78000, salePrice: 115000, hasSerial: true, hasLots: false, trackExpiry: false, threshold: 5, levels: lvl([['wh-ml-central', 26, 5], ['wh-ml-agence', 9, 2]]) },
-  { id: 'it-ml-riz', sku: 'ALIM-RIZ50-ML', barcode: '6194001000124', name: 'Riz parfumé 50 kg', category: 'Alimentation', country: 'ML', unit: 'sac', costPrice: 28000, salePrice: 36000, hasSerial: false, hasLots: true, trackExpiry: true, threshold: 15, levels: lvl([['wh-ml-central', 60, 8], ['wh-ml-agence', 20, 3]]) },
-  { id: 'it-ml-coc', sku: 'ELECT-COC700', barcode: '6194001000131', name: 'Cocotte minute 7 L', category: 'Électroménager', country: 'ML', unit: 'pièce', costPrice: 24000, salePrice: 35000, hasSerial: false, hasLots: false, trackExpiry: false, threshold: 8, levels: lvl([['wh-ml-central', 0, 2], ['wh-ml-agence', 5, 0]]) },
+  { id: 'it-ml-phone', sku: 'TEL-TECNO', barcode: '6194001000117', name: 'Tecno Spark 20 256 Go', category: 'Téléphonie', country: 'ML', unit: 'pièce', costPrice: 78000, salePrice: 115000, hasSerial: true, hasLots: false, trackExpiry: false, threshold: 5, levels: lvl([['wh-ml-central', 26, 5, 8], ['wh-ml-agence', 9, 2, 3]]) },
+  { id: 'it-ml-riz', sku: 'ALIM-RIZ50-ML', barcode: '6194001000124', name: 'Riz parfumé 50 kg', category: 'Alimentation', country: 'ML', unit: 'sac', costPrice: 28000, salePrice: 36000, hasSerial: false, hasLots: true, trackExpiry: true, threshold: 15, levels: lvl([['wh-ml-central', 60, 8, 20], ['wh-ml-agence', 20, 3, 8]]) },
+  { id: 'it-ml-coc', sku: 'ELECT-COC700', barcode: '6194001000131', name: 'Cocotte minute 7 L', category: 'Électroménager', country: 'ML', unit: 'pièce', costPrice: 24000, salePrice: 35000, hasSerial: false, hasLots: false, trackExpiry: false, threshold: 8, levels: lvl([['wh-ml-central', 0, 2, 5], ['wh-ml-agence', 5, 0, 3]]) },
 ];
 
 export const itemById = (id: string) => STOCK_ITEMS.find((i) => i.id === id);
@@ -150,6 +161,26 @@ export const SERIALS: SerialNumber[] = [
 ];
 
 export const serialsOf = (itemId: string) => SERIALS.filter((s) => s.itemId === itemId);
+
+// ---------------------------------------------------------------- Réservations (contrats échéanciers)
+
+/** Réservations issues du premier versement validé (module L → M). Expiration paramétrable : libération automatique. */
+export const RESERVATIONS: StockReservation[] = [
+  { id: 'rs-1', itemId: 'it-tg-phone', warehouseId: 'wh-tg-agence-lome', qty: 1, contract: 'EC-1201', client: 'Kossi Agbeko', expiresAt: '2026-12-14T23:59:00', status: 'active' },
+  { id: 'rs-2', itemId: 'it-tg-frigo', warehouseId: 'wh-tg-central', qty: 2, contract: 'EC-1194', client: 'Mawuli Dekpo', expiresAt: '2026-12-11T23:59:00', status: 'active' }, // expirée → libération auto
+  { id: 'rs-3', itemId: 'it-tg-riz', warehouseId: 'wh-tg-agence-lome', qty: 5, contract: 'EC-1204', client: 'Afi Mensah', expiresAt: '2026-12-18T23:59:00', status: 'active' },
+  { id: 'rs-4', itemId: 'it-ne-bic', warehouseId: 'wh-ne-central', qty: 2, contract: 'EC-0455', client: 'Sani Garba', expiresAt: '2026-12-15T23:59:00', status: 'active' },
+  { id: 'rs-5', itemId: 'it-ne-sol', warehouseId: 'wh-ne-central', qty: 2, contract: 'EC-0456', client: 'Halimata Oumarou', expiresAt: '2026-12-10T23:59:00', status: 'active' }, // expirée
+  { id: 'rs-6', itemId: 'it-ml-phone', warehouseId: 'wh-ml-agence', qty: 2, contract: 'EC-0788', client: 'Mariam Coulibaly', expiresAt: '2026-12-16T23:59:00', status: 'active' },
+  { id: 'rs-7', itemId: 'it-tg-moto', warehouseId: 'wh-tg-agence-lome', qty: 1, contract: 'EC-1187', client: 'Kossi Agbeko', expiresAt: '2026-11-20T23:59:00', status: 'released' }, // libérée puis consommée
+  { id: 'rs-8', itemId: 'it-ml-coc', warehouseId: 'wh-ml-agence', qty: 1, contract: 'EC-0790', client: 'Aminata Touré', expiresAt: '2026-11-25T23:59:00', status: 'consumed' }, // vendue → livraison
+];
+
+export const reservationsOf = (itemId?: string, warehouseId?: string) =>
+  RESERVATIONS.filter((r) => (!itemId || r.itemId === itemId) && (!warehouseId || r.warehouseId === warehouseId));
+
+export const isExpired = (r: StockReservation) => r.status === 'active' && new Date(r.expiresAt).getTime() < Date.now();
+export const daysLeft = (r: StockReservation) => Math.ceil((new Date(r.expiresAt).getTime() - Date.now()) / 86_400_000);
 
 // ---------------------------------------------------------------- Mouvements (journal)
 
@@ -198,6 +229,15 @@ export const MOVEMENTS: StockMovement[] = [
   mk('mv-36', '2026-12-03T09:00:00', 'ML', 'it-ml-coc', 'wh-ml-central', 'reception', 8, 'Aminata Touré', { motive: 'Réception Seb Bamako' }),
   mk('mv-37', '2026-12-05T13:45:00', 'ML', 'it-ml-coc', 'wh-ml-central', 'perte', -3, 'Sekou Diarra', { motive: 'Casse transport — 3 cocottes hors d’usage', attachment: 'casse-cocotte-05.jpg' }),
   mk('mv-38', '2026-12-09T10:20:00', 'ML', 'it-ml-phone', 'wh-ml-agence', 'livraison', -2, 'Mariam Coulibaly', { motive: 'Livraisons tournées Hamdallaye' }),
+  // Libérations automatiques de réservations expirées (critère §11)
+  mk('mv-39', '2026-12-11T08:30:00', 'TG', 'it-tg-phone', 'wh-tg-agence-lome', 'liberation', 1, 'Système', { motive: 'Libération auto — réservation EC-1182 expirée sans versement' }),
+  mk('mv-40', '2026-12-10T08:30:00', 'NE', 'it-ne-mil', 'wh-ne-agence', 'liberation', 4, 'Système', { motive: 'Libération auto — réservation EC-0448 expirée' }),
+  // Retours clients avec état contrôlé (M2)
+  mk('mv-41', '2026-12-10T15:20:00', 'TG', 'it-tg-frigo', 'wh-tg-central', 'retour', 1, 'Yao Atari', { motive: 'Retour client — climatisation HS', condition: 'sav', attachment: 'etat-retour-frigo.jpg' }),
+  mk('mv-42', '2026-12-09T17:00:00', 'TG', 'it-tg-riz', 'wh-tg-agence-lome', 'retour', 10, 'Afi Mensah', { motive: 'Retour invendu fin de tournée', condition: 'revendable' }),
+  mk('mv-43', '2026-12-08T11:10:00', 'NE', 'it-ne-bic', 'wh-ne-central', 'retour', 1, 'Sani Garba', { motive: 'Retour client — cadre fissuré', condition: 'rebut' }),
+  // Ajustement d'inventaire avec pièce jointe (M2/M3)
+  mk('mv-44', '2026-12-11T18:00:00', 'ML', 'it-ml-coc', 'wh-ml-central', 'ajustement', -1, 'Aminata Touré', { motive: 'Écart inventaire INV-2026-008 — 1 unité non retrouvée', attachment: 'ecart-inv-008.pdf' }),
 ];
 
 export const movementsOf = (itemId?: string, warehouseId?: string) =>
@@ -239,9 +279,15 @@ export const INVENTORIES: InventoryCount[] = [
 
 export interface Qty { physical: number; reserved: number; available: number }
 
+/** Quantité réservée par des réservations expirées non encore libérées (retombent en disponible automatiquement). */
+const expiredReservedQty = (itemId: string, warehouseId: string) =>
+  RESERVATIONS.filter((r) => r.itemId === itemId && r.warehouseId === warehouseId && isExpired(r))
+    .reduce((s, r) => s + r.qty, 0);
+
 export const qtyOf = (item: StockItem, warehouseId: string): Qty => {
   const l = item.levels[warehouseId] ?? { physical: 0, reserved: 0 };
-  return { physical: l.physical, reserved: l.reserved, available: l.physical - l.reserved };
+  const reserved = Math.max(0, l.reserved - expiredReservedQty(item.id, warehouseId));
+  return { physical: l.physical, reserved, available: l.physical - reserved };
 };
 
 /** Règle d'or : Disponible = Physique − Réservé (cahier M2). */
@@ -282,6 +328,20 @@ export const stockAlerts = (country: CountryCode | 'ALL'): StockAlert[] => {
 
 export const ruptures = (country: CountryCode | 'ALL') => stockAlerts(country).filter((a) => a.kind === 'rupture');
 export const sousSeuil = (country: CountryCode | 'ALL') => stockAlerts(country).filter((a) => a.kind === 'seuil');
+
+/** Stock de sécurité par entrepôt (M1) : disponible ≤ sécurité sans être sous seuil. */
+export const safetyStockAlerts = (country: CountryCode | 'ALL'): StockAlert[] => {
+  const out: StockAlert[] = [];
+  for (const item of itemsOfCountry(country)) {
+    for (const wh of warehousesOf(item.country)) {
+      const safety = item.levels[wh.id]?.safety;
+      if (!safety) continue;
+      const q = qtyOf(item, wh.id);
+      if (q.available <= safety && q.available > item.threshold) out.push({ item, warehouseId: wh.id, kind: 'securite', qty: q });
+    }
+  }
+  return out;
+};
 
 /** Articles dormants : aucune sortie (livraison/vente) depuis plus de 90 jours. */
 export const dormantItems = (country: CountryCode | 'ALL', days = 90) => {
@@ -335,7 +395,86 @@ export const unitsIn = (warehouseId: string, country?: CountryCode | 'ALL') =>
 export const occupancy = (w: Warehouse) => (w.capacity ? (unitsIn(w.id) / w.capacity) * 100 : 0);
 
 export const reservationsPending = (country: CountryCode | 'ALL') =>
-  itemsOfCountry(country).reduce((sum, i) => sum + Object.values(i.levels).reduce((a, l) => a + l.reserved, 0), 0);
+  itemsOfCountry(country).reduce((sum, i) =>
+    sum + WAREHOUSES.filter((w) => w.country === i.country).reduce((a, w) => a + qtyOf(i, w.id).reserved, 0), 0);
+
+/** Réservations actives (non expirées) d'un pays — avec échéance. */
+export const activeReservations = (country: CountryCode | 'ALL') =>
+  RESERVATIONS.filter((r) => {
+    const item = itemById(r.itemId);
+    return item && (country === 'ALL' || item.country === country) && r.status === 'active' && !isExpired(r);
+  }).sort((a, b) => a.expiresAt.localeCompare(b.expiresAt));
+
+/** Réservations expirées non libérées — libération automatique (critère §11). */
+export const expiredReservations = (country: CountryCode | 'ALL') =>
+  RESERVATIONS.filter((r) => {
+    const item = itemById(r.itemId);
+    return item && (country === 'ALL' || item.country === country) && r.status === 'active' && isExpired(r);
+  });
+
+/** Réservations arrivant à expiration sous N jours (actives ou expirées). */
+export const expiringReservations = (country: CountryCode | 'ALL', days = 7) => {
+  const limit = Date.now() + days * 86_400_000;
+  return RESERVATIONS.filter((r) => {
+    const item = itemById(r.itemId);
+    return item && (country === 'ALL' || item.country === country) && r.status === 'active' && new Date(r.expiresAt).getTime() <= limit;
+  }).sort((a, b) => a.expiresAt.localeCompare(b.expiresAt));
+};
+
+/** Lots périssables arrivant à expiration sous N jours avec quantité restante. */
+export const lotsExpiring = (country: CountryCode | 'ALL', days = 60) => {
+  const limit = Date.now() + days * 86_400_000;
+  return LOTS.filter((l) => {
+    const item = itemById(l.itemId);
+    return item && (country === 'ALL' || item.country === country)
+      && new Date(l.expiry).getTime() <= limit && Object.values(l.qty).some((n) => n > 0);
+  }).sort((a, b) => a.expiry.localeCompare(b.expiry));
+};
+
+/** Couverture de stock en jours : disponible total ÷ sortie moyenne des 30 derniers jours (M4). */
+export const daysOfCoverage = (country: CountryCode | 'ALL'): number | null => {
+  const limit = Date.now() - 30 * 86_400_000;
+  let available = 0, out = 0;
+  for (const i of itemsOfCountry(country)) {
+    for (const w of WAREHOUSES.filter((x) => x.country === i.country)) available += qtyOf(i, w.id).available;
+    out += MOVEMENTS.filter((m) => m.itemId === i.id && m.qty < 0 && m.kind !== 'transfert' && m.kind !== 'reservation' && new Date(m.date).getTime() > limit)
+      .reduce((s, m) => s - m.qty, 0);
+  }
+  return out > 0 ? Math.round(available / (out / 30)) : null;
+};
+
+/** Valeur immobilisée des articles dormants (>90 j sans sortie), au coût. */
+export const dormantValue = (country: CountryCode | 'ALL') => {
+  const ws = WAREHOUSES.filter((w) => country === 'ALL' || w.country === country);
+  return dormantItems(country).reduce((s, i) => s + ws.filter((w) => w.country === i.country)
+    .reduce((a, w) => a + qtyOf(i, w.id).physical * i.costPrice, 0), 0);
+};
+
+/** Flux hebdomadaire des 6 dernières semaines : entrées / sorties (pour le graphique du dashboard). */
+export const flowSeries = (country: CountryCode | 'ALL') => {
+  const buckets: { label: string; entrees: number; sorties: number }[] = [];
+  const now = Date.now();
+  for (let w = 5; w >= 0; w--) {
+    const start = now - (w + 1) * 7 * 86_400_000, end = now - w * 7 * 86_400_000;
+    const rows = MOVEMENTS.filter((m) => (country === 'ALL' || m.country === country) && new Date(m.date).getTime() > start && new Date(m.date).getTime() <= end);
+    buckets.push({
+      label: new Date(start).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }),
+      entrees: rows.filter((m) => m.qty > 0).reduce((s, m) => s + m.qty, 0),
+      sorties: Math.abs(rows.filter((m) => m.qty < 0).reduce((s, m) => s + m.qty, 0)),
+    });
+  }
+  return buckets;
+};
+
+/** Inventaires en cours d'un pays. */
+export const inventoriesInProgress = (country: CountryCode | 'ALL') =>
+  INVENTORIES.filter((c) => (country === 'ALL' || c.country === country) && c.status === 'en_cours');
+
+/** Bons de commande en retard (date prévue dépassée, non clôturés). */
+export const overduePurchaseOrders = (country: CountryCode | 'ALL') => {
+  const today = new Date().toISOString().slice(0, 10);
+  return PURCHASE_ORDERS.filter((p) => (country === 'ALL' || p.country === country) && p.status !== 'cloture' && p.expectedAt < today);
+};
 
 export const TRANSFER_STATUS_LABEL: Record<TransferStatus, string> = {
   demande: 'Demandé', en_transit: 'En transit', recu: 'Reçu', ecart: 'Écart',
@@ -344,8 +483,11 @@ export const PO_STATUS_LABEL: Record<PoStatus, string> = {
   brouillon: 'Brouillon', envoye: 'Envoyé', recu_partiel: 'Reçu partiellement', recu: 'Reçu', cloture: 'Clôturé',
 };
 export const MOVEMENT_LABEL: Record<MovementKind, string> = {
-  reception: 'Réception', reservation: 'Réservation', livraison: 'Livraison',
+  reception: 'Réception', reservation: 'Réservation', liberation: 'Libération', livraison: 'Livraison',
   transfert: 'Transfert', retour: 'Retour', ajustement: 'Ajustement', perte: 'Perte / casse / vol',
+};
+export const RETURN_CONDITION_LABEL: Record<ReturnCondition, string> = {
+  revendable: 'Revendable', sav: 'SAV', rebut: 'Rebut',
 };
 export const SERIAL_STATUS_LABEL: Record<SerialStatus, string> = {
   en_stock: 'En stock', reserve: 'Réservé', vendu: 'Vendu', sav: 'SAV',
