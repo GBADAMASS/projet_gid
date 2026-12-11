@@ -18,7 +18,7 @@ class ProspectionTest extends TestCase
     {
         $user = User::create([
             'full_name' => 'Commercial Test', 'phone' => $phone, 'password' => 'password',
-            'role' => 'commercial', 'country' => $country,
+            'role' => 'commercial', 'country' => $country, 'active' => true,
             'agency_id' => \App\Models\Agency::where('country', $country)->value('id'),
         ]);
         Sanctum::actingAs($user);

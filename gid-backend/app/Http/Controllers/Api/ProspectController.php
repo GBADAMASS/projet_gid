@@ -130,7 +130,7 @@ class ProspectController extends Controller
                 'consent_at' => $data['consentAt'] ?? null,
                 'position' => $data['position'] ?? null,
                 'photo' => $data['photo'] ?? null,
-                'sync' => 'local',
+                'sync' => 'synchronise',
             ]);
             $prospect->events()->create([
                 'kind' => 'creation', 'label' => 'Prospect créé',
@@ -163,7 +163,7 @@ class ProspectController extends Controller
                 'kind' => $data['kind'], 'label' => $data['label'],
                 'detail' => $data['detail'] ?? null, 'at' => $data['at'] ?? now(),
             ]);
-            $patch = ['sync' => 'local'];
+            $patch = ['sync' => 'synchronise'];
             if (in_array($data['kind'], self::EXCHANGES, true)) {
                 $patch['last_contact_at'] = $data['at'] ?? now();
             }
@@ -193,7 +193,7 @@ class ProspectController extends Controller
             $prospect->events()->create([
                 'kind' => 'note', 'label' => 'Marqué perdu', 'detail' => "Motif : {$data['reason']}", 'at' => now(),
             ]);
-            $prospect->update(['etape' => 'perdu', 'lost_reason' => $data['reason'], 'sync' => 'local']);
+            $prospect->update(['etape' => 'perdu', 'lost_reason' => $data['reason'], 'sync' => 'synchronise']);
 
             return $prospect->fresh('events');
         });

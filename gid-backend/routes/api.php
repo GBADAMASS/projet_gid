@@ -70,8 +70,8 @@ Route::middleware('auth:sanctum')->group(function () {
     // Commercial de terrain (module prospection, écrans 50 à 56)
     Route::middleware('role:commercial')->prefix('prospection')->group(function () {
         Route::get('/prospects', [ProspectController::class, 'index']);
-        Route::get('/prospects/check', [ProspectController::class, 'checkPhone']);
-        Route::post('/prospects', [ProspectController::class, 'store']);
+        Route::get('/prospects/check', [ProspectController::class, 'checkPhone'])->middleware('throttle:30,1');
+        Route::post('/prospects', [ProspectController::class, 'store'])->middleware('throttle:10,1');
         Route::get('/prospects/{id}', [ProspectController::class, 'show']);
         Route::post('/prospects/{id}/events', [ProspectController::class, 'storeEvent']);
         Route::post('/prospects/{id}/lost', [ProspectController::class, 'markLost']);

@@ -34,7 +34,7 @@ return new class extends Migration
             $table->dateTime('consent_at')->nullable();
             $table->json('position')->nullable()->comment('lat, lng, accuracy, label');
             $table->text('photo')->nullable()->comment('Data URL ou chemin de la photo du point de vente');
-            $table->string('sync', 20)->default('local');
+            $table->string('sync', 20)->default('synchronise');
             $table->timestamps();
             // Un numéro par pays, comme pour les clients (section C).
             $table->unique(['country', 'phone']);
