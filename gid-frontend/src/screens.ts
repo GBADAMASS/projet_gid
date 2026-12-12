@@ -2,7 +2,7 @@
  * Registre des 49 écrans retenus — sert à l'index /ecrans et à la documentation (docs/SCREENS.md).
  * section = section du cahier de corrections (A à J).
  */
-export type Profile = 'Accès' | 'Client' | 'Agent' | 'Comptabilité' | 'Supervision' | 'Direction' | 'Administration' | 'Sécurité';
+export type Profile = 'Accès' | 'Client' | 'Agent' | 'Comptabilité' | 'Supervision' | 'Direction' | 'Administration' | 'Sécurité' | 'Magasinier' | 'Livreur';
 
 export interface ScreenDef { n: number; path: string; title: string; profile: Profile; section: string }
 
@@ -56,4 +56,12 @@ export const SCREENS: ScreenDef[] = [
   { n: 47, path: '/securite/audit', title: "Journal d'audit", profile: 'Sécurité', section: 'J' },
   { n: 48, path: '/securite/sauvegardes', title: 'Sauvegardes', profile: 'Sécurité', section: 'J' },
   { n: 49, path: '/securite/compte', title: 'Sécurité du compte', profile: 'Sécurité', section: 'J' },
+  // Assistant 6 — Stock terrain, livraison, SAV, notifications
+  { n: 87, path: '/magasinier/inventaire', title: 'Comptage d\'inventaire', profile: 'Magasinier', section: 'M' },
+  { n: 88, path: '/magasinier/reception', title: 'Réception de marchandise', profile: 'Magasinier', section: 'M' },
+  { n: 89, path: '/livreur/tournee', title: 'Ma tournée de livraison', profile: 'Livreur', section: '06' },
+  { n: 90, path: '/livreur/preuve/:id', title: 'Preuve de remise', profile: 'Livreur', section: '06' },
+  { n: 91, path: '/client/sav/suivi', title: 'Suivi de ma commande et SAV', profile: 'Client', section: '06' },
+  { n: 92, path: '/client/notifications', title: 'Centre de notifications', profile: 'Client', section: '06' },
+  { n: 93, path: '/sav/tickets', title: 'Tickets SAV', profile: 'Administration', section: '06' },
 ];
