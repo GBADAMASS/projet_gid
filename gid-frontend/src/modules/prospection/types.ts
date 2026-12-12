@@ -80,6 +80,10 @@ export interface Tournee {
   position: GeoPoint;
   selfie?: string;
   endedAt?: string;
+  /** Commentaire de clôture (traçabilité K3). */
+  comment?: string;
+  /** Bilan figé par le serveur à la clôture. */
+  summary?: { prospects: number; chauds: number; echanges: number; km: number; duree_min: number; points_gps: number };
 }
 
 /** Opération du module en attente ou envoyée (badges Local / Synchronisé / Échec). */

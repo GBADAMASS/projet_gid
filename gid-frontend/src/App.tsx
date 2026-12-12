@@ -98,6 +98,7 @@ const DeliveryProof = p(() => import('@/pages/delivery/DeliveryProofPage'));
 const SavTracking = p(() => import('@/pages/sav/SavTrackingPage'));
 const SavTickets = p(() => import('@/pages/sav/SavTicketsPage'));
 const SavTicketCreate = p(() => import('@/pages/sav/SavTicketCreatePage'));
+const CommercialTrace = p(() => import('@/pages/supervision/CommercialTracePage'));
 const NotificationCenter = p(() => import('@/pages/notifications/NotificationCenterPage'));
 
 const g = (roles: Role[], el: ReactNode) => <RequireRole roles={roles}>{el}</RequireRole>;
@@ -161,6 +162,7 @@ export default function App() {
           <Route path="/supervision" element={g(['superviseur', 'direction', 'admin'], <Supervision />)} />
           <Route path="/supervision/non-visites" element={g(['superviseur', 'direction', 'admin'], <Unvisited />)} />
           <Route path="/supervision/activite" element={g(['superviseur', 'admin'], <Activity />)} />
+          <Route path="/supervision/commerciaux" element={g(['superviseur', 'direction', 'admin'], <CommercialTrace />)} />
           <Route path="/direction" element={g(['direction', 'admin'], <Dashboard />)} />
           <Route path="/direction/recettes" element={g(['direction', 'admin'], <Revenue />)} />
           <Route path="/direction/performances" element={g(['direction', 'admin'], <Performance />)} />

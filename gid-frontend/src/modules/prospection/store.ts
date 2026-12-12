@@ -10,6 +10,7 @@ import { useSyncExternalStore } from 'react';
 import { api, ApiError, tokenStore } from '@/lib/api';
 import type { Prospect, Tournee, ModuleOp, GeoPoint, ExchangeType, DuplicateCheck } from './types';
 import { MOCK_POSITIONS, MODULE_OPS, PROSPECTS, TOURNEE } from './mocks';
+import { flushTrace, stopTracking } from './trace';
 import type { CountryCode, SyncStatus } from '@/types/domain';
 
 interface ProspectionState {
@@ -43,7 +44,7 @@ type PendingOp =
   | { kind: 'event'; prospectId: string; payload: Record<string, unknown> }
   | { kind: 'lost'; prospectId: string; reason: string }
   | { kind: 'tournee-start'; payload: { position: GeoPoint; selfie?: string } }
-  | { kind: 'tournee-end' }
+  | { kind: 'tournee-end'; payload?: { comment?: string } }
   | { kind: 'tournee-cancel' };
 
 const QUEUE_KEY = 'gid.prospection.queue';
@@ -128,7 +129,7 @@ async function replay(op: PendingOp): Promise<unknown> {
     case 'tournee-start':
       return api<{ data: Tournee }>('/prospection/tournee/start', { body: op.payload });
     case 'tournee-end':
-      return api<{ data: Tournee }>('/prospection/tournee/end', { method: 'POST' });
+      return api<{ data: Tournee }>('/prospection/tournee/end', { method: 'POST', body: op.payload ?? {} });
     case 'tournee-cancel':
       return api('/prospection/tournee', { method: 'DELETE' });
   }
@@ -341,10 +342,13 @@ export function startTournee(position: GeoPoint, selfie?: string) {
   });
 }
 
-export function endTournee() {
+export function endTournee(comment?: string) {
   if (!state.tournee) return;
-  set({ tournee: { ...state.tournee, endedAt: new Date().toISOString() } });
-  void attempt({ kind: 'tournee-end' });
+  const text = comment?.trim() || undefined;
+  set({ tournee: { ...state.tournee, endedAt: new Date().toISOString(), comment: text } });
+  stopTracking();
+  // Les derniers points GPS partent avant la clôture (le serveur les refuse une fois la tournée fermée).
+  void flushTrace().finally(() => attempt({ kind: 'tournee-end', payload: text ? { comment: text } : undefined }));
 }
 
 export function cancelTournee() {

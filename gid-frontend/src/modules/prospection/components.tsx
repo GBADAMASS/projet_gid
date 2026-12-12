@@ -13,6 +13,7 @@ import type { Etape, Score } from './types';
 import type { SyncStatus } from '@/types/domain';
 import { ETAPE_LABEL, ETAPE_TONE, SCORE_LABEL, SCORE_TONE } from './labels';
 import type { Tone } from '@/components/ui';
+import { flushTrace, startTracking, stopTracking } from './trace';
 
 export interface ProspectionNavItem { to: string; label: string; icon: LucideIcon; end?: boolean }
 
@@ -40,8 +41,16 @@ export function RequireProspection({ children }: { children: ReactNode }) {
 export function ProspectionLayout() {
   const { user, country, logout, authenticated } = useApp();
   const c = countryOf(country);
-  const duplicate = useProspection().duplicate;
+  const { duplicate, tournee } = useProspection();
   useEffect(() => { if (authenticated) hydrateProspection(); }, [authenticated]);
+  // Traçabilité K3 : trace GPS uniquement pendant la tournée pointée (règle K4)
+  const touring = authenticated && !!tournee && !tournee.endedAt;
+  useEffect(() => {
+    if (!touring) return undefined;
+    startTracking();
+    void flushTrace();
+    return () => stopTracking();
+  }, [touring]);
   return (
     <div className="min-h-screen bg-surface lg:flex">
       <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col bg-brand text-white lg:flex">

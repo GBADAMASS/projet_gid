@@ -69,6 +69,7 @@ export const BACKOFFICE_NAV: Record<Exclude<Role, 'client' | 'agent' | 'commerci
       { to: '/supervision', label: 'Agents & agences', icon: Users, end: true },
       { to: '/supervision/non-visites', label: 'Clients non visités', icon: CalendarCheck },
       { to: '/supervision/activite', label: 'Connexions & activité', icon: Activity },
+      { to: '/supervision/commerciaux', label: 'Traçabilité commerciaux', icon: MapPinned },
       { to: '/compta/recouvrement', label: 'File de recouvrement', icon: PhoneCall },
       { to: '/compta/commissions', label: 'Commissions', icon: Banknote },
     ] },
@@ -87,10 +88,12 @@ export const BACKOFFICE_NAV: Record<Exclude<Role, 'client' | 'agent' | 'commerci
     ] },
     stockNav,
     { title: 'Suivi', items: [shared.alertes, shared.operations, shared.rapports,
-      { to: '/supervision', label: 'Supervision terrain', icon: Users }] },
+      { to: '/supervision', label: 'Supervision terrain', icon: Users },
+      { to: '/supervision/commerciaux', label: 'Traçabilité commerciaux', icon: MapPinned }] },
   ],
   admin: [
-    { title: 'Pilotage', items: [{ to: '/direction', label: 'Tableau de bord', icon: LayoutDashboard, end: true }, shared.alertes, shared.rapports] },
+    { title: 'Pilotage', items: [{ to: '/direction', label: 'Tableau de bord', icon: LayoutDashboard, end: true }, shared.alertes, shared.rapports,
+      { to: '/supervision/commerciaux', label: 'Traçabilité commerciaux', icon: MapPinned }] },
     { title: 'Administration', items: [
       { to: '/admin/catalogue', label: 'Catalogue & prix', icon: BookOpen },
       { to: '/admin/plans-paiement', label: 'Plans de paiement', icon: CalendarCheck },

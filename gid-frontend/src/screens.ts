@@ -84,6 +84,7 @@ export const SCREENS: ScreenDef[] = [
   { n: 91, path: '/client/sav/suivi', title: 'Suivi de ma commande et SAV', profile: 'Client', section: '06' },
   { n: 92, path: '/client/notifications', title: 'Centre de notifications', profile: 'Client', section: '06' },
   { n: 93, path: '/sav/tickets', title: 'Tickets SAV', profile: 'Administration', section: '06' },
+  { n: 94, path: '/supervision/commerciaux', title: 'Traçabilité des commerciaux', profile: 'Supervision', section: 'K' },
   ...PROSPECTION_SCREENS.map((s) => ({ ...s, profile: 'Commercial' as Profile })),
   ...INSTALLMENT_SCREENS,
   { n: 68, path: '/client/echeances/payer', title: 'Paiement Mobile Money', profile: 'Client', section: 'L' },

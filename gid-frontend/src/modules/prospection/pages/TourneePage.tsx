@@ -1,7 +1,7 @@
 import { useRef, useState, type ChangeEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Camera, MapPinned, Play, Square } from 'lucide-react';
-import { Button, Card, CardBody, CardHeader, Field, Notice, PageHeader } from '@/components/ui';
+import { Button, Card, CardBody, CardHeader, Field, Notice, PageHeader, Textarea } from '@/components/ui';
 import { dateTime, time } from '@/lib/format';
 import { GpsCard } from '../GpsCard';
 import { endTournee, startTournee, useProspection } from '../store';
@@ -12,6 +12,7 @@ export default function TourneePage() {
   const { tournee } = useProspection();
   const [point, setPoint] = useState<GeoPoint | null>(null);
   const [selfie, setSelfie] = useState<string>();
+  const [comment, setComment] = useState('');
   const fileRef = useRef<HTMLInputElement>(null);
   const nav = useNavigate();
 
@@ -35,10 +36,14 @@ export default function TourneePage() {
             </div>
             {tournee.selfie && <img src={tournee.selfie} alt="Selfie de début de tournée" className="h-24 w-24 rounded-card border border-line object-cover" />}
             <Notice tone="info">Votre position n'est suivie que pendant la tournée.</Notice>
+            <Field label="Commentaire de clôture" hint="Bilan de la journée, difficultés, zones à revoir — transmis au superviseur.">
+              <Textarea rows={3} maxLength={1000} value={comment} onChange={(e) => setComment(e.target.value)}
+                placeholder="Ex. : marché de Bè très fréquenté, 2 prospects chauds, à revoir samedi." />
+            </Field>
             <div className="flex flex-col gap-2 sm:flex-row">
               <Link to="/prospection/prospects" className="flex-1"><Button size="lg" block variant="secondary">Voir mes prospects</Button></Link>
               <Button size="lg" block variant="danger" icon={<Square size={16} />}
-                onClick={() => { endTournee(); nav('/prospection'); }}>
+                onClick={() => { endTournee(comment); nav('/prospection'); }}>
                 Terminer la tournée
               </Button>
             </div>
