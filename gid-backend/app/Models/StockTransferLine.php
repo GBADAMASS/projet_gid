@@ -12,7 +12,7 @@ class StockTransferLine extends Model
 
     public function transfer(): BelongsTo
     {
-        return $this->belongsTo(StockTransfer::class);
+        return $this->belongsTo(StockTransfer::class, 'transfer_id');
     }
 
     public function stockItem(): BelongsTo
@@ -22,6 +22,6 @@ class StockTransferLine extends Model
 
     public function serials(): HasMany
     {
-        return $this->hasMany(StockTransferSerial::class);
+        return $this->hasMany(StockTransferSerial::class, 'transfer_line_id');
     }
 }

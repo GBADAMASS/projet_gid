@@ -62,9 +62,6 @@ class DatabaseSeeder extends Seeder
         $this->visits();
         $this->alertsAndAudit();
         $this->notifications();
-
-        // Module K — prospection (comptes commerciaux + prospects)
-        $this->call(ProspectionSeeder::class);
     }
 
     /** Date de la maquette décalée sur aujourd'hui. */

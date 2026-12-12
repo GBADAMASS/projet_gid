@@ -27,21 +27,21 @@ class StockTransfer extends Model
 
     public function requestedBy(): BelongsTo
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class, 'requested_by');
     }
 
     public function receivedBy(): BelongsTo
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class, 'received_by');
     }
 
     public function lines(): HasMany
     {
-        return $this->hasMany(StockTransferLine::class);
+        return $this->hasMany(StockTransferLine::class, 'transfer_id');
     }
 
     public function movements(): HasMany
     {
-        return $this->hasMany(StockMovement::class);
+        return $this->hasMany(StockMovement::class, 'transfer_id');
     }
 }

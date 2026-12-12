@@ -18,10 +18,33 @@ use Illuminate\Support\Facades\DB;
 
 class StockController extends Controller
 {
+    /**
+     * Pays consulté (section A : isolation stricte par pays).
+     * Seules la direction et l'administration centrale peuvent choisir un autre pays ou la vue consolidée (ALL) ;
+     * les autres profils sont toujours ramenés à leur propre pays, quel que soit le paramètre « scope ».
+     */
+    private function scope(Request $request): string
+    {
+        $user = $request->user();
+        if (in_array($user->role, ['direction', 'admin'], true)) {
+            $scope = strtoupper((string) $request->query('scope', $user->country));
+
+            return in_array($scope, ['TG', 'NE', 'ML', 'ALL'], true) ? $scope : $user->country;
+        }
+
+        return $user->country;
+    }
+
+    /** Refuse l'accès à un entrepôt hors du périmètre de l'utilisateur (404 pour ne pas révéler son existence). */
+    private function ensureWarehouseVisible(Request $request, Warehouse $warehouse): void
+    {
+        $scope = $this->scope($request);
+        abort_if($scope !== 'ALL' && $warehouse->country !== $scope && !in_array($request->user()->role, ['direction', 'admin'], true), 404);
+    }
     /** Écran 79 — Tableau de bord stock. */
     public function dashboard(Request $request)
     {
-        $scope = $request->query('scope', 'TG'); // TG, NE, ML, ou ALL pour direction/admin
+        $scope = $this->scope($request); // TG, NE, ML, ou ALL pour direction/admin
         $warehouseId = $request->query('warehouse_id');
 
         $query = Warehouse::query();
@@ -48,9 +71,9 @@ class StockController extends Controller
             ->join('stock_items', 'stock_levels.stock_item_id', '=', 'stock_items.id')
             ->get();
 
-        $transit = StockTransfer::whereIn('from_warehouse_id', $warehouses->pluck('id'))
-            ->orWhereIn('to_warehouse_id', $warehouses->pluck('id'))
-            ->where('status', 'en_transit')
+        $transit = StockTransfer::where('status', 'en_transit')
+            ->where(fn ($q) => $q->whereIn('from_warehouse_id', $warehouses->pluck('id'))
+                ->orWhereIn('to_warehouse_id', $warehouses->pluck('id')))
             ->get();
 
         $reservations = Reservation::active()
@@ -84,7 +107,7 @@ class StockController extends Controller
     /** Écran 80 — Articles en stock. */
     public function items(Request $request)
     {
-        $scope = $request->query('scope', 'TG');
+        $scope = $this->scope($request);
         $warehouseId = $request->query('warehouse_id');
         $state = $request->query('state', 'tous'); // tous, rupture, seuil, ok
         $q = $request->query('q');
@@ -125,6 +148,8 @@ class StockController extends Controller
 
         $item = StockItem::with(['category', 'levels.warehouse', 'serialNumbers.client', 'lots', 'movements.warehouse', 'reservations.client.warehouse'])
             ->findOrFail($id);
+        $scope = $this->scope($request);
+        abort_if($scope !== 'ALL' && $item->country !== $scope, 404);
 
         $serials = $item->serialNumbers;
         if ($warehouseId) {
@@ -143,9 +168,9 @@ class StockController extends Controller
 
         return response()->json([
             'item' => $item,
-            'levels' => $item->levels->filter(fn($l) => !$warehouseId || $l->warehouse_id === $warehouseId),
+            'levels' => $item->levels->filter(fn($l) => !$warehouseId || (int) $l->warehouse_id === (int) $warehouseId)->values(),
             'serials' => $serials,
-            'lots' => $item->lots->fefo(),
+            'lots' => $item->lots()->fefo()->get(),
             'movements' => $movements->take(20),
             'reservations' => $reservations,
             'locations' => Location::whereIn('warehouse_id', $item->levels->pluck('warehouse_id'))->get(),
@@ -155,7 +180,7 @@ class StockController extends Controller
     /** Écran 82 — Entrepôts & emplacements. */
     public function warehouses(Request $request)
     {
-        $scope = $request->query('scope', 'TG');
+        $scope = $this->scope($request);
 
         $query = Warehouse::query();
         if ($scope !== 'ALL') {
@@ -189,7 +214,7 @@ class StockController extends Controller
     /** Écran 83 — Journal des mouvements. */
     public function movements(Request $request)
     {
-        $scope = $request->query('scope', 'TG');
+        $scope = $this->scope($request);
         $warehouseId = $request->query('warehouse_id');
         $type = $request->query('type');
         $itemId = $request->query('item_id');
@@ -219,7 +244,7 @@ class StockController extends Controller
     /** Écran 84 — Transferts inter-entrepôts. */
     public function transfers(Request $request)
     {
-        $scope = $request->query('scope', 'TG');
+        $scope = $this->scope($request);
 
         $query = StockTransfer::with(['fromWarehouse', 'toWarehouse', 'requestedBy', 'receivedBy', 'lines.stockItem']);
 
@@ -246,6 +271,8 @@ class StockController extends Controller
 
         $from = Warehouse::findOrFail($validated['from_warehouse_id']);
         $to = Warehouse::findOrFail($validated['to_warehouse_id']);
+        $this->ensureWarehouseVisible($request, $from);
+        $this->ensureWarehouseVisible($request, $to);
 
         // Vérifier isolation par pays (section A)
         if ($from->country !== $to->country) {
@@ -276,7 +303,7 @@ class StockController extends Controller
     /** Écran 85 — Bons de commande fournisseur. */
     public function purchaseOrders(Request $request)
     {
-        $scope = $request->query('scope', 'TG');
+        $scope = $this->scope($request);
         $warehouseId = $request->query('warehouse_id');
         $status = $request->query('status');
 
@@ -298,7 +325,7 @@ class StockController extends Controller
     /** Écran 86 — Inventaires. */
     public function inventories(Request $request)
     {
-        $scope = $request->query('scope', 'TG');
+        $scope = $this->scope($request);
         $warehouseId = $request->query('warehouse_id');
 
         $query = InventoryCount::with(['warehouse', 'createdBy', 'validatedBy', 'lines.stockItem']);
@@ -320,6 +347,7 @@ class StockController extends Controller
             'warehouse_id' => 'required|exists:warehouses,id',
             'type' => 'required|in:complet,tournant',
         ]);
+        $this->ensureWarehouseVisible($request, Warehouse::findOrFail($validated['warehouse_id']));
 
         $inventory = InventoryCount::create([
             'ref' => 'INV-' . date('Ymd-His'),

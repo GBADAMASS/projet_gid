@@ -11,7 +11,7 @@ class StockTransferSerial extends Model
 
     public function transferLine(): BelongsTo
     {
-        return $this->belongsTo(StockTransferLine::class);
+        return $this->belongsTo(StockTransferLine::class, 'transfer_line_id');
     }
 
     public function serialNumber(): BelongsTo
