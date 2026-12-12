@@ -23,6 +23,7 @@ use Illuminate\Database\Eloquent\Builder;
  * Périmètre de données d'un utilisateur (section A : isolation stricte par pays).
  *
  * - direction, admin : tous les pays (vue consolidée) ;
+ * - commercial : ses prospects uniquement, sans accès aux clients ni aux opérations ;
  * - comptable, superviseur : leur pays uniquement ;
  * - agent : ses clients affectés et ses opérations ;
  * - client : son dossier et ses opérations.
@@ -58,6 +59,7 @@ class Visibility
         return match ($this->user->role) {
             'client' => $q->where('user_id', $this->user->id),
             'agent' => $q->where('agent_id', $this->user->id),
+            'commercial' => $q->whereRaw('1 = 0'),
             default => $this->inCountries($q),
         };
     }
@@ -81,6 +83,7 @@ class Visibility
         return match ($this->user->role) {
             'client' => $q->whereIn('client_id', $this->clients()->select('id')),
             'agent' => $q->where('agent_id', $this->user->id),
+            'commercial' => $q->whereRaw('1 = 0'),
             default => $this->inCountries($q),
         };
     }

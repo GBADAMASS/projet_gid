@@ -55,29 +55,30 @@ class StockController extends Controller
             $query->where('id', $warehouseId);
         }
         $warehouses = $query->get();
+        $warehouseIds = $warehouses->pluck('id');
 
         // KPI
-        $stockValue = StockLevel::whereIn('warehouse_id', $warehouses->pluck('id'))
+        $stockValue = StockLevel::whereIn('warehouse_id', $warehouseIds)
             ->get()
             ->sum(fn($l) => $l->physical * $l->stockItem->cost_price);
 
-        $ruptures = StockLevel::whereIn('warehouse_id', $warehouses->pluck('id'))
+        $ruptures = StockLevel::whereIn('warehouse_id', $warehouseIds)
             ->whereColumn('physical', '<=', 'reserved')
             ->get();
 
-        $sousSeuil = StockLevel::whereIn('warehouse_id', $warehouses->pluck('id'))
+        $sousSeuil = StockLevel::whereIn('warehouse_id', $warehouseIds)
             ->whereColumn('physical', '>', DB::raw('reserved'))
             ->whereColumn('physical', '<=', DB::raw('stock_items.threshold + reserved'))
             ->join('stock_items', 'stock_levels.stock_item_id', '=', 'stock_items.id')
             ->get();
 
         $transit = StockTransfer::where('status', 'en_transit')
-            ->where(fn ($q) => $q->whereIn('from_warehouse_id', $warehouses->pluck('id'))
-                ->orWhereIn('to_warehouse_id', $warehouses->pluck('id')))
+            ->where(fn ($q) => $q->whereIn('from_warehouse_id', $warehouseIds)
+                ->orWhereIn('to_warehouse_id', $warehouseIds))
             ->get();
 
         $reservations = Reservation::active()
-            ->whereIn('warehouse_id', $warehouses->pluck('id'))
+            ->whereIn('warehouse_id', $warehouseIds)
             ->with(['stockItem', 'client', 'warehouse'])
             ->get();
 
@@ -91,12 +92,15 @@ class StockController extends Controller
                 'reservations_pending' => $reservations->sum('qty'),
             ],
             'to_treat' => [
-                'expired_reservations' => Reservation::expired()->get(),
-                'expiring_reservations' => Reservation::active()->where('expires_at', '<=', now()->addDays(7))->get(),
+                'expired_reservations' => Reservation::expired()->whereIn('warehouse_id', $warehouseIds)->get(),
+                'expiring_reservations' => Reservation::active()
+                    ->whereIn('warehouse_id', $warehouseIds)
+                    ->where('expires_at', '<=', now()->addDays(7))
+                    ->get(),
                 'transfers' => $transit,
-                'inventories' => InventoryCount::whereIn('warehouse_id', $warehouses->pluck('id'))->where('status', 'en_cours')->get(),
+                'inventories' => InventoryCount::whereIn('warehouse_id', $warehouseIds)->where('status', 'en_cours')->get(),
             ],
-            'movements' => StockMovement::whereIn('warehouse_id', $warehouses->pluck('id'))
+            'movements' => StockMovement::whereIn('warehouse_id', $warehouseIds)
                 ->with(['stockItem', 'warehouse', 'user'])
                 ->orderByDesc('created_at')
                 ->limit(50)

@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Models\Client;
+use App\Models\Reservation;
 use App\Models\StockItem;
 use App\Models\StockTransfer;
 use App\Models\User;
@@ -70,6 +72,47 @@ class StockApiTest extends TestCase
         $countries = collect($this->getJson('/api/stock/dashboard?scope=ALL')->assertOk()->json('warehouses'))
             ->pluck('country')->unique()->sort()->values()->all();
         $this->assertSame(['ML', 'NE', 'TG'], $countries);
+    }
+
+    public function test_dashboard_reservation_alerts_respect_the_warehouse_country_scope(): void
+    {
+        $nigerWarehouse = Warehouse::where('country', 'NE')->firstOrFail();
+        $nigerItem = StockItem::create([
+            'country' => 'NE',
+            'sku' => 'TEST-NE-RESERVATION',
+            'name' => 'Article test Niger',
+            'cost_price' => 100,
+            'sale_price' => 100,
+        ]);
+        $nigerClient = Client::where('country', 'NE')->firstOrFail();
+        $expired = Reservation::create([
+            'stock_item_id' => $nigerItem->id,
+            'warehouse_id' => $nigerWarehouse->id,
+            'contract_ref' => 'TEST-NE-EXPIRED',
+            'client_id' => $nigerClient->id,
+            'qty' => 1,
+            'expires_at' => now()->subDay(),
+            'status' => 'active',
+        ]);
+        $expiring = Reservation::create([
+            'stock_item_id' => $nigerItem->id,
+            'warehouse_id' => $nigerWarehouse->id,
+            'contract_ref' => 'TEST-NE-EXPIRING',
+            'client_id' => $nigerClient->id,
+            'qty' => 1,
+            'expires_at' => now()->addDays(3),
+            'status' => 'active',
+        ]);
+
+        $this->as('+22890009900');
+        $alerts = $this->getJson('/api/stock/dashboard')->assertOk()->json('to_treat');
+        $this->assertNotContains($expired->id, collect($alerts['expired_reservations'])->pluck('id')->all());
+        $this->assertNotContains($expiring->id, collect($alerts['expiring_reservations'])->pluck('id')->all());
+
+        $this->as('+22890005566');
+        $alerts = $this->getJson('/api/stock/dashboard?scope=ALL')->assertOk()->json('to_treat');
+        $this->assertContains($expired->id, collect($alerts['expired_reservations'])->pluck('id')->all());
+        $this->assertContains($expiring->id, collect($alerts['expiring_reservations'])->pluck('id')->all());
     }
 
     public function test_transfer_creation_and_validation_rules(): void
