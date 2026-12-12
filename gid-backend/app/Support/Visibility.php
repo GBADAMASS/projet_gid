@@ -14,6 +14,7 @@ use App\Models\Installment;
 use App\Models\InstallmentContract;
 use App\Models\Operation;
 use App\Models\PaymentPlan;
+use App\Models\Prospect;
 use App\Models\User;
 use App\Models\Visit;
 use Illuminate\Database\Eloquent\Builder;
@@ -57,6 +58,18 @@ class Visibility
         return match ($this->user->role) {
             'client' => $q->where('user_id', $this->user->id),
             'agent' => $q->where('agent_id', $this->user->id),
+            default => $this->inCountries($q),
+        };
+    }
+
+    /** Prospects du commercial (module prospection) ; les autres profils voient ceux de leur pays. */
+    public function prospects(): Builder
+    {
+        $q = Prospect::query();
+
+        return match ($this->user->role) {
+            'client' => $q->whereRaw('1 = 0'),
+            'commercial' => $q->where('commercial_id', $this->user->id),
             default => $this->inCountries($q),
         };
     }

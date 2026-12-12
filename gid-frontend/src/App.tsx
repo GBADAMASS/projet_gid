@@ -6,6 +6,7 @@ import { DossierGate } from '@/components/layout/DossierGate';
 import { MobileAppLayout } from '@/components/layout/MobileAppLayout';
 import { RequireRole } from '@/components/layout/RequireRole';
 import type { Role } from '@/types/domain';
+import { PROSPECTION_ROUTES } from '@/modules/prospection/routes';
 
 const p = (f: () => Promise<{ default: React.ComponentType }>) => lazy(f);
 
@@ -181,6 +182,8 @@ export default function App() {
           <Route path="/livreur/preuve/:id" element={g(['livreur', 'admin'], <DeliveryProof />)} />
           <Route path="/sav/tickets" element={g(['admin', 'comptable', 'superviseur'], <SavTickets />)} />
         </Route>
+
+        {PROSPECTION_ROUTES}
 
         <Route path="*" element={<NotFound />} />
       </Routes>

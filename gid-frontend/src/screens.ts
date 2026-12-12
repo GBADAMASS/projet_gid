@@ -1,8 +1,10 @@
+import { PROSPECTION_SCREENS } from '@/modules/prospection/registry';
+
 /**
  * Registre des écrans retenus — sert à l'index /ecrans et à la documentation (docs/SCREENS.md).
  * section = section du cahier de corrections (A à L).
  */
-export type Profile = 'Accès' | 'Client' | 'Agent' | 'Comptabilité' | 'Supervision' | 'Direction' | 'Administration' | 'Sécurité' | 'Magasinier' | 'Livreur';
+export type Profile = 'Accès' | 'Client' | 'Agent' | 'Commercial' | 'Comptabilité' | 'Supervision' | 'Direction' | 'Administration' | 'Sécurité' | 'Magasinier' | 'Livreur';
 
 export interface ScreenDef { n: number; path: string; title: string; profile: Profile; section: string }
 
@@ -80,4 +82,5 @@ export const SCREENS: ScreenDef[] = [
   { n: 91, path: '/client/sav/suivi', title: 'Suivi de ma commande et SAV', profile: 'Client', section: '06' },
   { n: 92, path: '/client/notifications', title: 'Centre de notifications', profile: 'Client', section: '06' },
   { n: 93, path: '/sav/tickets', title: 'Tickets SAV', profile: 'Administration', section: '06' },
+  ...PROSPECTION_SCREENS.map((s) => ({ ...s, profile: 'Commercial' as Profile })),
 ];

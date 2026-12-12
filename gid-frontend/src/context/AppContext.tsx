@@ -17,7 +17,7 @@ const DEMO_USERS: Record<Role, User> = {
   admin: { id: 'demo-admin', fullName: 'Admin Démo', phone: '+22890007788', role: 'admin', country: 'TG' },
   magasinier: { id: 'demo-magasinier', fullName: 'Magasinier Démo', phone: '+22890009900', role: 'magasinier', country: 'TG' },
   livreur: { id: 'demo-livreur', fullName: 'Livreur Démo', phone: '+22890008899', role: 'livreur', country: 'TG' },
-  commercial: { id: 'demo-commercial', fullName: 'Commercial Démo', phone: '+22890007798', role: 'commercial', country: 'TG' },
+  commercial: { id: 'demo-commercial', fullName: 'Commercial Démo', phone: '+22890006677', role: 'commercial', country: 'TG' },
   agent_recouvrement: { id: 'demo-recouvrement', fullName: 'Recouvrement Démo', phone: '+22890006697', role: 'agent_recouvrement', country: 'TG' },
 };
 
@@ -25,13 +25,13 @@ const DEMO_USERS: Record<Role, User> = {
 export const DEMO_PHONES: Record<Role, string> = {
   client: '+22890123456',
   agent: '+22890112233',
+  commercial: '+22890006677',
   comptable: '+22890001122',
   superviseur: '+22890003344',
   direction: '+22890005566',
   admin: '+22890007788',
   magasinier: '+22890009900',
   livreur: '+22890008899',
-  commercial: '+22890007798',
   agent_recouvrement: '+22890006697',
 };
 export const DEMO_PASSWORD = 'password';
@@ -133,6 +133,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     userRef.current = null;
     setUser(null);
     clearPrivate();
+    window.dispatchEvent(new Event('gid:session-end'));
     bump();
   }, []);
 

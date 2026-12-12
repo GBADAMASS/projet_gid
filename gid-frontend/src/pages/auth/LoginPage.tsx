@@ -21,7 +21,7 @@ export const HOME: Record<Role, string> = {
   admin: '/direction',
   magasinier: '/magasinier/inventaire',
   livreur: '/livreur/tournee',
-  commercial: '/commercial',
+  commercial: '/prospection',
   agent_recouvrement: '/compta/recouvrement',
 };
 

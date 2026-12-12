@@ -62,6 +62,9 @@ class DatabaseSeeder extends Seeder
         $this->visits();
         $this->alertsAndAudit();
         $this->notifications();
+
+        // Module K — prospection (comptes commerciaux + prospects)
+        $this->call(ProspectionSeeder::class);
     }
 
     /** Date de la maquette décalée sur aujourd'hui. */
@@ -121,6 +124,9 @@ class DatabaseSeeder extends Seeder
         $this->user('u-ad1', 'Admin central', '+228 90 00 77 88', 'admin', 'TG');
         // Module M — Stock : magasinier
         $this->user('u-mg1', 'Kofi Gbedey', '+228 90 00 99 00', 'magasinier', 'TG');
+        // Assistant 6 — livraison / recouvrement
+        $this->user('u-lv1', 'Yao Livreur', '+228 90 00 88 99', 'livreur', 'TG');
+        $this->user('u-rc1', 'Akossiwa Recouvrement', '+228 90 00 66 97', 'agent_recouvrement', 'TG');
     }
 
     private function catalog(): void

@@ -12,6 +12,7 @@ type Staff = User & { active: boolean; locked: boolean };
 
 const MATRIX: { perm: string; roles: Role[] }[] = [
   { perm: 'Enregistrer clients et paiements', roles: ['agent'] },
+  { perm: 'Prospection et visites commerciales', roles: ['commercial'] },
   { perm: 'Valider / rejeter une opération', roles: ['comptable'] },
   { perm: 'Suivre agents et visites', roles: ['superviseur', 'direction', 'admin'] },
   { perm: 'Vue consolidée 3 pays', roles: ['direction', 'admin'] },
@@ -19,7 +20,7 @@ const MATRIX: { perm: string; roles: Role[] }[] = [
   { perm: 'Gérer les comptes', roles: ['admin'] },
   { perm: 'Exporter les rapports', roles: ['comptable', 'direction', 'admin'] },
 ];
-const COLS: Role[] = ['agent', 'comptable', 'superviseur', 'direction', 'admin'];
+const COLS: Role[] = ['agent', 'commercial', 'comptable', 'superviseur', 'direction', 'admin'];
 
 /** Écran 44 — Utilisateurs, rôles et niveaux d'accès (sections I, J). Source : Camara configuration_administration (matrice) + AZO admin_03 ; ALY 10c écarté. */
 export default function UsersPage() {
