@@ -47,6 +47,13 @@ const Analysis = p(() => import('@/pages/compta/AnalysisPage'));
 const Supervision = p(() => import('@/pages/supervision/SupervisionPage'));
 const Unvisited = p(() => import('@/pages/supervision/UnvisitedPage'));
 const Activity = p(() => import('@/pages/supervision/ActivityPage'));
+const FieldMap = p(() => import('@/pages/supervision/FieldMapPage'));
+const FieldActivity = p(() => import('@/pages/supervision/FieldActivityPage'));
+const ProspectPipeline = p(() => import('@/pages/supervision/ProspectPipelinePage'));
+const ProspectDetail = p(() => import('@/pages/supervision/ProspectDetailPage'));
+const SalesObjectives = p(() => import('@/pages/supervision/SalesObjectivesPage'));
+const SalesRanking = p(() => import('@/pages/supervision/SalesRankingPage'));
+const ProspectionZones = p(() => import('@/pages/supervision/ProspectionZonesPage'));
 // Direction & partagés
 const Dashboard = p(() => import('@/pages/direction/DashboardPage'));
 const Revenue = p(() => import('@/pages/direction/RevenuePage'));
@@ -117,6 +124,13 @@ export default function App() {
           <Route path="/supervision" element={g(['superviseur', 'direction', 'admin'], <Supervision />)} />
           <Route path="/supervision/non-visites" element={g(['superviseur', 'direction', 'admin'], <Unvisited />)} />
           <Route path="/supervision/activite" element={g(['superviseur', 'admin'], <Activity />)} />
+          <Route path="/supervision/carte-terrain" element={g(['superviseur', 'direction', 'admin'], <FieldMap />)} />
+          <Route path="/supervision/fil-commercial" element={g(['superviseur', 'admin'], <FieldActivity />)} />
+          <Route path="/supervision/pipeline" element={g(['superviseur', 'direction', 'admin'], <ProspectPipeline />)} />
+          <Route path="/supervision/prospects/:id" element={g(['superviseur', 'direction', 'admin'], <ProspectDetail />)} />
+          <Route path="/supervision/objectifs" element={g(['superviseur', 'direction', 'admin'], <SalesObjectives />)} />
+          <Route path="/supervision/classement" element={g(['superviseur', 'direction', 'admin'], <SalesRanking />)} />
+          <Route path="/supervision/zones" element={g(['superviseur', 'direction', 'admin'], <ProspectionZones />)} />
           <Route path="/direction" element={g(['direction', 'admin'], <Dashboard />)} />
           <Route path="/direction/recettes" element={g(['direction', 'admin'], <Revenue />)} />
           <Route path="/direction/performances" element={g(['direction', 'admin'], <Performance />)} />

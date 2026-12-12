@@ -56,4 +56,11 @@ export const SCREENS: ScreenDef[] = [
   { n: 47, path: '/securite/audit', title: "Journal d'audit", profile: 'Sécurité', section: 'J' },
   { n: 48, path: '/securite/sauvegardes', title: 'Sauvegardes', profile: 'Sécurité', section: 'J' },
   { n: 49, path: '/securite/compte', title: 'Sécurité du compte', profile: 'Sécurité', section: 'J' },
+  { n: 57, path: '/supervision/carte-terrain', title: 'Carte terrain en direct', profile: 'Supervision', section: 'K' },
+  { n: 58, path: '/supervision/fil-commercial', title: 'Fil d’activité commercial', profile: 'Supervision', section: 'K' },
+  { n: 59, path: '/supervision/pipeline', title: 'Pipeline des prospects', profile: 'Supervision', section: 'K' },
+  { n: 60, path: '/supervision/prospects/p1', title: 'Fiche prospect superviseur', profile: 'Supervision', section: 'K' },
+  { n: 61, path: '/supervision/objectifs', title: 'Objectifs et performance', profile: 'Supervision', section: 'K' },
+  { n: 62, path: '/supervision/classement', title: 'Classement commerciaux', profile: 'Supervision', section: 'K' },
+  { n: 63, path: '/supervision/zones', title: 'Zones de prospection', profile: 'Supervision', section: 'K' },
 ];

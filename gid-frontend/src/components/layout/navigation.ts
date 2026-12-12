@@ -1,7 +1,7 @@
 import {
   AlertTriangle, BarChart3, Bell, BookOpen, Building2, CalendarCheck, ClipboardCheck, ClipboardList, DatabaseBackup,
   FileBarChart, FileClock, Home, LayoutDashboard, ListChecks, MapPinned, Package, Receipt, Scale, ScrollText, Settings,
-  ShieldCheck, ShoppingBag, TrendingUp, UserCog, UserPlus, Users, Wallet, Activity, Trophy, type LucideIcon,
+  ShieldCheck, ShoppingBag, TrendingUp, UserCog, UserPlus, Users, Wallet, Activity, Trophy, Target, GitBranch, Award, type LucideIcon,
 } from 'lucide-react';
 import type { Role } from '@/types/domain';
 
@@ -44,6 +44,14 @@ export const BACKOFFICE_NAV: Record<Exclude<Role, 'client' | 'agent'>, NavGroup[
       { to: '/supervision', label: 'Agents & agences', icon: Users, end: true },
       { to: '/supervision/non-visites', label: 'Clients non visités', icon: CalendarCheck },
       { to: '/supervision/activite', label: 'Connexions & activité', icon: Activity },
+    ] },
+    { title: 'Prospection', items: [
+      { to: '/supervision/carte-terrain', label: 'Carte terrain', icon: MapPinned },
+      { to: '/supervision/fil-commercial', label: 'Fil commercial', icon: Activity },
+      { to: '/supervision/pipeline', label: 'Pipeline', icon: GitBranch },
+      { to: '/supervision/objectifs', label: 'Objectifs', icon: Target },
+      { to: '/supervision/classement', label: 'Classement', icon: Award },
+      { to: '/supervision/zones', label: 'Zones', icon: MapPinned },
     ] },
     { title: 'Suivi', items: [shared.alertes, shared.operations] },
   ],
