@@ -43,8 +43,8 @@ export default function UsersPage() {
     setBusy(true); setMsg(undefined);
     try {
       const dial = countryOf(form.country).dialCode;
-      const r = await api<{ data: Staff; temporaryPassword: string }>('/admin/users', { body: { ...form, phone: `${dial}${form.phone.replace(/\D/g, '')}`, agencyId: form.agencyId || null } });
-      setMsg({ tone: 'success', text: `Compte créé pour ${r.data.fullName}. Mot de passe provisoire : ${r.temporaryPassword} (à transmettre par SMS).` });
+      const r = await api<{ data: Staff; message: string }>('/admin/users', { body: { ...form, phone: `${dial}${form.phone.replace(/\D/g, '')}`, agencyId: form.agencyId || null } });
+      setMsg({ tone: 'success', text: r.message || `Compte créé pour ${r.data.fullName}.` });
       setForm({ ...form, fullName: '', phone: '' });
       await load(); await refresh();
     } catch (e) { fail(e); } finally { setBusy(false); }

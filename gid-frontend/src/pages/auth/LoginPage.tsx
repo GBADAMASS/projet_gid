@@ -10,8 +10,16 @@ import { ApiError } from '@/lib/api';
 import type { Role } from '@/types/domain';
 
 export const HOME: Record<Role, string> = {
-  client: '/client/catalogue', agent: '/agent', comptable: '/compta',
-  superviseur: '/supervision', direction: '/direction', admin: '/direction',
+  client: '/client/catalogue',
+  agent: '/agent',
+  comptable: '/compta',
+  superviseur: '/supervision',
+  direction: '/direction',
+  admin: '/direction',
+  magasinier: '/magasinier',
+  livreur: '/livreur',
+  commercial: '/commercial',
+  agent_recouvrement: '/recouvrement',
 };
 
 /**
@@ -61,9 +69,9 @@ export default function LoginPage() {
       </form>
       <p className="mt-5 text-center text-sm text-ink-muted">Pas encore de compte ? <Link to="/pays" className="font-medium text-action">Créer un compte</Link></p>
 
-      {import.meta.env.DEV && (
+      {(import.meta.env.DEV || new URLSearchParams(window.location.search).has('demo')) && (
         <div className="mt-8 rounded-card border border-dashed border-line-strong p-3">
-          <p className="mb-2 text-[11px] font-medium uppercase tracking-wide text-ink-subtle">Démo — se connecter en tant que <span className="normal-case">(mot de passe : password)</span></p>
+          <p className="mb-2 text-[11px] font-medium uppercase tracking-wide text-ink-subtle">Démo — se connecter en tant que <span className="normal-case">(mot de passe : *****)</span></p>
           <div className="flex flex-wrap gap-1.5">
             {(Object.keys(HOME) as Role[]).map((r) => (
               <button key={r} type="button" disabled={busy} onClick={() => go(r)} className="rounded-full border border-line bg-white px-2.5 py-1 text-xs font-medium hover:border-action hover:text-action">{ROLE_LABEL[r]}</button>

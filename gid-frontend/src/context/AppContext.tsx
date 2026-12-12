@@ -4,7 +4,24 @@ import { api, setUnauthorizedHandler, tokenStore } from '@/lib/api';
 import { OPERATIONS, clearPrivate, hydrate, hydrateCatalog, type Bootstrap, type Catalog } from '@/data/store';
 import { flushOutbox, localOperations } from '@/data/outbox';
 
-/** Comptes de démonstration créés par le seeder Laravel (mot de passe : « password »). */
+// Mode démo : données mockées pour visualisation sans backend
+const DEMO_MODE = new URLSearchParams(window.location.search).has('demo') || import.meta.env.VITE_DEMO_MODE === 'true';
+
+/** Comptes de démonstration (utilisés uniquement en mode démo sans backend). */
+const DEMO_USERS: Record<Role, User> = {
+  client: { id: 'demo-client', fullName: 'Kossi Amegbor', phone: '+22890123456', role: 'client', country: 'TG' },
+  agent: { id: 'demo-agent', fullName: 'Agent Démo', phone: '+22890112233', role: 'agent', country: 'TG' },
+  comptable: { id: 'demo-comptable', fullName: 'Comptable Démo', phone: '+22890001122', role: 'comptable', country: 'TG' },
+  superviseur: { id: 'demo-superviseur', fullName: 'Superviseur Démo', phone: '+22890003344', role: 'superviseur', country: 'TG' },
+  direction: { id: 'demo-direction', fullName: 'Direction Démo', phone: '+22890005566', role: 'direction', country: 'TG' },
+  admin: { id: 'demo-admin', fullName: 'Admin Démo', phone: '+22890007788', role: 'admin', country: 'TG' },
+  magasinier: { id: 'demo-magasinier', fullName: 'Magasinier Démo', phone: '+22890009900', role: 'magasinier', country: 'TG' },
+  livreur: { id: 'demo-livreur', fullName: 'Livreur Démo', phone: '+22890008899', role: 'livreur', country: 'TG' },
+  commercial: { id: 'demo-commercial', fullName: 'Commercial Démo', phone: '+22890007798', role: 'commercial', country: 'TG' },
+  agent_recouvrement: { id: 'demo-recouvrement', fullName: 'Recouvrement Démo', phone: '+22890006697', role: 'agent_recouvrement', country: 'TG' },
+};
+
+/** Comptes de démonstration créés par le seeder Laravel (mot de passe : « password » - DEV ONLY). */
 export const DEMO_PHONES: Record<Role, string> = {
   client: '+22890123456',
   agent: '+22890112233',
@@ -12,6 +29,10 @@ export const DEMO_PHONES: Record<Role, string> = {
   superviseur: '+22890003344',
   direction: '+22890005566',
   admin: '+22890007788',
+  magasinier: '+22890009900',
+  livreur: '+22890008899',
+  commercial: '+22890007798',
+  agent_recouvrement: '+22890006697',
 };
 export const DEMO_PASSWORD = 'password';
 
@@ -73,6 +94,25 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const refresh = useCallback(async () => {
     const u = userRef.current;
     if (!u) return;
+    if (DEMO_MODE) {
+      // Mode démo : données mockées minimales
+      hydrate({
+        categories: [],
+        products: [],
+        agencies: [],
+        agents: [],
+        clients: [],
+        operations: [],
+        visits: [],
+        alerts: [],
+        audit: [],
+        notifications: [],
+        monthlyRevenue: [],
+        cashSummary: { TG: { declared: 0, received: 0, validated: 0 }, NE: { declared: 0, received: 0, validated: 0 }, ML: { declared: 0, received: 0, validated: 0 } },
+      });
+      bump();
+      return;
+    }
     const data = await api<Bootstrap>('/bootstrap');
     hydrate(data);
     if (u.role === 'agent') OPERATIONS.unshift(...localOperations(u));
@@ -99,7 +139,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
   // Catalogue public (visible avant connexion) puis reprise de session si un jeton est conservé.
   useEffect(() => {
     setUnauthorizedHandler(resetSession);
-    api<Catalog>('/catalog').then((c) => { hydrateCatalog(c); bump(); }).catch(() => {});
+    if (DEMO_MODE) {
+      // Mode démo : pas d'appel API
+      hydrateCatalog({ categories: [], products: [] });
+      bump();
+    } else {
+      api<Catalog>('/catalog').then((c) => { hydrateCatalog(c); bump(); }).catch(() => {});
+    }
     if (!tokenStore.get()) return;
     api<{ user: User }>('/auth/me')
       .then(({ user: u }) => startSession(u))
@@ -128,7 +174,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
     return u;
   }, [startSession]);
 
-  const loginAs = useCallback((r: Role) => {
+  const loginAs = useCallback(async (r: Role) => {
+    if (DEMO_MODE) {
+      // Mode démo : bypass API, utiliser les données mockées
+      const demoUser = DEMO_USERS[r];
+      userRef.current = demoUser;
+      setUser(demoUser);
+      setCountry(demoUser.country);
+      setScope(demoUser.country);
+      return demoUser;
+    }
     demoLogin.current ??= login(DEMO_PHONES[r], DEMO_PASSWORD).finally(() => { demoLogin.current = null; });
     return demoLogin.current;
   }, [login]);
