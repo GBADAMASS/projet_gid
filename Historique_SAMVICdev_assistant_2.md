@@ -325,3 +325,11 @@
 - **Corrections TypeScript :** `CountryScope` réimporté, `.at(-1)` remplacé (cible ES < 2022), icône `Timeline` → `Activity`, imports inutilisés retirés, `Badge` ajouté au classement, type `tone` de `KpiMini` élargi.
 - **Résultat :** `npm run typecheck` et `npm run build` : succès.
 - **Note :** warnings `PDO::MYSQL_ATTR_SSL_CA` dépréciés sous PHP 8.5 (vendor Laravel, non bloquant).
+
+### HIST-ASS2-021 — Push de la branche vers origin
+
+- **Date :** 2026-12-12
+- **Statut :** Terminé
+- **Action :** `git push -u origin SAMVICdev_supervision_pipeline_assist_2` après demande explicite de l'utilisateur.
+- **Résultat :** branche créée sur `https://github.com/GBADAMASS/projet_gid.git`, tracking `origin/SAMVICdev_supervision_pipeline_assist_2` configuré. GitHub propose la création d'une PR.
+- **Non poussés (volontaire) :** `GID - Extension cahier des charges et prompts 6 assistants.md` et `stitch_maquettes_cran_assistant/` restent des fichiers locaux non suivis.
