@@ -15,7 +15,7 @@ import { SyncIndicator } from './SyncIndicator';
 export function BackofficeLayout() {
   const { user, logout } = useApp();
   const [open, setOpen] = useState(false);
-  const role = user.role === 'client' || user.role === 'agent' || user.role === 'commercial' ? 'direction' : user.role;
+  const role = user.role === 'client' || user.role === 'agent' || user.role === 'commercial' || user.role === 'magasinier' || user.role === 'livreur' ? 'direction' : user.role;
   const groups = BACKOFFICE_NAV[role];
 
   const sidebar = (

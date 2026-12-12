@@ -103,6 +103,10 @@ const NotificationCenter = p(() => import('@/pages/notifications/NotificationCen
 
 const g = (roles: Role[], el: ReactNode) => <RequireRole roles={roles}>{el}</RequireRole>;
 
+// Assistant 6 roles
+const MAGASINIER: Role[] = ['magasinier'];
+const LIVREUR: Role[] = ['livreur'];
+
 export default function App() {
   return (
     <Suspense fallback={<div className="grid min-h-screen place-items-center text-sm text-ink-subtle">Chargement…</div>}>
@@ -147,6 +151,20 @@ export default function App() {
           <Route path="retards" element={<LateRound />} />
         </Route>
 
+        {/* Assistant 6 - Magasinier */}
+        <Route path="/magasinier" element={g(MAGASINIER, <MobileAppLayout kind="magasinier" />)}>
+          <Route index element={<InventoryCount />} />
+          <Route path="inventaire" element={<InventoryCount />} />
+          <Route path="reception" element={<StockReception />} />
+        </Route>
+
+        {/* Assistant 6 - Livreur */}
+        <Route path="/livreur" element={g(LIVREUR, <MobileAppLayout kind="livreur" />)}>
+          <Route index element={<DeliveryRoute />} />
+          <Route path="tournee" element={<DeliveryRoute />} />
+          <Route path="preuve/:id" element={<DeliveryProof />} />
+        </Route>
+
         <Route element={<BackofficeLayout />}>
           <Route path="/compta" element={g(['comptable'], <Centre />)} />
           <Route path="/compta/operations/:id" element={g(['comptable'], <Decision />)} />
@@ -177,6 +195,8 @@ export default function App() {
           <Route path="/admin/utilisateurs" element={g(['admin'], <Users />)} />
           <Route path="/admin/affectations" element={g(['admin'], <Assignments />)} />
           <Route path="/admin/parametres" element={g(['admin'], <Settings />)} />
+          {/* Assistant 6 - SAV Tickets */}
+          <Route path="/sav/tickets" element={g(['admin', 'direction', 'comptable', 'superviseur'], <SavTickets />)} />
           <Route path="/securite/audit" element={g(['admin'], <Audit />)} />
           <Route path="/securite/sauvegardes" element={g(['admin'], <Backups />)} />
           <Route path="/securite/compte" element={g(BO, <AccountSecurity />)} />
@@ -188,11 +208,6 @@ export default function App() {
           <Route path="/stock/transferts" element={g(BO, <StockTransfers />)} />
           <Route path="/stock/commandes" element={g(BO, <StockPurchaseOrders />)} />
           <Route path="/stock/inventaires" element={g(BO, <StockInventories />)} />
-          <Route path="/magasinier/inventaire" element={g(['magasinier', 'admin'], <InventoryCount />)} />
-          <Route path="/magasinier/reception" element={g(['magasinier', 'admin'], <StockReception />)} />
-          <Route path="/livreur/tournee" element={g(['livreur', 'admin'], <DeliveryRoute />)} />
-          <Route path="/livreur/preuve/:id" element={g(['livreur', 'admin'], <DeliveryProof />)} />
-          <Route path="/sav/tickets" element={g(['admin', 'comptable', 'superviseur'], <SavTickets />)} />
         </Route>
 
         {PROSPECTION_ROUTES}

@@ -27,6 +27,15 @@ export const AGENT_NAV: NavItem[] = [
   { to: '/agent/retards', label: 'Retards', icon: AlertTriangle },
 ];
 
+export const MAGASINIER_NAV: NavItem[] = [
+  { to: '/magasinier/inventaire', label: 'Inventaire', icon: ClipboardCheck, end: true },
+  { to: '/magasinier/reception', label: 'Réception', icon: Package },
+];
+
+export const LIVREUR_NAV: NavItem[] = [
+  { to: '/livreur/tournee', label: 'Ma tournée', icon: MapPinned, end: true },
+];
+
 const shared = {
   operations: { to: '/operations', label: 'Journal des opérations', icon: ScrollText },
   rapports: { to: '/rapports', label: 'Rapports', icon: FileBarChart },
@@ -47,7 +56,7 @@ const stockNav: NavGroup = {
   ],
 };
 
-export const BACKOFFICE_NAV: Record<Exclude<Role, 'client' | 'agent' | 'commercial'>, NavGroup[]> = {
+export const BACKOFFICE_NAV: Record<Exclude<Role, 'client' | 'agent' | 'commercial' | 'magasinier' | 'livreur'>, NavGroup[]> = {
   comptable: [
     { title: 'Comptabilité', items: [
       { to: '/compta', label: 'Centre de traitement', icon: ClipboardCheck, end: true },
@@ -109,18 +118,6 @@ export const BACKOFFICE_NAV: Record<Exclude<Role, 'client' | 'agent' | 'commerci
     ] },
     { title: 'Livraison & SAV', items: [
       { to: '/sav/tickets', label: 'Tickets SAV', icon: ClipboardList },
-    ] },
-  ],
-  magasinier: [
-    { title: 'Terrain', items: [
-      { to: '/magasinier/inventaire', label: "Comptage d'inventaire", icon: ClipboardCheck },
-      { to: '/magasinier/reception', label: 'Réception marchandise', icon: PackageCheck },
-    ] },
-    stockNav,
-  ],
-  livreur: [
-    { title: 'Livraison', items: [
-      { to: '/livreur/tournee', label: 'Ma tournée', icon: MapPinned },
     ] },
   ],
   agent_recouvrement: [

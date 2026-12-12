@@ -5,16 +5,16 @@ import { useApp } from '@/context/AppContext';
 import { OPERATIONS } from '@/data/store';
 import { cn } from '@/lib/cn';
 import { Logo } from './Logo';
-import { AGENT_NAV, CLIENT_NAV, ROLE_LABEL } from './navigation';
+import { AGENT_NAV, CLIENT_NAV, MAGASINIER_NAV, LIVREUR_NAV, ROLE_LABEL } from './navigation';
 import { SyncIndicator } from './SyncIndicator';
 
 /**
- * Coque des applications client et agent : mobile-first (barre d'onglets en bas),
+ * Coque des applications client, agent, magasinier et livreur : mobile-first (barre d'onglets en bas),
  * barre latérale à partir de la tablette paysage (lg).
  */
-export function MobileAppLayout({ kind }: { kind: 'client' | 'agent' }) {
+export function MobileAppLayout({ kind }: { kind: 'client' | 'agent' | 'magasinier' | 'livreur' }) {
   const { user, country, online, logout } = useApp();
-  const nav = kind === 'client' ? CLIENT_NAV : AGENT_NAV;
+  const nav = kind === 'client' ? CLIENT_NAV : kind === 'agent' ? AGENT_NAV : kind === 'magasinier' ? MAGASINIER_NAV : LIVREUR_NAV;
   const pending = OPERATIONS.filter((o) => o.agentId === user.id && o.sync === 'local').length;
 
   return (
