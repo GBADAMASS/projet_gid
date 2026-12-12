@@ -18,7 +18,7 @@ export function GlobalSearch() {
   const [open, setOpen] = useState(false);
   const [sel, setSel] = useState(0);
   const boxRef = useRef<HTMLDivElement>(null);
-  const role = user.role === 'client' || user.role === 'agent' ? 'direction' : user.role;
+  const role = user.role === 'client' || user.role === 'agent' || user.role === 'commercial' ? 'direction' : user.role;
   const isAdmin = role === 'admin';
   const isCompta = role === 'comptable';
 

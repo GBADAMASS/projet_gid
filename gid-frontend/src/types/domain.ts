@@ -12,7 +12,7 @@ export interface Country {
   currency: 'FCFA';
 }
 
-export type Role = 'client' | 'agent' | 'comptable' | 'superviseur' | 'direction' | 'admin';
+export type Role = 'client' | 'agent' | 'commercial' | 'comptable' | 'superviseur' | 'direction' | 'admin' | 'magasinier' | 'livreur' | 'agent_recouvrement';
 
 export interface User {
   id: string;

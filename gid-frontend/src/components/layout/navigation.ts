@@ -44,7 +44,7 @@ const stockNav: NavGroup = {
   ],
 };
 
-export const BACKOFFICE_NAV: Record<Exclude<Role, 'client' | 'agent'>, NavGroup[]> = {
+export const BACKOFFICE_NAV: Record<Exclude<Role, 'client' | 'agent' | 'commercial'>, NavGroup[]> = {
   comptable: [
     { title: 'Comptabilité', items: [
       { to: '/compta', label: 'Centre de traitement', icon: ClipboardCheck, end: true },
@@ -101,10 +101,32 @@ export const BACKOFFICE_NAV: Record<Exclude<Role, 'client' | 'agent'>, NavGroup[
       { to: '/securite/audit', label: "Journal d'audit", icon: ShieldCheck },
       { to: '/securite/sauvegardes', label: 'Sauvegardes', icon: DatabaseBackup },
     ] },
+    { title: 'Livraison & SAV', items: [
+      { to: '/sav/tickets', label: 'Tickets SAV', icon: ClipboardList },
+    ] },
+  ],
+  magasinier: [
+    { title: 'Terrain', items: [
+      { to: '/magasinier/inventaire', label: "Comptage d'inventaire", icon: ClipboardCheck },
+      { to: '/magasinier/reception', label: 'Réception marchandise', icon: PackageCheck },
+    ] },
+    stockNav,
+  ],
+  livreur: [
+    { title: 'Livraison', items: [
+      { to: '/livreur/tournee', label: 'Ma tournée', icon: MapPinned },
+    ] },
+  ],
+  agent_recouvrement: [
+    { title: 'Recouvrement', items: [
+      { to: '/compta/recouvrement', label: 'File de recouvrement', icon: PhoneCall },
+      { to: '/compta/retards', label: 'Balance âgée', icon: Clock3 },
+    ] },
   ],
 };
 
 export const ROLE_LABEL: Record<Role, string> = {
   client: 'Client', agent: 'Agent commercial', comptable: 'Comptabilité',
   superviseur: 'Supervision', direction: 'Direction', admin: 'Administration centrale',
+  commercial: 'Commercial', magasinier: 'Magasinier', livreur: 'Livreur', agent_recouvrement: 'Agent de recouvrement',
 };

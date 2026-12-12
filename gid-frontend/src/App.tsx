@@ -24,7 +24,6 @@ const Product = p(() => import('@/pages/client/ProductDetailPage'));
 const Wallet = p(() => import('@/pages/client/WalletPage'));
 const History = p(() => import('@/pages/client/HistoryPage'));
 const Receipt = p(() => import('@/pages/client/ReceiptPage'));
-const Notifications = p(() => import('@/pages/client/NotificationsPage'));
 const Recap = p(() => import('@/pages/client/MonthlyRecapPage'));
 const Profile = p(() => import('@/pages/client/ProfilePage'));
 // Agent
@@ -85,6 +84,16 @@ const ScreenIndex = p(() => import('@/pages/ScreenIndexPage'));
 const NotFound = p(() => import('@/pages/NotFoundPage'));
 
 const BO: Role[] = ['comptable', 'superviseur', 'direction', 'admin'];
+// Assistant 6 — stock terrain, livraison, SAV
+const InventoryCount = p(() => import('@/pages/stock/InventoryCountPage'));
+const StockReception = p(() => import('@/pages/stock/StockReceptionPage'));
+const DeliveryRoute = p(() => import('@/pages/delivery/DeliveryRoutePage'));
+const DeliveryProof = p(() => import('@/pages/delivery/DeliveryProofPage'));
+const SavTracking = p(() => import('@/pages/sav/SavTrackingPage'));
+const SavTickets = p(() => import('@/pages/sav/SavTicketsPage'));
+const SavTicketCreate = p(() => import('@/pages/sav/SavTicketCreatePage'));
+const NotificationCenter = p(() => import('@/pages/notifications/NotificationCenterPage'));
+
 const g = (roles: Role[], el: ReactNode) => <RequireRole roles={roles}>{el}</RequireRole>;
 
 export default function App() {
@@ -107,7 +116,9 @@ export default function App() {
           <Route path="portefeuille" element={<DossierGate><Wallet /></DossierGate>} />
           <Route path="historique" element={<DossierGate><History /></DossierGate>} />
           <Route path="recus/:id" element={<DossierGate><Receipt /></DossierGate>} />
-          <Route path="notifications" element={<Notifications />} />
+          <Route path="notifications" element={<NotificationCenter />} />
+          <Route path="sav/suivi" element={<SavTracking />} />
+          <Route path="sav/nouveau" element={<SavTicketCreate />} />
           <Route path="recapitulatif" element={<DossierGate><Recap /></DossierGate>} />
           <Route path="profil" element={<DossierGate><Profile /></DossierGate>} />
         </Route>
@@ -164,6 +175,11 @@ export default function App() {
           <Route path="/stock/transferts" element={g(BO, <StockTransfers />)} />
           <Route path="/stock/commandes" element={g(BO, <StockPurchaseOrders />)} />
           <Route path="/stock/inventaires" element={g(BO, <StockInventories />)} />
+          <Route path="/magasinier/inventaire" element={g(['magasinier', 'admin'], <InventoryCount />)} />
+          <Route path="/magasinier/reception" element={g(['magasinier', 'admin'], <StockReception />)} />
+          <Route path="/livreur/tournee" element={g(['livreur', 'admin'], <DeliveryRoute />)} />
+          <Route path="/livreur/preuve/:id" element={g(['livreur', 'admin'], <DeliveryProof />)} />
+          <Route path="/sav/tickets" element={g(['admin', 'comptable', 'superviseur'], <SavTickets />)} />
         </Route>
 
         <Route path="*" element={<NotFound />} />

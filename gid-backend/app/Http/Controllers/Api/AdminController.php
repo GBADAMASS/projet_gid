@@ -45,6 +45,7 @@ class AdminController extends Controller
             'name' => ['sometimes', 'required', 'string', 'max:120'],
             'categoryId' => ['sometimes', 'required', 'exists:categories,id'],
             'description' => ['sometimes', 'nullable', 'string', 'max:2000'],
+            'imageUrl' => ['sometimes', 'nullable', 'string', 'max:500'],
             'active' => ['sometimes', 'boolean'],
             'prices' => ['sometimes', 'array'],
             'prices.*' => ['nullable', 'integer', 'min:1000'],
@@ -60,6 +61,7 @@ class AdminController extends Controller
                 'name' => $data['name'] ?? null,
                 'category_id' => $data['categoryId'] ?? null,
                 'description' => array_key_exists('description', $data) || $isNew ? (string) ($data['description'] ?? '') : null,
+                'image_url' => array_key_exists('imageUrl', $data) ? ($data['imageUrl'] ?: null) : null,
                 'active' => $data['active'] ?? null,
             ], fn ($v) => $v !== null))->save();
 
