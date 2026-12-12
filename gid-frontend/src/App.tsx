@@ -5,6 +5,7 @@ import { DevToolbar } from '@/components/layout/DevToolbar';
 import { DossierGate } from '@/components/layout/DossierGate';
 import { MobileAppLayout } from '@/components/layout/MobileAppLayout';
 import { RequireRole } from '@/components/layout/RequireRole';
+import { installmentRoutes } from '@/features/installments/routes';
 import type { Role } from '@/types/domain';
 import { PROSPECTION_ROUTES } from '@/modules/prospection/routes';
 
@@ -27,6 +28,8 @@ const History = p(() => import('@/pages/client/HistoryPage'));
 const Receipt = p(() => import('@/pages/client/ReceiptPage'));
 const Recap = p(() => import('@/pages/client/MonthlyRecapPage'));
 const Profile = p(() => import('@/pages/client/ProfilePage'));
+const MobileMoney = p(() => import('@/pages/client/MobileMoneyPage'));
+const Reminders = p(() => import('@/pages/client/RemindersPage'));
 // Agent
 const Day = p(() => import('@/pages/agent/DayPage'));
 const AgentClients = p(() => import('@/pages/agent/ClientsPage'));
@@ -37,6 +40,8 @@ const Payment = p(() => import('@/pages/agent/PaymentPage'));
 const AgentOps = p(() => import('@/pages/agent/OperationsPage'));
 const Visits = p(() => import('@/pages/agent/VisitsPage'));
 const Closing = p(() => import('@/pages/agent/ClosingPage'));
+const CollectInstallment = p(() => import('@/pages/agent/CollectInstallmentPage'));
+const LateRound = p(() => import('@/pages/agent/LateRoundPage'));
 // Comptabilité
 const Centre = p(() => import('@/pages/compta/CentrePage'));
 const Decision = p(() => import('@/pages/compta/DecisionPage'));
@@ -122,6 +127,9 @@ export default function App() {
           <Route path="sav/nouveau" element={<SavTicketCreate />} />
           <Route path="recapitulatif" element={<DossierGate><Recap /></DossierGate>} />
           <Route path="profil" element={<DossierGate><Profile /></DossierGate>} />
+          <Route path="echeances/payer" element={<DossierGate><MobileMoney /></DossierGate>} />
+          <Route path="rappels" element={<DossierGate><Reminders /></DossierGate>} />
+          {installmentRoutes}
         </Route>
 
         <Route path="/agent" element={g(['agent'], <MobileAppLayout kind="agent" />)}>
@@ -134,6 +142,8 @@ export default function App() {
           <Route path="operations" element={<AgentOps />} />
           <Route path="visites" element={<Visits />} />
           <Route path="cloture" element={<Closing />} />
+          <Route path="echeances/encaisser" element={<CollectInstallment />} />
+          <Route path="retards" element={<LateRound />} />
         </Route>
 
         <Route element={<BackofficeLayout />}>

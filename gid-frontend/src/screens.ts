@@ -4,6 +4,8 @@ import { PROSPECTION_SCREENS } from '@/modules/prospection/registry';
  * Registre des écrans retenus — sert à l'index /ecrans et à la documentation (docs/SCREENS.md).
  * section = section du cahier de corrections (A à L).
  */
+import { INSTALLMENT_SCREENS } from '@/features/installments/screens';
+
 export type Profile = 'Accès' | 'Client' | 'Agent' | 'Commercial' | 'Comptabilité' | 'Supervision' | 'Direction' | 'Administration' | 'Sécurité' | 'Magasinier' | 'Livreur';
 
 export interface ScreenDef { n: number; path: string; title: string; profile: Profile; section: string }
@@ -83,4 +85,9 @@ export const SCREENS: ScreenDef[] = [
   { n: 92, path: '/client/notifications', title: 'Centre de notifications', profile: 'Client', section: '06' },
   { n: 93, path: '/sav/tickets', title: 'Tickets SAV', profile: 'Administration', section: '06' },
   ...PROSPECTION_SCREENS.map((s) => ({ ...s, profile: 'Commercial' as Profile })),
+  ...INSTALLMENT_SCREENS,
+  { n: 68, path: '/client/echeances/payer', title: 'Paiement Mobile Money', profile: 'Client', section: 'L' },
+  { n: 69, path: '/client/rappels', title: 'Rappels & canaux', profile: 'Client', section: 'L' },
+  { n: 70, path: '/agent/echeances/encaisser', title: 'Encaissement d’échéance', profile: 'Agent', section: 'L' },
+  { n: 71, path: '/agent/retards', title: 'Retards de ma tournée', profile: 'Agent', section: 'L' },
 ];

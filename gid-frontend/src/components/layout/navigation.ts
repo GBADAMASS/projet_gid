@@ -1,5 +1,5 @@
 import {
-  AlertTriangle, ArrowLeftRight, Banknote, BarChart3, Bell, BookOpen, Boxes, Building2, CalendarCheck, ClipboardCheck, ClipboardList, DatabaseBackup,
+  AlertTriangle, ArrowLeftRight, Banknote, BarChart3, Bell, BookOpen, Boxes, Building2, CalendarCheck, CalendarClock, ClipboardCheck, ClipboardList, DatabaseBackup,
   FileBarChart, FileClock, Home, LayoutDashboard, ListChecks, MapPinned, Package, PackageCheck, PackageOpen, Receipt, Scale, ScrollText, Settings,
   ShieldCheck, ShoppingBag, TrendingUp, UserCog, UserPlus, Users, Wallet, Activity, Trophy, Warehouse, type LucideIcon,
   Clock3, PhoneCall,
@@ -12,8 +12,10 @@ export interface NavGroup { title?: string; items: NavItem[] }
 export const CLIENT_NAV: NavItem[] = [
   { to: '/client/catalogue', label: 'Catalogue', icon: ShoppingBag },
   { to: '/client/portefeuille', label: 'Portefeuille', icon: Wallet },
+  { to: '/client/echeancier', label: 'Échéancier', icon: CalendarClock },
   { to: '/client/historique', label: 'Historique', icon: Receipt },
   { to: '/client/notifications', label: 'Notifications', icon: Bell },
+  { to: '/client/rappels', label: 'Rappels', icon: CalendarCheck },
 ];
 
 export const AGENT_NAV: NavItem[] = [
@@ -22,6 +24,7 @@ export const AGENT_NAV: NavItem[] = [
   { to: '/agent/clients/nouveau', label: 'Nouveau', icon: UserPlus },
   { to: '/agent/visites', label: 'Visites', icon: MapPinned },
   { to: '/agent/operations', label: 'Opérations', icon: ListChecks },
+  { to: '/agent/retards', label: 'Retards', icon: AlertTriangle },
 ];
 
 const shared = {
