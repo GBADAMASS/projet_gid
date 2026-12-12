@@ -133,6 +133,18 @@ class Visibility
         };
     }
 
+    /** Commerciaux de terrain (module K) dont l'utilisateur peut suivre la traçabilité. */
+    public function commercials(): Builder
+    {
+        $q = User::query()->where('role', 'commercial');
+
+        return match ($this->user->role) {
+            'commercial' => $q->where('id', $this->user->id),
+            'superviseur', 'direction', 'admin' => $this->inCountries($q),
+            default => $q->whereRaw('1 = 0'),
+        };
+    }
+
     public function agencies(): Builder
     {
         return $this->inCountries(Agency::query());

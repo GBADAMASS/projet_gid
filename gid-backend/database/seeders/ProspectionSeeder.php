@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Agency;
+use App\Models\AgentPosition;
 use App\Models\Prospect;
 use App\Models\Tournee;
 use App\Models\User;
@@ -55,7 +56,7 @@ class ProspectionSeeder extends Seeder
             ['co-tg', 'Kossi Amegbor', '90112233', 'TG', 'Bè, Lomé', 'interesse', 'chaud', 'porte_a_porte',
                 'Électroménager', 'Réfrigérateur 300 L', 450000, 'echelonne',
                 'Relancer pour fixer le rendez-vous de démonstration', '2026-12-11', '2026-12-10T10:15', '2026-12-02', 'synchronise',
-                ['lat' => 6.1248, 'lng' => -1.2281, 'accuracy' => 16, 'label' => 'Bè-Akodessewa, Lomé'], null, '2026-12-02',
+                ['lat' => 6.1248, 'lng' => 1.2281, 'accuracy' => 16, 'label' => 'Bè-Akodessewa, Lomé'], null, '2026-12-02',
                 [
                     ['creation', 'Prospect créé', 'Porte-à-porte · quartier Bè', '2026-12-02T09:30'],
                     ['visite', 'Visite du point de vente', 'Étal de décharge, derrière la pharmacie', '2026-12-07T15:00'],
@@ -65,7 +66,7 @@ class ProspectionSeeder extends Seeder
             ['co-tg', 'Aïssata Traoré', '76123456', 'TG', 'Tokoin, Lomé', 'contacte', 'tiede', 'recommandation',
                 'Mobilité', 'Moto à crédit', 650000, 'echelonne',
                 'Passer au marché de Tokoin', '2026-12-11', '2026-12-11T08:00', '2026-11-29', 'local',
-                ['lat' => 6.1534, 'lng' => -1.2298, 'accuracy' => 25, 'label' => 'Tokoin-Avenue, Lomé'], null, '2026-11-29',
+                ['lat' => 6.1534, 'lng' => 1.2298, 'accuracy' => 25, 'label' => 'Tokoin-Avenue, Lomé'], null, '2026-11-29',
                 [
                     ['creation', 'Prospect créé', 'Recommandé par la cliente Kossi Amegbor', '2026-11-29T14:00'],
                     ['appel', 'Premier appel', 'Demande de repasser en fin de matinée', '2026-12-11T08:00'],
@@ -73,7 +74,7 @@ class ProspectionSeeder extends Seeder
             ['co-tg', 'Koffi Mensah', '98234567', 'TG', 'Agoè, Lomé', 'nouveau', 'froid', 'marche',
                 'Énergie', 'Panneaux solaires 200 W', null, null,
                 'Premier contact téléphonique', '2026-12-12', null, '2026-12-09', 'local',
-                ['lat' => 6.1089, 'lng' => -1.1965, 'accuracy' => 30, 'label' => 'Marché d\'Agoè, Lomé'], null, null,
+                ['lat' => 6.1089, 'lng' => 1.1965, 'accuracy' => 30, 'label' => 'Marché d\'Agoè, Lomé'], null, null,
                 [['creation', 'Prospect créé', 'Relevé au marché d\'Agoè', '2026-12-09T10:00']]],
             ['co-ne', 'Moussa Issoufou', '93111222', 'NE', 'Plateau, Niamey', 'negociation', 'chaud', 'evenement',
                 'Électroménager', 'TV 55"', 380000, 'comptant',
@@ -117,6 +118,8 @@ class ProspectionSeeder extends Seeder
 
         foreach ($rows as [$co, $name, $local, $country, $district, $etape, $score, $source, $cat, $product, $budget, $payment,
             $nextLabel, $nextAt, $lastContact, $created, $sync, $position, $lostReason, $consent, $events]) {
+            // Heure réelle de création = celle de l'événement « Prospect créé » (traçabilité : dans ou hors tournée)
+            $created = collect($events)->firstWhere(0, 'creation')[3] ?? $created;
             $prospect = Prospect::firstOrCreate(
                 ['country' => $country, 'phone' => User::normalizePhone($dial[$country].$local)],
                 [
@@ -141,8 +144,77 @@ class ProspectionSeeder extends Seeder
             ['user_id' => $commercials['co-tg'], 'ended_at' => null],
             [
                 'country' => 'TG', 'started_at' => today()->setTime(8, 0),
-                'position' => ['lat' => 6.14, 'lng' => -1.21, 'accuracy' => 18, 'label' => 'Départ : agence Lomé-Bè'],
+                'position' => ['lat' => 6.14, 'lng' => 1.21, 'accuracy' => 18, 'label' => 'Départ : agence Lomé-Bè'],
             ]
         );
+
+        $this->traces($commercials, $d);
+    }
+
+    /**
+     * Traçabilité (K3) : tournées passées clôturées avec commentaire, et trace GPS relevée toutes les 10 minutes
+     * le long d'un itinéraire. Le prospect du 29/11 (TG) reste volontairement saisi hors tournée.
+     */
+    private function traces(array $commercials, \Closure $d): void
+    {
+        if (AgentPosition::exists()) {
+            return;
+        }
+        $service = app(\App\Services\CommercialTraceService::class);
+        $tours = [
+            // [commercial, pays, début, fin, commentaire, itinéraire [lat, lng]] — dates de la maquette (décalées sur aujourd'hui)
+            ['co-tg', 'TG', '2026-12-02T08:30', '2026-12-02T13:10', 'Bonne matinée à Bè : 1 prospect chaud, marché très fréquenté.',
+                [[6.1400, 1.2100], [6.1320, 1.2190], [6.1248, 1.2281], [6.1210, 1.2350], [6.1300, 1.2250]]],
+            ['co-tg', 'TG', '2026-12-06T08:15', '2026-12-06T11:40', "Porte-à-porte à Tokoin : beaucoup d'absents, à refaire un samedi.",
+                [[6.1400, 1.2100], [6.1480, 1.2200], [6.1534, 1.2298], [6.1500, 1.2350]]],
+            ['co-tg', 'TG', '2026-12-07T14:00', '2026-12-07T17:30', 'Démonstration chez Kossi Amegbor à Bè, très intéressé.',
+                [[6.1400, 1.2100], [6.1350, 1.2200], [6.1248, 1.2281]]],
+            ['co-ne', 'NE', '2026-12-05T13:30', '2026-12-05T17:00', 'Visite au Plateau : le client compare avec la concurrence.',
+                [[13.5116, 2.1254], [13.5121, 2.1128], [13.5050, 2.1000], [13.5002, 2.0899]]],
+        ];
+        foreach ($tours as [$co, $country, $start, $end, $comment, $route]) {
+            $startAt = $d($start);
+            $endAt = $d($end);
+            if ($startAt->isFuture()) {
+                continue;
+            }
+            $tournee = Tournee::create([
+                'user_id' => $commercials[$co], 'country' => $country, 'started_at' => $startAt,
+                'position' => ['lat' => $route[0][0], 'lng' => $route[0][1], 'accuracy' => 15, 'label' => 'Départ de tournée'],
+            ]);
+            $this->walk($tournee, $route, $startAt, $endAt);
+            $tournee->ended_at = $endAt;
+            $tournee->update(['ended_at' => $endAt, 'comment' => $comment, 'summary' => $service->tourneeSummary($tournee)]);
+        }
+
+        // Tournée en cours (TG) : trace depuis 8 h jusqu'à maintenant (au plus 12 h)
+        $open = Tournee::where('user_id', $commercials['co-tg'])->whereNull('ended_at')->first();
+        if ($open && $open->started_at->isPast()) {
+            $until = now()->min(today()->setTime(12, 0));
+            if ($until->gt($open->started_at)) {
+                $this->walk($open, [[6.1400, 1.2100], [6.1450, 1.2180], [6.1534, 1.2298]], $open->started_at, $until);
+            }
+        }
+    }
+
+    /** Points GPS toutes les 10 minutes, interpolés le long de l'itinéraire. */
+    private function walk(Tournee $tournee, array $route, Carbon $from, Carbon $to): void
+    {
+        $steps = max(1, intdiv((int) $from->diffInMinutes($to, true), 10));
+        $segments = count($route) - 1;
+        $rows = [];
+        for ($i = 0; $i <= $steps; $i++) {
+            $t = $segments > 0 ? $i / $steps * $segments : 0;
+            $k = min((int) floor($t), max(0, $segments - 1));
+            $f = $segments > 0 ? $t - $k : 0;
+            [$a, $b] = [$route[$k], $route[min($k + 1, $segments)]];
+            $rows[] = [
+                'user_id' => $tournee->user_id, 'tournee_id' => $tournee->id, 'country' => $tournee->country,
+                'lat' => round($a[0] + ($b[0] - $a[0]) * $f, 7), 'lng' => round($a[1] + ($b[1] - $a[1]) * $f, 7),
+                'accuracy' => 10 + ($i * 7) % 25, 'recorded_at' => $from->copy()->addMinutes($i * 10),
+                'created_at' => now(), 'updated_at' => now(),
+            ];
+        }
+        AgentPosition::insert($rows);
     }
 }

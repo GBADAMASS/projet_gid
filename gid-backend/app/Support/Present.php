@@ -226,6 +226,8 @@ class Present
             'endedAt' => self::dt($t->ended_at),
             'position' => $t->position,
             'selfie' => $t->selfie,
+            'comment' => $t->comment,
+            'summary' => $t->summary,
         ], fn ($v) => $v !== null);
     }
 

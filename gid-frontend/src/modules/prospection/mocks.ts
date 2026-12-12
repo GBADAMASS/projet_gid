@@ -13,7 +13,7 @@ const dayOffset = (n: number) => { const d = new Date(); d.setDate(d.getDate() +
 
 /** Points GPS fictifs par pays (remplacés par le vrai GPS sur le terrain). */
 export const MOCK_POSITIONS: Record<CountryCode, GeoPoint> = {
-  TG: { lat: 6.1256, lng: -1.2254, accuracy: 14, label: 'Bè, Lomé' },
+  TG: { lat: 6.1256, lng: 1.2254, accuracy: 14, label: 'Bè, Lomé' },
   NE: { lat: 13.5116, lng: 2.1254, accuracy: 22, label: 'Plateau, Niamey' },
   ML: { lat: 12.6392, lng: -8.0029, accuracy: 18, label: 'Hamdallaye, Bamako' },
 };
@@ -28,7 +28,7 @@ export const PROSPECTS: Prospect[] = [
     category: 'Électroménager', productInterest: 'Réfrigérateur 300 L', budget: 450000, payment: 'echelonne',
     nextAction: { label: 'Relancer pour fixer le rendez-vous de démonstration', at: dayOffset(0) },
     lastContactAt: daysAgo(1), createdAt: daysAgo(9), sync: 'synchronise',
-    position: { lat: 6.1248, lng: -1.2281, accuracy: 16, label: 'Bè-Akodessewa, Lomé' },
+    position: { lat: 6.1248, lng: 1.2281, accuracy: 16, label: 'Bè-Akodessewa, Lomé' },
     events: [
       ev('e1', daysAgo(9), 'creation', 'Prospect créé', 'Porte-à-porte · quartier Bè'),
       ev('e2', daysAgo(4), 'visite', 'Visite du point de vente', 'Étal de décharge, derrière la pharmacie'),
@@ -43,7 +43,7 @@ export const PROSPECTS: Prospect[] = [
     category: 'Mobilité', productInterest: 'Moto à crédit', budget: 650000, payment: 'echelonne',
     nextAction: { label: 'Passer au marché de Tokoin', at: dayOffset(0) },
     lastContactAt: daysAgo(0, 8), createdAt: daysAgo(12), sync: 'local',
-    position: { lat: 6.1534, lng: -1.2298, accuracy: 25, label: 'Tokoin-Avenue, Lomé' },
+    position: { lat: 6.1534, lng: 1.2298, accuracy: 25, label: 'Tokoin-Avenue, Lomé' },
     events: [
       ev('e1', daysAgo(12), 'creation', 'Prospect créé', 'Recommandé par la cliente Kossi Amegbor'),
       ev('e2', daysAgo(0), 'appel', 'Premier appel', 'Demande de repasser en fin de matinée'),
@@ -56,7 +56,7 @@ export const PROSPECTS: Prospect[] = [
     category: 'Énergie', productInterest: 'Panneaux solaires 200 W',
     nextAction: { label: 'Premier contact téléphonique', at: dayOffset(1) },
     lastContactAt: null, createdAt: daysAgo(2), sync: 'local',
-    position: { lat: 6.1089, lng: -1.1965, accuracy: 30, label: 'Marché d\'Agoè, Lomé' },
+    position: { lat: 6.1089, lng: 1.1965, accuracy: 30, label: 'Marché d\'Agoè, Lomé' },
     events: [ev('e1', daysAgo(2), 'creation', 'Prospect créé', 'Relevé au marché d\'Agoè')],
   },
   {
@@ -131,7 +131,7 @@ export const EXISTING_CLIENT = {
 
 export const TOURNEE: Tournee = {
   id: 't1', startedAt: daysAgo(0, 8),
-  position: { lat: 6.1400, lng: -1.2100, accuracy: 18, label: 'Départ : agence Lomé Centre' },
+  position: { lat: 6.1400, lng: 1.2100, accuracy: 18, label: 'Départ : agence Lomé Centre' },
 };
 
 export const MODULE_OPS: ModuleOp[] = [

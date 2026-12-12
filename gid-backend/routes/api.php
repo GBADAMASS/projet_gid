@@ -16,6 +16,7 @@ use App\Http\Controllers\Api\ProspectController;
 use App\Http\Controllers\Api\RegistrationController;
 use App\Http\Controllers\Api\StockController;
 use App\Http\Controllers\Api\TourneeController;
+use App\Http\Controllers\Api\TracabiliteController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -137,5 +138,15 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/tournee/start', [TourneeController::class, 'start']);
         Route::post('/tournee/end', [TourneeController::class, 'end']);
         Route::delete('/tournee', [TourneeController::class, 'cancel']);
+        // Traçabilité (K3) : trace GPS pendant la tournée et historique personnel
+        Route::post('/positions', [TracabiliteController::class, 'storePositions'])->middleware('throttle:60,1');
+        Route::get('/historique', [TracabiliteController::class, 'myHistory']);
+    });
+
+    // Traçabilité des commerciaux (K3) : superviseur, direction, administration (périmètre pays)
+    Route::middleware('role:superviseur,direction,admin')->prefix('supervision/commerciaux')->group(function () {
+        Route::get('/', [TracabiliteController::class, 'index']);
+        Route::get('/{id}/historique', [TracabiliteController::class, 'history']);
+        Route::get('/{id}/trace', [TracabiliteController::class, 'dayTrace']);
     });
 });

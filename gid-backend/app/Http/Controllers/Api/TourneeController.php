@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Tournee;
+use App\Services\CommercialTraceService;
 use App\Support\Present;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -41,10 +42,17 @@ class TourneeController extends Controller
         return response()->json(['data' => Present::tournee($tournee)], 201);
     }
 
-    public function end(Request $request): JsonResponse
+    /** Clôture de la tournée : commentaire du commercial et bilan figé (prospects, échanges, kilomètres). */
+    public function end(Request $request, CommercialTraceService $trace): JsonResponse
     {
+        $data = $request->validate(['comment' => ['nullable', 'string', 'max:1000']]);
         $tournee = Tournee::where('user_id', $request->user()->id)->whereNull('ended_at')->latest('started_at')->firstOrFail();
-        $tournee->update(['ended_at' => now()]);
+        $tournee->ended_at = now();
+        $tournee->update([
+            'ended_at' => $tournee->ended_at,
+            'comment' => $data['comment'] ?? null,
+            'summary' => $trace->tourneeSummary($tournee),
+        ]);
 
         return response()->json(['data' => Present::tournee($tournee->fresh())]);
     }
