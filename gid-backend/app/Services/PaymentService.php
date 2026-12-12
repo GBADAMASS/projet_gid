@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\AuditEntry;
 use App\Models\Client;
 use App\Models\ClientNotification;
+use App\Models\InstallmentContract;
 use App\Models\Operation;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -20,7 +21,10 @@ use Illuminate\Validation\ValidationException;
  */
 class PaymentService
 {
-    public function __construct(private readonly Request $request) {}
+    public function __construct(
+        private readonly Request $request,
+        private readonly InstallmentPaymentService $installmentPayments,
+    ) {}
 
     /**
      * Enregistre un paiement saisi par un agent (en ligne, ou rejoué depuis la file hors ligne).
@@ -96,6 +100,15 @@ class PaymentService
                 'pending' => max(0, $purchase->pending - $op->amount),
                 'paid_validated' => min($purchase->price, $purchase->paid_validated + $op->amount),
             ]);
+            $contract = InstallmentContract::query()
+                ->where('purchase_id', $purchase->id)
+                ->where('country_code', $op->country)
+                ->where('status', InstallmentContract::ACTIVE)
+                ->lockForUpdate()
+                ->first();
+            if ($contract) {
+                $this->installmentPayments->allocate($contract, $op->amount, $accountant, $this->request, false);
+            }
 
             if ($userId = $op->client->user_id) {
                 ClientNotification::create([

@@ -4,8 +4,14 @@ use App\Http\Controllers\Api\AdminController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BootstrapController;
 use App\Http\Controllers\Api\ClientController;
+use App\Http\Controllers\Api\ClientScoreController;
+use App\Http\Controllers\Api\CollectionController;
+use App\Http\Controllers\Api\CommissionController;
+use App\Http\Controllers\Api\CommissionRateController;
 use App\Http\Controllers\Api\FieldController;
+use App\Http\Controllers\Api\InstallmentController;
 use App\Http\Controllers\Api\OperationController;
+use App\Http\Controllers\Api\PaymentPlanController;
 use App\Http\Controllers\Api\RegistrationController;
 use Illuminate\Support\Facades\Route;
 
@@ -36,7 +42,44 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/bootstrap', [BootstrapController::class, 'show']);
 
     Route::get('/clients/{id}', [ClientController::class, 'show']);
+    Route::get('/clients/{clientId}/score', [ClientScoreController::class, 'show'])->middleware('role:comptable,superviseur,direction,admin');
     Route::get('/operations/{id}', [OperationController::class, 'show']);
+
+    // Module L — paiement échelonné, recouvrement et commissions
+    Route::middleware('role:admin,direction,comptable')->group(function () {
+        Route::get('/payment-plans', [PaymentPlanController::class, 'index']);
+    });
+    Route::middleware('role:admin')->group(function () {
+        Route::post('/payment-plans', [PaymentPlanController::class, 'store']);
+        Route::patch('/payment-plans/{id}', [PaymentPlanController::class, 'update']);
+    });
+    Route::middleware('role:comptable,superviseur,direction,admin')->group(function () {
+        Route::get('/installment-aging', [InstallmentController::class, 'aging']);
+        Route::get('/installment-contracts', [InstallmentController::class, 'index']);
+        Route::get('/installment-contracts/{id}', [InstallmentController::class, 'show']);
+        Route::get('/collection-cases', [CollectionController::class, 'index']);
+        Route::get('/collection-cases/{id}', [CollectionController::class, 'show']);
+        Route::get('/commissions', [CommissionController::class, 'index']);
+    });
+    Route::middleware('role:admin,comptable')->group(function () {
+        Route::post('/installment-contracts', [InstallmentController::class, 'store']);
+    });
+    Route::middleware('role:comptable')->group(function () {
+        Route::post('/installment-contracts/{id}/payments', [InstallmentController::class, 'recordPayment']);
+        Route::post('/collection-cases', [CollectionController::class, 'store']);
+        Route::post('/collection-cases/{id}/transition', [CollectionController::class, 'transition']);
+        Route::post('/commissions/{id}/pay', [CommissionController::class, 'pay']);
+        Route::post('/clients/{clientId}/score/recalculate', [ClientScoreController::class, 'recalculate']);
+    });
+    Route::middleware('role:comptable,direction,admin')->group(function () {
+        Route::post('/installment-contracts/{id}/reschedule', [InstallmentController::class, 'reschedule']);
+        Route::post('/commissions/{id}/validate', [CommissionController::class, 'validateCommission']);
+    });
+    Route::middleware('role:admin,direction')->group(function () {
+        Route::get('/commission-rates', [CommissionRateController::class, 'index']);
+        Route::put('/commission-rates/{countryCode}', [CommissionRateController::class, 'update']);
+        Route::post('/commissions/calculate', [CommissionController::class, 'calculate']);
+    });
 
     // Agent de terrain
     Route::middleware('role:agent')->group(function () {

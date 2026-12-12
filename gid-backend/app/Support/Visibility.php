@@ -6,7 +6,14 @@ use App\Models\Agency;
 use App\Models\Alert;
 use App\Models\AuditEntry;
 use App\Models\Client;
+use App\Models\ClientScore;
+use App\Models\CollectionCase;
+use App\Models\Commission;
+use App\Models\CommissionRate;
+use App\Models\Installment;
+use App\Models\InstallmentContract;
 use App\Models\Operation;
+use App\Models\PaymentPlan;
 use App\Models\User;
 use App\Models\Visit;
 use Illuminate\Database\Eloquent\Builder;
@@ -63,6 +70,41 @@ class Visibility
             'agent' => $q->where('agent_id', $this->user->id),
             default => $this->inCountries($q),
         };
+    }
+
+    public function paymentPlans(): Builder
+    {
+        return $this->inCountries(PaymentPlan::query(), 'country_code');
+    }
+
+    public function installmentContracts(): Builder
+    {
+        return $this->inCountries(InstallmentContract::query(), 'country_code');
+    }
+
+    public function installments(): Builder
+    {
+        return $this->inCountries(Installment::query(), 'country_code');
+    }
+
+    public function clientScores(): Builder
+    {
+        return $this->inCountries(ClientScore::query(), 'country_code');
+    }
+
+    public function collectionCases(): Builder
+    {
+        return $this->inCountries(CollectionCase::query(), 'country_code');
+    }
+
+    public function commissions(): Builder
+    {
+        return $this->inCountries(Commission::query(), 'country_code');
+    }
+
+    public function commissionRates(): Builder
+    {
+        return $this->inCountries(CommissionRate::query(), 'country_code');
     }
 
     /** Agents de terrain visibles. */
