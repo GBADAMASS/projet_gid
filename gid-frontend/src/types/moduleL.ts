@@ -113,6 +113,14 @@ export interface ModuleLInstallment extends Installment {
   balance: number;
 }
 
+export interface InstallmentPaymentRecord {
+  id: number;
+  amount: number;
+  paidAt: string;
+  createdById: number;
+  createdByName: string | null;
+}
+
 export interface InstallmentContractRecord {
   id: number;
   paymentPlanId: number;
@@ -138,6 +146,7 @@ export interface InstallmentContractRecord {
   archivedAt: string | null;
   createdAt: string | null;
   installments: ModuleLInstallment[];
+  payments?: InstallmentPaymentRecord[];
 }
 
 export interface AgingApiRecord {

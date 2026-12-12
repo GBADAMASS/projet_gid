@@ -3,7 +3,7 @@ import { ArrowLeft, Download, Share2 } from 'lucide-react';
 import { Button, Card, Notice, ValidationBadge } from '@/components/ui';
 import { CLIENTS, OPERATIONS, productById } from '@/data/store';
 import { agencyById, agentById, remaining } from '@/data/selectors';
-import { printDocument, shareText } from '@/lib/export';
+import { escapeHtml, printDocument, shareText } from '@/lib/export';
 import { dateTime, fcfa } from '@/lib/format';
 
 /** Écran 13 — Détail d'un reçu. Source : Onboarding client_05. */
@@ -42,9 +42,9 @@ export default function ReceiptPage() {
       <div className="mt-4 grid grid-cols-2 gap-3">
         <Button variant="secondary" icon={<Share2 size={16} />} onClick={() => shareText(`Reçu ${o.receiptNumber} — GID\n${fcfa(o.amount)} · ${productById(pu.productId).name}\n${o.validation === 'valide' ? 'Validé' : o.validation === 'rejete' ? 'Rejeté' : 'En attente de validation'}\nSolde restant : ${fcfa(remaining(pu))}`)}>Partager</Button>
         <Button icon={<Download size={16} />} disabled={o.validation !== 'valide'} onClick={() => printDocument(`Reçu ${o.receiptNumber}`,
-          `<h1>GID — Reçu de versement</h1><div class="sub">N° ${o.receiptNumber} · ${dateTime(o.capturedAt)}</div>
+          `<h1>GID — Reçu de versement</h1><div class="sub">N° ${escapeHtml(o.receiptNumber)} · ${escapeHtml(dateTime(o.capturedAt))}</div>
            <div class="amount">${fcfa(o.amount)}</div>
-           <table>${rows.map(([k, v]) => `<tr><td>${k}</td><td class="num">${v}</td></tr>`).join('')}
+           <table>${rows.map(([k, v]) => `<tr><td>${escapeHtml(k)}</td><td class="num">${escapeHtml(v)}</td></tr>`).join('')}
            <tr><td>Solde restant</td><td class="num"><b>${fcfa(remaining(pu))}</b></td></tr></table>
            <div class="foot">Document généré par GID — vente à crédit Togo · Niger · Mali</div>`)}>Reçu PDF</Button>
       </div>

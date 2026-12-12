@@ -6,6 +6,7 @@ use App\Models\AuditEntry;
 use App\Models\CollectionCase;
 use App\Models\Installment;
 use App\Models\InstallmentContract;
+use App\Models\InstallmentPayment;
 use App\Models\Purchase;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -69,6 +70,13 @@ class InstallmentPaymentService
                 $contract->paid_amount = $contract->total_amount;
             }
             $contract->save();
+            InstallmentPayment::create([
+                'installment_contract_id' => $contract->id,
+                'country_code' => $contract->country_code,
+                'created_by' => $user->id,
+                'amount' => $amount,
+                'paid_at' => now(),
+            ]);
 
             $principalDelta = min($contract->paid_amount, $contract->principal_amount) - $oldPrincipalPaid;
             if ($updatePurchase && $principalDelta > 0) {

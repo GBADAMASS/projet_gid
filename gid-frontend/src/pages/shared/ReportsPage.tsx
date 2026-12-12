@@ -3,7 +3,7 @@ import { CalendarDays, CalendarRange, Download, FileSpreadsheet, FileText } from
 import { Badge, Button, Card, CardBody, CardHeader, DataTable, PageHeader, Select } from '@/components/ui';
 import { useApp } from '@/context/AppContext';
 import { CASH_SUMMARY, COUNTRIES, MONTHLY_REVENUE } from '@/data/store';
-import { downloadCsv, printDocument } from '@/lib/export';
+import { downloadCsv, escapeHtml, printDocument } from '@/lib/export';
 import { fcfa } from '@/lib/format';
 
 type Generated = { id: string; name: string; scope: string; at: string; by: string };
@@ -34,12 +34,12 @@ function reportCsv(kind: string, period: string, scope: string) {
 function reportPdf(kind: string, period: string, scope: string, by: string) {
   const { rows, tot, hasAll } = reportRows(scope);
   const scopeName = scope === 'ALL' ? 'Consolidé Togo · Niger · Mali' : COUNTRIES.find((c) => c.code === scope)?.name ?? scope;
-  const monthly = MONTHLY_REVENUE.map((m) => `<tr><td>${m.month}</td>${COUNTRIES.map((c) => `<td class="num">${fcfa((m as Record<string, unknown>)[c.code] as number)}</td>`).join('')}</tr>`).join('');
+  const monthly = MONTHLY_REVENUE.map((m) => `<tr><td>${escapeHtml(m.month)}</td>${COUNTRIES.map((c) => `<td class="num">${fcfa((m as Record<string, unknown>)[c.code] as number)}</td>`).join('')}</tr>`).join('');
   printDocument(`Rapport ${kind} — ${period}`, `
     <h1>GID — Rapport ${KINDS.find((k) => k.key === kind)?.t.toLowerCase()}</h1>
-    <div class="sub">${period} · ${scopeName} · Généré par ${by}</div>
+    <div class="sub">${escapeHtml(period)} · ${escapeHtml(scopeName)} · Généré par ${escapeHtml(by)}</div>
     <table><tr><td>Pays</td><td class="num">Déclaré</td><td class="num">Reçu</td><td class="num">Validé</td></tr>
-    ${rows.map((r) => `<tr><td>${r.name}</td><td class="num">${fcfa(r.declared)}</td><td class="num">${fcfa(r.received)}</td><td class="num">${fcfa(r.validated)}</td></tr>`).join('')}
+    ${rows.map((r) => `<tr><td>${escapeHtml(r.name)}</td><td class="num">${fcfa(r.declared)}</td><td class="num">${fcfa(r.received)}</td><td class="num">${fcfa(r.validated)}</td></tr>`).join('')}
     ${hasAll ? `<tr><td><b>Total consolidé</b></td><td class="num"><b>${fcfa(tot.declared)}</b></td><td class="num"><b>${fcfa(tot.received)}</b></td><td class="num"><b>${fcfa(tot.validated)}</b></td></tr>` : ''}</table>
     <h1 style="font-size:15px;margin-top:24px">Recettes validées mensuelles (consolidé)</h1>
     <table><tr><td>Mois</td>${COUNTRIES.map((c) => `<td class="num">${c.name}</td>`).join('')}</tr>${monthly}</table>

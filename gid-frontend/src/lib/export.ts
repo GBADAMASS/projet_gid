@@ -1,5 +1,15 @@
 /** Export CSV côté navigateur — aucun backend requis. */
 
+export function escapeHtml(value: string): string {
+  return value.replace(/[&<>"']/g, (character) => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;',
+  })[character] ?? character);
+}
+
 export function toCsv(headers: string[], rows: (string | number)[][]): string {
   const esc = (v: string | number) => {
     const s = String(v);
@@ -22,7 +32,8 @@ export function downloadCsv(filename: string, headers: string[], rows: (string |
 export function printDocument(title: string, bodyHtml: string) {
   const w = window.open('', '_blank', 'width=800,height=900');
   if (!w) return;
-  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${title}</title>
+  w.opener = null;
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${escapeHtml(title)}</title>
 <style>
   body{font-family:Inter,system-ui,sans-serif;color:#0F172A;margin:40px;font-size:14px}
   h1{font-size:20px;margin:0 0 4px}.sub{color:#64748B;font-size:12px;margin-bottom:24px}

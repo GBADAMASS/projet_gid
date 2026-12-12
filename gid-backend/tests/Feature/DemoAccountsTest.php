@@ -2,7 +2,13 @@
 
 namespace Tests\Feature;
 
+use App\Models\Client;
+use App\Models\Operation;
+use App\Models\User;
+use Database\Seeders\ProspectionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Laravel\Sanctum\Sanctum;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 /** Tous les comptes de démonstration (un par profil, tous modules confondus) se connectent avec « password ». */
@@ -15,7 +21,7 @@ class DemoAccountsTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->seed(\Database\Seeders\ProspectionSeeder::class); // comptes commerciaux du module K
+        $this->seed(ProspectionSeeder::class); // comptes commerciaux du module K
     }
 
     public static function accounts(): array
@@ -34,12 +40,26 @@ class DemoAccountsTest extends TestCase
         ];
     }
 
-    #[\PHPUnit\Framework\Attributes\DataProvider('accounts')]
+    #[DataProvider('accounts')]
     public function test_demo_account_can_log_in(string $phone, string $role): void
     {
         $token = $this->postJson('/api/auth/login', ['phone' => $phone, 'password' => 'password'])
             ->assertOk()->assertJsonPath('user.role', $role)->json('token');
 
         $this->withToken($token)->getJson('/api/bootstrap')->assertOk();
+    }
+
+    public function test_commercial_cannot_read_country_clients_or_operations(): void
+    {
+        $client = Client::where('country', 'TG')->firstOrFail();
+        $operation = Operation::where('country', 'TG')->firstOrFail();
+        $commercial = User::where('phone', '+22890006677')->firstOrFail();
+        Sanctum::actingAs($commercial);
+
+        $bootstrap = $this->getJson('/api/bootstrap')->assertOk();
+        $this->assertSame([], $bootstrap->json('clients'));
+        $this->assertSame([], $bootstrap->json('operations'));
+        $this->getJson("/api/clients/{$client->id}")->assertNotFound();
+        $this->getJson("/api/operations/{$operation->id}")->assertNotFound();
     }
 }
