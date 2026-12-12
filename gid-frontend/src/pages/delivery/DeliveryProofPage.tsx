@@ -1,264 +1,189 @@
-/** Écran 90 — Preuve de remise (livreur, mobile). */
-import { useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
-import { Camera, Check, MapPin, XCircle, AlertTriangle, Pen } from 'lucide-react';
-import { Button, Card, CardBody, PageHeader, SyncBadge, Flag } from '@/components/ui';
-import { LocationInfo } from '@/components/delivery';
-import { deliveryById, completeDelivery, failDelivery, DELIVERY_FAILURE_LABELS, type DeliveryFailureReason } from '@/data/delivery';
-import { DeliveryValidator } from '@/validators';
+/**
+ * Écran 90 — Preuve de remise (livreur, mobile) : démarrage, puis remise (numéro de série vérifié, photo,
+ * signature au doigt, position GPS réelle) ou échec avec motif. Tout part à l'API.
+ */
+import { useCallback, useRef, useState, type ChangeEvent } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import { Camera, Check, MapPin, Play, XCircle } from 'lucide-react';
+import { Button, Card, CardBody, Notice, PageHeader } from '@/components/ui';
+import { DeliveryStatusBadge, LocationInfo } from '@/components/delivery';
+import { ModuleLPageState } from '@/components/ModuleLPageState';
+import { SignaturePad } from '@/features/installments/components/SignaturePad';
+import { useApiResource } from '@/hooks/useApiResource';
+import { apiErrorMessage } from '@/lib/api';
 import { cn } from '@/lib/cn';
+import { deliveryApi } from '@/lib/delivery-api';
+import { currentPosition, photoToDataUrl, type GeoFix } from '@/lib/media';
+import { DELIVERY_FAILURE_LABELS } from '@/data/delivery';
+import type { Delivery, DeliveryFailureReason } from '@/types/assistant6';
 
 export default function DeliveryProofPage() {
-  const { id } = useParams<{ id: string }>();
-  const navigate = useNavigate();
-  
-  const delivery = id ? deliveryById(id) : undefined;
-  const [serial, setSerial] = useState(delivery?.serialValue || '');
-  const [photoTaken, setPhotoTaken] = useState(false);
-  const [signature, setSignature] = useState(false);
-  const [location, setLocation] = useState<{ lat: number; lng: number; accuracy?: number } | null>(null);
-  const [isFailure, setIsFailure] = useState(false);
-  const [failureReason, setFailureReason] = useState<DeliveryFailureReason | ''>('');
-  const [failureNote, setFailureNote] = useState('');
-  const [isCapturingLocation, setIsCapturingLocation] = useState(false);
-
-  if (!delivery) {
-    return <div className="p-4 text-center text-ink-subtle">Livraison non trouvée</div>;
-  }
-
-  const captureLocation = () => {
-    setIsCapturingLocation(true);
-    // Simulation de la capture GPS
-    setTimeout(() => {
-      setLocation({ lat: 6.1725, lng: 1.2356, accuracy: 15 });
-      setIsCapturingLocation(false);
-    }, 1000);
-  };
-
-  const handleConfirm = () => {
-    if (!delivery) return;
-    
-    try {
-      if (isFailure) {
-        // Validation avant échec
-        const validation = DeliveryValidator.validateFail(delivery, {
-          reason: failureReason as string,
-          note: failureNote,
-        });
-        
-        if (!validation.valid) {
-          alert(validation.errors.join('\n'));
-          return;
-        }
-        
-        failDelivery(delivery.id, {
-          reason: failureReason as DeliveryFailureReason,
-          note: failureNote,
-          photo: photoTaken ? 'photo.jpg' : undefined,
-          latitude: location?.lat,
-          longitude: location?.lng,
-        });
-      } else {
-        // Validation avant confirmation
-        const validation = DeliveryValidator.validateComplete(delivery, {
-          signature: signature ? 'data:image/png;base64,mock' : undefined,
-          photo: photoTaken ? 'photo.jpg' : undefined,
-        });
-        
-        if (!validation.valid) {
-          alert(validation.errors.join('\n'));
-          return;
-        }
-        
-        completeDelivery(delivery.id, {
-          signature: 'data:image/png;base64,mock',
-          photo: photoTaken ? 'photo.jpg' : undefined,
-          latitude: location?.lat,
-          longitude: location?.lng,
-        });
-      }
-      
-      navigate('/livreur');
-    } catch (error) {
-      alert(error instanceof Error ? error.message : 'Une erreur est survenue');
-    }
-  };
+  const { id = '' } = useParams<{ id: string }>();
+  const load = useCallback(() => deliveryApi.deliveryDetail(id), [id]);
+  const { data, loading, error, retry } = useApiResource<Delivery>(load);
 
   return (
     <>
-      <PageHeader title="Preuve de remise" subtitle={`Confirmer la livraison · ${delivery.ref}`} />
-      
-      {/* Pays courant */}
-      <div className="mb-4 flex items-center gap-2">
-        <Flag code="TG" />
-        <span className="text-sm font-medium text-ink">Togo</span>
-      </div>
-      
-      {/* Info livraison */}
-      <Card className="mb-4">
-        <CardBody className="space-y-2">
-          <div className="flex items-center gap-2">
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-50">
-              <MapPin size={18} className="text-brand" />
-            </div>
-            <div className="min-w-0 flex-1">
-              <p className="text-sm font-medium">{delivery.clientName}</p>
-              <p className="text-xs text-ink-subtle">{delivery.address}</p>
-            </div>
-          </div>
-          <div className="border-t border-line pt-2">
-            <p className="text-sm text-ink-subtle">Article : {delivery.itemName}</p>
-            {delivery.serialValue && (
-              <p className="text-xs text-ink-subtle">N° série attendu : <span className="font-mono">{delivery.serialValue}</span></p>
-            )}
-          </div>
-        </CardBody>
-      </Card>
+      <PageHeader title="Preuve de remise" subtitle={data ? `${data.ref} · ${data.clientName}` : 'Livraison'} />
+      <ModuleLPageState loading={loading} error={error} onRetry={retry}>
+        {data ? <ProofForm key={data.id + data.status} delivery={data} onChanged={retry} /> : <></>}
+      </ModuleLPageState>
+    </>
+  );
+}
 
-      {/* Toggle succès / échec */}
+function ProofForm({ delivery, onChanged }: { delivery: Delivery; onChanged: () => void }) {
+  const navigate = useNavigate();
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [serial, setSerial] = useState('');
+  const [photo, setPhoto] = useState<string>();
+  const [signature, setSignature] = useState<string | null>(null);
+  const [signed, setSigned] = useState(false);
+  const [location, setLocation] = useState<GeoFix | null>(null);
+  const [failure, setFailure] = useState(false);
+  const [reason, setReason] = useState<DeliveryFailureReason | ''>('');
+  const [note, setNote] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<string>();
+
+  const run = async (fn: () => Promise<unknown>, after?: () => void) => {
+    setBusy(true);
+    setMessage(undefined);
+    try {
+      await fn();
+      after?.();
+    } catch (e) {
+      setMessage(apiErrorMessage(e) || (e instanceof Error ? e.message : 'Une erreur est survenue.'));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const locate = () => run(async () => setLocation(await currentPosition()));
+  const pickPhoto = (e: ChangeEvent<HTMLInputElement>) => {
+    const f = e.target.files?.[0];
+    if (f) void run(async () => setPhoto(await photoToDataUrl(f)));
+  };
+
+  const header = (
+    <Card className="mb-4">
+      <CardBody className="space-y-1 text-sm">
+        <div className="flex items-center justify-between gap-2">
+          <p className="font-medium">{delivery.clientName}</p>
+          <DeliveryStatusBadge status={delivery.status} />
+        </div>
+        <p className="flex items-center gap-1 text-ink-subtle"><MapPin size={14} /> {delivery.address} · {delivery.clientPhone}</p>
+        <p className="text-ink-subtle">Article : {delivery.itemName ?? '—'}{delivery.serialValue && <> · n° attendu <span className="font-mono">{delivery.serialValue}</span></>}</p>
+      </CardBody>
+    </Card>
+  );
+
+  if (delivery.status === 'livre' || delivery.status === 'echec') {
+    return (
+      <>
+        {header}
+        <Notice tone={delivery.status === 'livre' ? 'success' : 'warning'}>
+          {delivery.status === 'livre'
+            ? `Livrée le ${new Date(delivery.completedAt!).toLocaleString('fr-FR')}.`
+            : `Échec : ${DELIVERY_FAILURE_LABELS[delivery.failureReason!] ?? delivery.failureReason}${delivery.failureNote ? ` — ${delivery.failureNote}` : ''}.`}
+        </Notice>
+        <Button className="mt-4" block variant="secondary" onClick={() => navigate('/livreur')}>Retour à la tournée</Button>
+      </>
+    );
+  }
+
+  if (delivery.status === 'a_livrer') {
+    return (
+      <>
+        {header}
+        {message && <Notice tone="danger" className="mb-3">{message}</Notice>}
+        <Button size="lg" block icon={<Play size={16} />} disabled={busy}
+          onClick={() => run(() => deliveryApi.startDelivery(delivery.id), onChanged)}>
+          Démarrer cette livraison
+        </Button>
+      </>
+    );
+  }
+
+  const serialOk = !delivery.serialValue || serial.trim().toUpperCase() === delivery.serialValue.toUpperCase();
+  const canComplete = signed && !!signature && serialOk && !!location;
+  const canFail = !!reason && (reason !== 'autre' || note.trim().length >= 10);
+
+  return (
+    <>
+      {header}
       <div className="mb-4 flex gap-2">
-        <Button 
-          className={cn('flex-1', !isFailure ? 'bg-action' : 'bg-surface-muted text-ink-muted')}
-          onClick={() => setIsFailure(false)}
-        >
-          <Check size={16} className="mr-2" />
-          Livraison réussie
-        </Button>
-        <Button 
-          className={cn('flex-1', isFailure ? 'bg-danger' : 'bg-surface-muted text-ink-muted')}
-          onClick={() => setIsFailure(true)}
-        >
-          <XCircle size={16} className="mr-2" />
-          Échec de livraison
-        </Button>
+        <Button className={cn('flex-1', failure && '!bg-surface-muted !text-ink-muted')} icon={<Check size={16} />} onClick={() => setFailure(false)}>Remise réussie</Button>
+        <Button className={cn('flex-1', failure ? '!bg-danger' : '!bg-surface-muted !text-ink-muted')} icon={<XCircle size={16} />} onClick={() => setFailure(true)}>Échec</Button>
       </div>
 
       <Card>
         <CardBody className="space-y-4">
-          {/* Numéro de série */}
-          {!isFailure && (
+          {!failure && delivery.serialValue && (
             <div>
               <label className="mb-1 block text-sm font-medium">Numéro de série remis</label>
-              <input 
-                type="text"
-                value={serial}
-                onChange={(e) => setSerial(e.target.value)}
-                className="w-full rounded-lg border border-line px-3 py-2 font-mono"
-                placeholder="Scanner ou saisir..."
-              />
-              {delivery.serialValue && serial !== delivery.serialValue && (
-                <p className="mt-1 text-xs text-danger">Le numéro ne correspond pas à celui attendu</p>
-              )}
+              <input className="input font-mono" value={serial} onChange={(e) => setSerial(e.target.value)} placeholder="Scanner ou saisir…" autoCapitalize="characters" />
+              {serial && !serialOk && <p className="mt-1 text-xs text-danger">Ne correspond pas au numéro attendu ({delivery.serialValue}).</p>}
             </div>
           )}
 
-          {/* Photo */}
+          {failure && (
+            <div className="space-y-2">
+              <label className="block text-sm font-medium">Motif de l'échec</label>
+              <div className="grid grid-cols-2 gap-2">
+                {(Object.keys(DELIVERY_FAILURE_LABELS) as DeliveryFailureReason[]).map((r) => (
+                  <button key={r} type="button" onClick={() => setReason(r)}
+                    className={cn('rounded-lg border px-3 py-2 text-left text-sm', reason === r ? 'border-danger bg-danger-soft text-danger-ink' : 'border-line')}>
+                    {DELIVERY_FAILURE_LABELS[r]}
+                  </button>
+                ))}
+              </div>
+              <textarea className="input min-h-20" value={note} onChange={(e) => setNote(e.target.value)} maxLength={500}
+                placeholder={reason === 'autre' ? 'Précisez (10 caractères minimum)' : 'Note (facultatif)'} />
+            </div>
+          )}
+
           <div>
-            <label className="mb-1 block text-sm font-medium">
-              {isFailure ? 'Photo du problème' : 'Photo de remise'}
-            </label>
-            <button 
-              onClick={() => setPhotoTaken(!photoTaken)}
-              className={cn(
-                'flex w-full items-center justify-center gap-2 rounded-lg border-2 px-4 py-6',
-                photoTaken ? 'border-success bg-success-soft text-success-ink' : 'border-dashed border-line text-ink-subtle'
-              )}
-            >
-              <Camera size={20} />
-              <span>{photoTaken ? 'Photo prise' : 'Prendre une photo'}</span>
-            </button>
+            <label className="mb-1 block text-sm font-medium">{failure ? 'Photo du problème (facultatif)' : 'Photo de remise (facultatif)'}</label>
+            <input ref={fileRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={pickPhoto} />
+            {photo
+              ? <img src={photo} alt="Photo jointe" className="h-32 w-full rounded-lg object-cover" onClick={() => fileRef.current?.click()} />
+              : <button type="button" onClick={() => fileRef.current?.click()}
+                  className="flex w-full items-center justify-center gap-2 rounded-lg border-2 border-dashed border-line px-4 py-6 text-ink-subtle">
+                  <Camera size={20} /> Prendre une photo
+                </button>}
           </div>
 
-          {/* Signature */}
-          {!isFailure && (
+          {!failure && (
             <div>
               <label className="mb-1 block text-sm font-medium">Signature du client</label>
-              <div 
-                onClick={() => setSignature(!signature)}
-                className={cn(
-                  'flex h-24 cursor-pointer items-center justify-center rounded-lg border',
-                  signature ? 'border-success bg-success-soft text-success-ink' : 'border-line bg-surface-muted text-ink-subtle'
-                )}
-              >
-                {signature ? (
-                  <div className="flex items-center gap-2">
-                    <Check size={16} />
-                    <span>Signature enregistrée</span>
-                  </div>
-                ) : (
-                  <div className="flex items-center gap-2">
-                    <Pen size={16} />
-                    <span>Signez ici</span>
-                  </div>
-                )}
-              </div>
+              <SignaturePad onChange={setSigned} onImage={setSignature} />
             </div>
           )}
 
-          {/* Géolocalisation */}
           <div>
-            <label className="mb-1 block text-sm font-medium">Géolocalisation</label>
-            {location ? (
-              <div className="flex items-center justify-between rounded-lg border border-line px-3 py-2">
-                <LocationInfo lat={location.lat} lng={location.lng} accuracy={location.accuracy} />
-                <SyncBadge status="local" />
-              </div>
-            ) : (
-              <Button 
-                variant="secondary" 
-                className="w-full"
-                onClick={captureLocation}
-                disabled={isCapturingLocation}
-              >
-                <MapPin size={16} className={cn('mr-2', isCapturingLocation && 'animate-spin')} />
-                {isCapturingLocation ? 'Capture en cours...' : 'Capturer ma position'}
-              </Button>
-            )}
+            <label className="mb-1 block text-sm font-medium">Position GPS {failure ? '(facultatif)' : ''}</label>
+            {location
+              ? <LocationInfo lat={location.lat} lng={location.lng} accuracy={location.accuracy} />
+              : <Button variant="secondary" block icon={<MapPin size={16} />} disabled={busy} onClick={locate}>Capturer ma position</Button>}
           </div>
 
-          {/* Motif d'échec */}
-          {isFailure && (
-            <div className="rounded-lg bg-danger-soft p-4">
-              <div className="mb-2 flex items-center gap-2 text-danger-ink">
-                <AlertTriangle size={16} />
-                <span className="text-sm font-medium">Motif de l'échec (obligatoire)</span>
-              </div>
-              <select 
-                value={failureReason}
-                onChange={(e) => setFailureReason(e.target.value as DeliveryFailureReason)}
-                className="w-full rounded-lg border border-line px-3 py-2 text-sm"
-              >
-                <option value="">Sélectionner un motif...</option>
-                {Object.entries(DELIVERY_FAILURE_LABELS).map(([key, label]) => (
-                  <option key={key} value={key}>{label}</option>
-                ))}
-              </select>
-              {failureReason === 'autre' && (
-                <textarea 
-                  value={failureNote}
-                  onChange={(e) => setFailureNote(e.target.value)}
-                  className="mt-2 w-full rounded-lg border border-line px-3 py-2 text-sm" 
-                  rows={2}
-                  placeholder="Précisez le motif..."
-                />
-              )}
-            </div>
-          )}
+          {message && <Notice tone="danger">{message}</Notice>}
 
-          <Button 
-            className="w-full" 
-            onClick={handleConfirm}
-            disabled={
-              (!isFailure && (!serial || serial !== delivery.serialValue)) ||
-              !photoTaken ||
-              (!isFailure && !signature) ||
-              !location ||
-              (isFailure && !failureReason)
-            }
-          >
-            <Check size={16} className="mr-2" />
-            {isFailure ? 'Enregistrer l\'échec' : 'Confirmer la livraison'}
-          </Button>
+          {failure ? (
+            <Button size="lg" block variant="danger" disabled={busy || !canFail}
+              onClick={() => run(() => deliveryApi.failDelivery(delivery.id, { reason, note: note.trim() || undefined, photo, latitude: location?.lat, longitude: location?.lng }), () => navigate('/livreur'))}>
+              Déclarer l'échec
+            </Button>
+          ) : (
+            <Button size="lg" block disabled={busy || !canComplete}
+              onClick={() => run(() => deliveryApi.completeDelivery(delivery.id, { signature: signature!, photo, latitude: location!.lat, longitude: location!.lng }), () => navigate('/livreur'))}>
+              Confirmer la remise
+            </Button>
+          )}
+          {!failure && !canComplete && (
+            <p className="text-center text-xs text-ink-subtle">Requis : {[!serialOk && 'numéro de série', !signed && 'signature', !location && 'position GPS'].filter(Boolean).join(', ')}.</p>
+          )}
         </CardBody>
       </Card>
     </>

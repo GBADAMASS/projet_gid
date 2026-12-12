@@ -4,7 +4,8 @@ import { Button } from '@/components/ui';
 /** Longueur de tracé (px) en dessous de laquelle un simple point n'est pas une signature. */
 const MIN_LENGTH = 80;
 
-export function SignaturePad({ onChange }: { onChange: (signed: boolean) => void }) {
+/** `onImage` (optionnel) reçoit l'image PNG de la signature (data URL) après chaque trait, ou null une fois effacée. */
+export function SignaturePad({ onChange, onImage }: { onChange: (signed: boolean) => void; onImage?: (dataUrl: string | null) => void }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const last = useRef<{ x: number; y: number } | null>(null);
   const length = useRef(0);
@@ -21,6 +22,7 @@ export function SignaturePad({ onChange }: { onChange: (signed: boolean) => void
     ctx.strokeStyle = '#0F172A';
     length.current = 0;
     onChange(false);
+    onImage?.(null);
   };
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -30,7 +32,10 @@ export function SignaturePad({ onChange }: { onChange: (signed: boolean) => void
     const r = e.currentTarget.getBoundingClientRect();
     return { x: e.clientX - r.left, y: e.clientY - r.top };
   };
-  const stop = () => { last.current = null; };
+  const stop = () => {
+    last.current = null;
+    if (onImage && ref.current && length.current >= MIN_LENGTH) onImage(ref.current.toDataURL('image/png'));
+  };
 
   return (
     <div>

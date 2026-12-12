@@ -2,7 +2,7 @@ import {
   AlertTriangle, ArrowLeftRight, Banknote, BarChart3, Bell, BookOpen, Boxes, Building2, CalendarCheck, CalendarClock, ClipboardCheck, ClipboardList, DatabaseBackup,
   FileBarChart, FileClock, Home, LayoutDashboard, ListChecks, MapPinned, Package, PackageCheck, PackageOpen, Receipt, Scale, ScrollText, Settings,
   ShieldCheck, ShoppingBag, TrendingUp, UserCog, UserPlus, Users, Wallet, Activity, Trophy, Warehouse, type LucideIcon,
-  Clock3, PhoneCall,
+  Clock3, PhoneCall, Wrench,
 } from 'lucide-react';
 import type { Role } from '@/types/domain';
 
@@ -16,6 +16,7 @@ export const CLIENT_NAV: NavItem[] = [
   { to: '/client/historique', label: 'Historique', icon: Receipt },
   { to: '/client/notifications', label: 'Notifications', icon: Bell },
   { to: '/client/rappels', label: 'Rappels', icon: CalendarCheck },
+  { to: '/client/sav/suivi', label: 'SAV', icon: Wrench },
 ];
 
 export const AGENT_NAV: NavItem[] = [

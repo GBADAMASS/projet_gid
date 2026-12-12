@@ -1,250 +1,79 @@
-/** Écran 91 — Suivi de ma commande et SAV (client, mobile). */
-import { useState } from 'react';
-import { CheckCircle, Package, Truck, Wrench, AlertTriangle } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
-import { Badge, Button, Card, CardBody, CardHeader, PageHeader, Flag, SyncBadge } from '@/components/ui';
-import { SavStatusBadge, WarrantyBadge, SavTicketForm } from '@/components/sav';
-import { SAV_TICKETS, SAV_STATUS_LABELS, createTicket } from '@/data/sav';
-import { SavValidator } from '@/validators';
-import { AuditService } from '@/services/audit';
-import { cn } from '@/lib/cn';
-
-type DeliveryStep = 'validee' | 'preparee' | 'en_livraison' | 'livree' | 'sav';
-
-interface Step {
-  id: DeliveryStep;
-  label: string;
-  date?: string;
-  icon: any;
-  status: 'completed' | 'current' | 'pending';
-}
+/** Écran 91 — Suivi de mes tickets SAV (client, mobile) : tickets réels, historique visible client, garantie. */
+import { useCallback, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ChevronDown, Plus, Wrench } from 'lucide-react';
+import { Button, Card, CardBody, PageHeader } from '@/components/ui';
+import { SavCategoryBadge, SavStatusBadge, SavTimeline, WarrantyBadge } from '@/components/sav';
+import { ModuleLPageState } from '@/components/ModuleLPageState';
+import { useApiResource } from '@/hooks/useApiResource';
+import { savApi } from '@/lib/sav-api';
+import type { SavTicket } from '@/types/assistant6';
 
 export default function SavTrackingPage() {
-  const navigate = useNavigate();
-  const [showTicketForm, setShowTicketForm] = useState(false);
-  
-  // Mock : client connecté (à remplacer par useApp().user.id)
-  const clientId = 'cl-1';
-  
-  // Récupérer les tickets SAV du client
-  const clientTickets = SAV_TICKETS.filter(t => t.clientId === clientId && t.status !== 'clos');
-  const closedTickets = SAV_TICKETS.filter(t => t.clientId === clientId && t.status === 'clos');
-  
-  // Mock : commande/livraison récente
-  const order = {
-    ref: 'PUR-2026-001',
-    article: 'Samsung Galaxy A54 128GB Noir',
-    serial: 'SN3567000001',
-    warrantyEnd: '11 déc 2027',
-    hasWarranty: true,
-    serialId: 'sn-it-tg-phone-0',
-    itemId: 'it-tg-phone',
-  };
-
-  const steps: Step[] = [
-    { id: 'validee', label: 'Commande validée', date: '10 déc 2026', icon: CheckCircle, status: 'completed' },
-    { id: 'preparee', label: 'Préparée en stock', date: '10 déc 2026', icon: Package, status: 'completed' },
-    { id: 'en_livraison', label: 'En livraison', date: '11 déc 2026', icon: Truck, status: 'completed' },
-    { id: 'livree', label: 'Livré', date: '11 déc 2026', icon: CheckCircle, status: 'completed' },
-    { id: 'sav', label: 'SAV', icon: Wrench, status: clientTickets.length > 0 ? 'current' : 'pending' },
-  ];
-
-  const handleReportProblem = () => {
-    setShowTicketForm(true);
-  };
-
-  const handleSubmitTicket = (data: { category: any; description: string; photos?: string[] }) => {
-    // Validation
-    const validation = SavValidator.validateCreate({
-      serialNumberId: order.serialId,
-      category: data.category,
-      description: data.description,
-      clientId,
-    });
-    
-    if (!validation.valid) {
-      alert(validation.errors.join('\n'));
-      return;
-    }
-    
-    try {
-      const ticket = createTicket({
-        clientId,
-        clientName: 'Kossi Amegbor',
-        clientPhone: '+228 90 11 22 33',
-        countryCode: 'TG',
-        serialNumberId: order.serialId,
-        serialValue: order.serial,
-        itemId: order.itemId,
-        itemName: order.article,
-        category: data.category,
-        description: data.description,
-        photos: data.photos,
-      });
-      
-      // Audit trail
-      AuditService.log({
-        entityId: ticket.id,
-        entityType: 'sav_ticket',
-        action: 'create',
-        userId: clientId,
-        userName: 'Kossi Amegbor',
-        field: 'status',
-        newValue: 'ouvert',
-      });
-      
-      setShowTicketForm(false);
-      navigate('/client/sav/suivi'); // Rafraîchir la page
-    } catch (error) {
-      alert(error instanceof Error ? error.message : 'Une erreur est survenue');
-    }
-  };
-
-  if (showTicketForm) {
-    return (
-      <>
-        <PageHeader title="Signaler un problème" subtitle="Créer un ticket SAV" />
-        <Card>
-          <CardBody>
-            <SavTicketForm 
-              onSubmit={handleSubmitTicket}
-              serialValue={order.serial}
-              itemName={order.article}
-              clientName="Kossi Amegbor"
-            />
-          </CardBody>
-        </Card>
-      </>
-    );
-  }
+  const { data, loading, error, retry } = useApiResource(useCallback(() => savApi.clientTracking({}), []));
+  const tickets = data?.tickets ?? [];
+  const open = tickets.filter((t) => t.status !== 'clos');
+  const closed = tickets.filter((t) => t.status === 'clos');
 
   return (
     <>
-      <PageHeader title="Ma commande" subtitle={`Suivi de livraison et SAV · ${order.ref}`} />
-      
-      {/* Pays courant */}
-      <div className="mb-4 flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <Flag code="TG" />
-          <span className="text-sm font-medium text-ink">Togo</span>
+      <PageHeader title="Service après-vente" subtitle="Suivi de vos demandes de réparation"
+        actions={<Link to="/client/sav/nouveau"><Button icon={<Plus size={16} />}>Signaler un problème</Button></Link>} />
+      <ModuleLPageState loading={loading} error={error} onRetry={retry}>
+        <div className="space-y-6">
+          <section>
+            <h2 className="mb-2 text-sm font-semibold text-ink-muted">En cours ({open.length})</h2>
+            {open.length === 0 && (
+              <Card><CardBody className="py-8 text-center text-sm text-ink-subtle">
+                <Wrench size={32} className="mx-auto mb-2 opacity-30" />Aucune demande en cours.
+              </CardBody></Card>
+            )}
+            <div className="space-y-3">{open.map((t) => <TicketItem key={t.id} ticket={t} />)}</div>
+          </section>
+          {closed.length > 0 && (
+            <section>
+              <h2 className="mb-2 text-sm font-semibold text-ink-muted">Terminées ({closed.length})</h2>
+              <div className="space-y-3">{closed.map((t) => <TicketItem key={t.id} ticket={t} />)}</div>
+            </section>
+          )}
         </div>
-        <SyncBadge status="synchronise" />
-      </div>
-      
-      {/* Étapes de livraison */}
-      <Card className="mb-4">
-        <CardHeader title="Suivi de livraison" />
-        <CardBody>
-          <div className="space-y-4">
-            {steps.map((step, index) => {
-              const Icon = step.icon;
-              const isLast = index === steps.length - 1;
-              
-              return (
-                <div key={step.id} className="relative">
-                  <div className="flex items-start gap-3">
-                    <div className={cn(
-                      'flex h-8 w-8 shrink-0 items-center justify-center rounded-full',
-                      step.status === 'completed' ? 'bg-success-soft text-success' :
-                      step.status === 'current' ? 'bg-action-soft text-action' :
-                      'bg-surface-muted text-ink-subtle'
-                    )}>
-                      <Icon size={16} />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <p className={cn(
-                        'text-sm font-medium',
-                        step.status === 'pending' && 'text-ink-subtle'
-                      )}>
-                        {step.label}
-                      </p>
-                      {step.date && (
-                        <p className="text-xs text-ink-subtle">{step.date}</p>
-                      )}
-                    </div>
-                  </div>
-                  {!isLast && (
-                    <div className={cn(
-                      'absolute left-4 top-8 h-8 w-0.5',
-                      step.status === 'completed' ? 'bg-success-soft' : 'bg-line'
-                    )} />
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </CardBody>
-      </Card>
-
-      {/* Info article et garantie */}
-      <Card className="mb-4">
-        <CardHeader title="Informations article" />
-        <CardBody className="space-y-3">
-          <div>
-            <p className="text-sm font-medium">{order.article}</p>
-            <p className="text-xs text-ink-subtle">Réf: {order.ref}</p>
-          </div>
-          <div className="border-t border-line pt-3">
-            <p className="mb-1 text-sm text-ink-subtle">Numéro de série</p>
-            <p className="font-mono text-sm">{order.serial}</p>
-          </div>
-          <WarrantyBadge warranty={order.hasWarranty} warrantyEnd={order.warrantyEnd} />
-        </CardBody>
-      </Card>
-
-      {/* Tickets SAV ouverts */}
-      {clientTickets.length > 0 && (
-        <Card className="mb-4">
-          <CardHeader 
-            title="Tickets SAV en cours"
-            action={<Badge tone="warning">{clientTickets.length}</Badge>}
-          />
-          <CardBody className="space-y-2">
-            {clientTickets.map((ticket) => (
-              <div key={ticket.id} className="flex items-center justify-between rounded-lg border border-line px-3 py-2">
-                <div>
-                  <p className="text-sm font-medium">{ticket.ref}</p>
-                  <p className="text-xs text-ink-subtle">{ticket.category} · {new Date(ticket.openedAt).toLocaleDateString('fr-FR')}</p>
-                </div>
-                <SavStatusBadge status={ticket.status} />
-              </div>
-            ))}
-          </CardBody>
-        </Card>
-      )}
-
-      {/* Historique tickets clos */}
-      {closedTickets.length > 0 && (
-        <Card className="mb-4">
-          <CardHeader title="Historique SAV" />
-          <CardBody className="space-y-2">
-            {closedTickets.slice(0, 3).map((ticket) => (
-              <div key={ticket.id} className="flex items-center justify-between rounded-lg border border-line px-3 py-2">
-                <div>
-                  <p className="text-sm font-medium">{ticket.ref}</p>
-                  <p className="text-xs text-ink-subtle">{ticket.category} · Clos</p>
-                </div>
-                <Badge tone="success">{SAV_STATUS_LABELS.clos}</Badge>
-              </div>
-            ))}
-          </CardBody>
-        </Card>
-      )}
-
-      {/* Bouton signaler problème */}
-      <Button 
-        className="w-full" 
-        variant={order.hasWarranty ? 'primary' : 'secondary'}
-        onClick={handleReportProblem}
-      >
-        <AlertTriangle size={16} className="mr-2" />
-        Signaler un problème
-      </Button>
-      {!order.hasWarranty && (
-        <p className="mt-2 text-center text-xs text-ink-subtle">
-          Votre appareil est hors garantie. Les frais de réparation s'appliqueront.
-        </p>
-      )}
+      </ModuleLPageState>
     </>
+  );
+}
+
+function TicketItem({ ticket: t }: { ticket: SavTicket }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <Card>
+      <button type="button" className="w-full text-left" onClick={() => setOpen(!open)} aria-expanded={open}>
+        <CardBody className="space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-mono text-xs text-ink-subtle">{t.ref}</span>
+            <SavStatusBadge status={t.status} />
+          </div>
+          <p className="font-medium">{t.itemName} <span className="font-mono text-xs text-ink-subtle">· {t.serialValue}</span></p>
+          <p className="line-clamp-2 text-sm text-ink-muted">{t.description}</p>
+          <div className="flex flex-wrap items-center gap-2">
+            <SavCategoryBadge category={t.category} />
+            <WarrantyBadge warranty={t.warranty} warrantyEnd={t.warrantyEnd} />
+            <span className="ml-auto flex items-center gap-1 text-xs text-action">Historique <ChevronDown size={14} className={open ? 'rotate-180' : ''} /></span>
+          </div>
+        </CardBody>
+      </button>
+      {open && <TicketHistory id={t.id} />}
+    </Card>
+  );
+}
+
+function TicketHistory({ id }: { id: string }) {
+  const { data, loading, error, retry } = useApiResource(useCallback(() => savApi.ticketDetail(id), [id]));
+  return (
+    <CardBody className="border-t border-line">
+      <ModuleLPageState loading={loading} error={error} onRetry={retry}>
+        {/* Les notes internes du SAV ne sont pas montrées au client */}
+        {data ? <SavTimeline actions={data.actions.filter((a) => !a.isInternal)} /> : <></>}
+      </ModuleLPageState>
+    </CardBody>
   );
 }
