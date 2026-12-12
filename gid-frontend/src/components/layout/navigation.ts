@@ -1,7 +1,8 @@
 import {
-  AlertTriangle, BarChart3, Bell, BookOpen, Building2, CalendarCheck, ClipboardCheck, ClipboardList, DatabaseBackup,
+  AlertTriangle, Banknote, BarChart3, Bell, BookOpen, Building2, CalendarCheck, ClipboardCheck, ClipboardList, DatabaseBackup,
   FileBarChart, FileClock, Home, LayoutDashboard, ListChecks, MapPinned, Package, Receipt, Scale, ScrollText, Settings,
   ShieldCheck, ShoppingBag, TrendingUp, UserCog, UserPlus, Users, Wallet, Activity, Trophy, type LucideIcon,
+  Clock3, PhoneCall,
 } from 'lucide-react';
 import type { Role } from '@/types/domain';
 
@@ -36,6 +37,12 @@ export const BACKOFFICE_NAV: Record<Exclude<Role, 'client' | 'agent'>, NavGroup[
       { to: '/compta/journal', label: 'Journal des validations', icon: FileClock },
       { to: '/compta/rapprochement', label: 'Rapprochement de caisse', icon: Scale },
       { to: '/compta/analyse', label: 'Déclaré vs validé', icon: BarChart3 },
+      { to: '/compta/retards', label: 'Balance âgée', icon: Clock3 },
+      { to: '/compta/recouvrement', label: 'File de recouvrement', icon: PhoneCall },
+      { to: '/compta/encours-echeances', label: 'Encours et échéances', icon: Wallet },
+      { to: '/compta/echeanciers/PL-TG-0142', label: 'Détail échéancier', icon: CalendarCheck },
+      { to: '/compta/recouvrement/REC-0241', label: 'Dossier recouvrement', icon: PhoneCall },
+      { to: '/compta/commissions', label: 'Commissions', icon: Banknote },
     ] },
     { title: 'Suivi', items: [shared.operations, shared.rapports] },
   ],
@@ -44,6 +51,8 @@ export const BACKOFFICE_NAV: Record<Exclude<Role, 'client' | 'agent'>, NavGroup[
       { to: '/supervision', label: 'Agents & agences', icon: Users, end: true },
       { to: '/supervision/non-visites', label: 'Clients non visités', icon: CalendarCheck },
       { to: '/supervision/activite', label: 'Connexions & activité', icon: Activity },
+      { to: '/compta/recouvrement', label: 'File de recouvrement', icon: PhoneCall },
+      { to: '/compta/commissions', label: 'Commissions', icon: Banknote },
     ] },
     { title: 'Suivi', items: [shared.alertes, shared.operations] },
   ],
@@ -61,6 +70,7 @@ export const BACKOFFICE_NAV: Record<Exclude<Role, 'client' | 'agent'>, NavGroup[
     { title: 'Pilotage', items: [{ to: '/direction', label: 'Tableau de bord', icon: LayoutDashboard, end: true }, shared.alertes, shared.rapports] },
     { title: 'Administration', items: [
       { to: '/admin/catalogue', label: 'Catalogue & prix', icon: BookOpen },
+      { to: '/admin/plans-paiement', label: 'Plans de paiement', icon: CalendarCheck },
       { to: '/admin/clients', label: 'Dossiers clients', icon: ClipboardList },
       { to: '/admin/utilisateurs', label: 'Utilisateurs & accès', icon: UserCog },
       { to: '/admin/affectations', label: 'Agences & affectations', icon: Building2 },
