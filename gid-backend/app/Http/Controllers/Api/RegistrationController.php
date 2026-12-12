@@ -45,9 +45,9 @@ class RegistrationController extends Controller
             throw ValidationException::withMessages(['phone' => 'Un compte existe déjà avec ce numéro. Connectez-vous.']);
         }
 
-        ['code' => $code] = $this->otp->send($phone, $data['country'], 'register', $request->ip());
+        $this->otp->send($phone, $data['country'], 'register', $request->ip());
 
-        return $this->sentResponse($phone, $code);
+        return $this->sentResponse($phone);
     }
 
     public function verifyRegisterCode(Request $request): JsonResponse
@@ -141,12 +141,11 @@ class RegistrationController extends Controller
         $phone = User::normalizePhone($data['phone']);
         $user = User::where('phone', $phone)->where('active', true)->first();
 
-        $code = null;
         if ($user) {
-            ['code' => $code] = $this->otp->send($phone, $user->country, 'reset', $request->ip());
+            $this->otp->send($phone, $user->country, 'reset', $request->ip());
         }
 
-        return $this->sentResponse($phone, $code);
+        return $this->sentResponse($phone);
     }
 
     public function verifyResetCode(Request $request): JsonResponse
@@ -202,14 +201,13 @@ class RegistrationController extends Controller
         ], ['code.required' => 'Saisissez le code reçu par SMS.', 'code.digits' => 'Le code comporte 6 chiffres.']);
     }
 
-    private function sentResponse(string $phone, ?string $code): JsonResponse
+    private function sentResponse(string $phone): JsonResponse
     {
-        return response()->json(array_filter([
+        return response()->json([
             'phone' => Present::phone($phone),
             'expiresIn' => OtpService::TTL_MINUTES * 60,
             'resendIn' => OtpService::RESEND_SECONDS,
-            'devCode' => OtpService::exposeCode() ? $code : null,
-        ], fn ($v) => $v !== null));
+        ]);
     }
 
     /** Dossier ouvert par un agent à ce numéro, pas encore rattaché à un compte. */

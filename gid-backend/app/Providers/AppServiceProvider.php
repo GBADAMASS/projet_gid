@@ -9,6 +9,7 @@ use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use LogicException;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -19,7 +20,8 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->app->singleton(SmsSender::class, fn () => match (config('services.sms.driver')) {
             'http' => new HttpSmsSender((string) config('services.sms.http_url'), config('services.sms.http_token'), (string) config('services.sms.from')),
-            default => new LogSmsSender(),
+            'log' => new LogSmsSender(),
+            default => throw new LogicException('SMS_DRIVER doit être configuré sur « http » ou « log ».'),
         });
     }
 
@@ -28,6 +30,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        if (config('services.sms.driver') === 'log' && ! $this->app->environment(['local', 'testing'])) {
+            throw new LogicException('SMS_DRIVER=log est autorisé uniquement en environnement local ou de test.');
+        }
+
         // Anti-force brute sur la connexion : 10 essais par minute pour un même numéro depuis une même adresse.
         // Envoi / vérification de codes SMS : limite par adresse (en plus des délais par numéro dans OtpService).
         RateLimiter::for('otp', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));

@@ -33,11 +33,11 @@ class OtpService
     public function __construct(private readonly SmsSender $sms) {}
 
     /**
-     * Crée et envoie un code. Renvoie le code en clair uniquement pour le mode développement (voir exposeCode()).
+     * Crée et envoie un code.
      *
-     * @return array{otp: OtpCode, code: string}
+     * @return OtpCode
      */
-    public function send(string $phone, string $country, string $purpose, ?string $ip): array
+    public function send(string $phone, string $country, string $purpose, ?string $ip): OtpCode
     {
         $recent = OtpCode::where('phone', $phone)->where('purpose', $purpose)->where('created_at', '>=', now()->subHour());
         $last = (clone $recent)->latest('id')->first();
@@ -66,7 +66,7 @@ class OtpService
             throw ValidationException::withMessages(['phone' => "Le SMS n'a pas pu être envoyé. Réessayez dans quelques minutes."]);
         }
 
-        return ['otp' => $otp, 'code' => $code];
+        return $otp;
     }
 
     /** Vérifie le code saisi ; renvoie le jeton qui autorise la suite du parcours. */
@@ -104,11 +104,5 @@ class OtpService
         }
 
         return $otp;
-    }
-
-    /** En développement (pilote « log »), le code est aussi renvoyé dans la réponse pour pouvoir tester sans téléphone. */
-    public static function exposeCode(): bool
-    {
-        return config('services.sms.driver') === 'log' && app()->environment('local');
     }
 }

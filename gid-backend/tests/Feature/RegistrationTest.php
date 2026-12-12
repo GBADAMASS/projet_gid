@@ -72,6 +72,30 @@ class RegistrationTest extends TestCase
         $this->postJson('/api/auth/login', ['phone' => '+22899112233', 'password' => 'Secret123'])->assertOk();
     }
 
+    public function test_otp_codes_are_never_returned_in_local_log_mode(): void
+    {
+        $this->app['env'] = 'local';
+        config(['services.sms.driver' => 'log']);
+
+        $this->postJson('/api/auth/register/otp', [
+            'phone' => '+22899112234',
+            'country' => 'TG',
+        ])->assertOk()->assertJsonMissingPath('devCode');
+
+        $this->postJson('/api/auth/password/otp', [
+            'phone' => '+22890001122',
+        ])->assertOk()->assertJsonMissingPath('devCode');
+    }
+
+    public function test_log_sms_driver_is_rejected_outside_local_and_testing(): void
+    {
+        $this->app['env'] = 'production';
+        config(['services.sms.driver' => 'log']);
+
+        $this->expectException(\LogicException::class);
+        (new \App\Providers\AppServiceProvider($this->app))->boot();
+    }
+
     public function test_existing_dossier_is_linked_after_identity_check(): void
     {
         // Akossiwa Lawson (GID-TG-0143) : dossier créé par l'agent, sans compte.
