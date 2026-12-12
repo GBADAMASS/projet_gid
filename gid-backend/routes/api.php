@@ -8,12 +8,17 @@ use App\Http\Controllers\Api\ClientScoreController;
 use App\Http\Controllers\Api\CollectionController;
 use App\Http\Controllers\Api\CommissionController;
 use App\Http\Controllers\Api\CommissionRateController;
+use App\Http\Controllers\Api\DeliveryController;
 use App\Http\Controllers\Api\FieldController;
 use App\Http\Controllers\Api\InstallmentController;
+use App\Http\Controllers\Api\InventoryController;
 use App\Http\Controllers\Api\OperationController;
 use App\Http\Controllers\Api\PaymentPlanController;
 use App\Http\Controllers\Api\ProspectController;
+use App\Http\Controllers\Api\PurchaseOrderController;
+use App\Http\Controllers\Api\ReceptionController;
 use App\Http\Controllers\Api\RegistrationController;
+use App\Http\Controllers\Api\SavController;
 use App\Http\Controllers\Api\StockController;
 use App\Http\Controllers\Api\TourneeController;
 use App\Http\Controllers\Api\TracabiliteController;
@@ -141,6 +146,67 @@ Route::middleware('auth:sanctum')->group(function () {
         // Traçabilité (K3) : trace GPS pendant la tournée et historique personnel
         Route::post('/positions', [TracabiliteController::class, 'storePositions'])->middleware('throttle:60,1');
         Route::get('/historique', [TracabiliteController::class, 'myHistory']);
+    });
+
+    // ------------------------------------------------------------ Assistant 6 : livraison, SAV, inventaire, réception
+    // Livraison (écrans 89-90) : le livreur agit sur ses livraisons ; le back-office consulte son pays.
+    Route::prefix('delivery')->group(function () {
+        Route::middleware('role:livreur')->group(function () {
+            Route::get('/route', [DeliveryController::class, 'route']);
+            Route::post('/deliveries/{delivery}/start', [DeliveryController::class, 'start'])->whereNumber('delivery');
+            Route::post('/deliveries/{delivery}/complete', [DeliveryController::class, 'complete'])->whereNumber('delivery');
+            Route::post('/deliveries/{delivery}/fail', [DeliveryController::class, 'fail'])->whereNumber('delivery');
+        });
+        Route::middleware('role:livreur,magasinier,comptable,superviseur,direction,admin')->group(function () {
+            Route::get('/deliveries', [DeliveryController::class, 'index']);
+            Route::get('/deliveries/{delivery}', [DeliveryController::class, 'show'])->whereNumber('delivery');
+        });
+        Route::get('/routes', [DeliveryController::class, 'routes'])->middleware('role:magasinier,comptable,superviseur,direction,admin');
+    });
+
+    // SAV (écrans 91 et 93) : le client ouvre et suit ses tickets ; le back-office les traite.
+    Route::prefix('sav')->group(function () {
+        Route::middleware('role:client')->group(function () {
+            Route::post('/tickets', [SavController::class, 'store'])->middleware('throttle:10,1');
+            Route::get('/tracking', [SavController::class, 'tracking']);
+            Route::get('/serials', [SavController::class, 'serials']);
+        });
+        Route::get('/tickets/{ticket}', [SavController::class, 'show'])->whereNumber('ticket')
+            ->middleware('role:client,comptable,superviseur,direction,admin');
+        Route::middleware('role:comptable,superviseur,direction,admin')->group(function () {
+            Route::get('/dashboard', [SavController::class, 'dashboard']);
+            Route::get('/tickets', [SavController::class, 'index']);
+            Route::post('/tickets/{ticket}/status', [SavController::class, 'updateStatus'])->whereNumber('ticket');
+            Route::post('/tickets/{ticket}/actions', [SavController::class, 'addAction'])->whereNumber('ticket');
+            Route::post('/tickets/{ticket}/assign', [SavController::class, 'assign'])->whereNumber('ticket');
+        });
+    });
+
+    // Inventaire terrain (écran 87) et réception (écran 88) : magasinier ; validation par la supervision.
+    Route::middleware('role:magasinier,superviseur,direction,admin')->group(function () {
+        Route::get('/inventories', [InventoryController::class, 'index']);
+        Route::get('/inventories/{inventory}', [InventoryController::class, 'show'])->whereNumber('inventory');
+        Route::post('/inventories/{inventory}/start', [InventoryController::class, 'start'])->whereNumber('inventory');
+        Route::post('/inventories/{inventory}/count', [InventoryController::class, 'recordCount'])->whereNumber('inventory');
+        Route::post('/inventories/{inventory}/submit', [InventoryController::class, 'submit'])->whereNumber('inventory');
+        Route::post('/inventories/{inventory}/validate', [InventoryController::class, 'validate'])->whereNumber('inventory');
+
+        Route::get('/receptions', [ReceptionController::class, 'index']);
+        Route::get('/receptions/{reception}', [ReceptionController::class, 'show'])->whereNumber('reception');
+        Route::post('/purchase-orders/{order}/receptions', [ReceptionController::class, 'start'])->whereNumber('order');
+        Route::post('/receptions/{reception}/lines', [ReceptionController::class, 'recordLine'])->whereNumber('reception');
+        Route::post('/receptions/{reception}/complete', [ReceptionController::class, 'complete'])->whereNumber('reception');
+        Route::post('/receptions/{reception}/reject', [ReceptionController::class, 'reject'])->whereNumber('reception');
+    });
+
+    // Bons de commande fournisseur : lecture côté terrain, création / envoi par la comptabilité et la direction.
+    Route::middleware('role:magasinier,comptable,direction,admin')->group(function () {
+        Route::get('/purchase-orders', [PurchaseOrderController::class, 'index']);
+        Route::get('/purchase-orders/{order}', [PurchaseOrderController::class, 'show'])->whereNumber('order');
+    });
+    Route::middleware('role:comptable,direction,admin')->group(function () {
+        Route::post('/purchase-orders', [PurchaseOrderController::class, 'store']);
+        Route::post('/purchase-orders/{order}/send', [PurchaseOrderController::class, 'send'])->whereNumber('order');
     });
 
     // Traçabilité des commerciaux (K3) : superviseur, direction, administration (périmètre pays)

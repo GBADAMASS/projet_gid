@@ -84,6 +84,9 @@ class DeliveryController extends Controller
     {
         $query = Delivery::with(['client', 'serialNumber.stockItem', 'driver']);
         $this->scope($query, $request);
+        if ($request->user()->role === 'livreur') {
+            $query->where('driver_id', $request->user()->id);
+        }
 
         if ($request->has('status')) {
             $query->where('status', $request->status);
@@ -105,6 +108,7 @@ class DeliveryController extends Controller
 
     public function show(Request $request, Delivery $delivery)
     {
+        $this->authorizeDelivery($request, $delivery);
         $delivery->load(['client', 'serialNumber.stockItem', 'driver', 'warehouse']);
 
         return response()->json(Present::delivery($delivery));
@@ -113,9 +117,7 @@ class DeliveryController extends Controller
     /** Démarrer une livraison (statut → en_route). */
     public function start(Request $request, Delivery $delivery)
     {
-        $user = $request->user();
-
-        abort_unless($delivery->driver_id === $user->id, 403, 'Cette livraison est assignée à un autre livreur.');
+        $this->authorizeDelivery($request, $delivery, true);
         abort_unless($delivery->status === 'a_livrer', 422, 'Cette livraison ne peut plus être démarrée.');
 
         $delivery->update(['status' => 'en_route', 'started_at' => now()]);
@@ -133,6 +135,7 @@ class DeliveryController extends Controller
             'longitude' => 'nullable|numeric',
         ]);
 
+        $this->authorizeDelivery($request, $delivery, true);
         abort_unless($delivery->status === 'en_route', 422, 'La livraison doit être en route pour être confirmée.');
 
         $delivery->update([
@@ -164,6 +167,7 @@ class DeliveryController extends Controller
             'longitude' => 'nullable|numeric',
         ]);
 
+        $this->authorizeDelivery($request, $delivery, true);
         abort_unless($delivery->status === 'en_route', 422, 'La livraison doit être en route pour déclarer un échec.');
 
         $delivery->update([
@@ -201,6 +205,23 @@ class DeliveryController extends Controller
         });
 
         return response()->json($routes->values());
+    }
+
+
+    /**
+     * Accès à une livraison : le livreur ne voit que les siennes ; les autres profils, celles de leur pays
+     * (404 hors périmètre, pour ne pas révéler l'existence de la livraison).
+     */
+    private function authorizeDelivery(Request $request, Delivery $delivery, bool $driverOnly = false): void
+    {
+        $user = $request->user();
+        if ($driverOnly || $user->role === 'livreur') {
+            abort_unless((int) $delivery->driver_id === (int) $user->id, $user->role === 'livreur' ? 403 : 404,
+                'Cette livraison est assignée à un autre livreur.');
+
+            return;
+        }
+        abort_unless($user->canConsolidate() || $delivery->country === $user->country, 404);
     }
 
     /** Restreint la liste au pays de l'utilisateur sauf profils consolidés. */

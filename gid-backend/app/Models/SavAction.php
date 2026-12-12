@@ -18,7 +18,7 @@ class SavAction extends Model
 
     public function ticket(): BelongsTo
     {
-        return $this->belongsTo(SavTicket::class);
+        return $this->belongsTo(SavTicket::class, 'ticket_id');
     }
 
     public function user(): BelongsTo

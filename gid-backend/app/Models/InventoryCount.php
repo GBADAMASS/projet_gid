@@ -10,10 +10,10 @@ class InventoryCount extends Model
 {
     protected $fillable = [
         'ref', 'warehouse_id', 'type', 'status',
-        'created_by', 'validated_by', 'started_at', 'validated_at',
+        'created_by', 'validated_by', 'started_at', 'validated_at', 'completed_at',
     ];
 
-    protected $casts = ['started_at' => 'datetime', 'validated_at' => 'datetime'];
+    protected $casts = ['started_at' => 'datetime', 'validated_at' => 'datetime', 'completed_at' => 'datetime'];
 
     public function warehouse(): BelongsTo
     {

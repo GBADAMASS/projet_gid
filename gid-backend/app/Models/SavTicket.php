@@ -45,7 +45,7 @@ class SavTicket extends Model
 
     public function actions(): HasMany
     {
-        return $this->hasMany(SavAction::class);
+        return $this->hasMany(SavAction::class, 'ticket_id');
     }
 
     public function scopeForCountry($query, string $country)

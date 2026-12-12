@@ -7,7 +7,14 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class InventoryCountLine extends Model
 {
-    protected $fillable = ['inventory_count_id', 'stock_item_id', 'location_id', 'qty_expected', 'qty_counted', 'variance', 'motive'];
+    protected $fillable = ['inventory_count_id', 'stock_item_id', 'location_id', 'qty_expected', 'qty_counted', 'variance', 'motive', 'counted_by', 'counted_at'];
+
+    protected $casts = ['counted_at' => 'datetime', 'qty_expected' => 'integer', 'qty_counted' => 'integer', 'variance' => 'integer'];
+
+    public function countedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'counted_by');
+    }
 
     public function inventoryCount(): BelongsTo
     {

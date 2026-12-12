@@ -39,4 +39,9 @@ class PurchaseOrder extends Model
     {
         return $this->hasMany(StockMovement::class);
     }
+
+    public function receptions(): HasMany
+    {
+        return $this->hasMany(Reception::class);
+    }
 }

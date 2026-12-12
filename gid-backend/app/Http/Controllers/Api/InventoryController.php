@@ -19,6 +19,7 @@ class InventoryController extends Controller
 {
     public function show(Request $request, InventoryCount $inventory)
     {
+        $this->authorizeInventory($request, $inventory);
         $inventory->load(['warehouse', 'lines.stockItem', 'lines.location', 'lines.countedBy', 'createdBy', 'validatedBy']);
 
         $data = Present::inventoryCount($inventory);
@@ -39,6 +40,7 @@ class InventoryController extends Controller
     /** Démarrer une campagne planifiée. */
     public function start(Request $request, InventoryCount $inventory)
     {
+        $this->authorizeInventory($request, $inventory);
         abort_unless(in_array($inventory->status, ['planifie', 'en_cours'], true), 422, 'Cet inventaire ne peut pas être démarré.');
 
         if ($inventory->status === 'planifie') {
@@ -51,6 +53,7 @@ class InventoryController extends Controller
     /** Enregistrer le comptage d'une ligne (qty_counted + écart + motif éventuel). */
     public function recordCount(Request $request, InventoryCount $inventory)
     {
+        $this->authorizeInventory($request, $inventory);
         $validated = $request->validate([
             'line_id' => 'required|exists:inventory_count_lines,id',
             'counted_qty' => 'required|integer|min:0',
@@ -84,6 +87,7 @@ class InventoryController extends Controller
     /** Soumettre l'inventaire à validation (toutes les lignes comptées). */
     public function submit(Request $request, InventoryCount $inventory)
     {
+        $this->authorizeInventory($request, $inventory);
         abort_unless($inventory->status === 'en_cours', 422, 'L\'inventaire doit être en cours.');
 
         $uncounted = $inventory->lines()->whereNull('counted_at')->count();
@@ -97,6 +101,7 @@ class InventoryController extends Controller
     /** Valider : applique les écarts au stock. Réservé supervision/admin. */
     public function validate(Request $request, InventoryCount $inventory)
     {
+        $this->authorizeInventory($request, $inventory);
         $user = $request->user();
         abort_unless(in_array($user->role, ['superviseur', 'admin', 'direction'], true), 403, 'Validation réservée à la supervision.');
         abort_unless($inventory->status === 'en_validation', 422, 'L\'inventaire doit être soumis pour validation.');
@@ -159,6 +164,13 @@ class InventoryController extends Controller
             'inventories' => collect($inventories->items())->map(fn ($i) => Present::inventoryCount($i))->values(),
             'pagination' => ['page' => $inventories->currentPage(), 'total' => $inventories->total()],
         ]);
+    }
+
+    /** Inventaire d'un entrepôt hors du pays de l'utilisateur : 404. */
+    private function authorizeInventory(Request $request, InventoryCount $inventory): void
+    {
+        $user = $request->user();
+        abort_unless($user->canConsolidate() || $inventory->warehouse?->country === $user->country, 404);
     }
 
     /** Isolation pays : via l'entrepôt (les tables stock n'ont pas de colonne country). */

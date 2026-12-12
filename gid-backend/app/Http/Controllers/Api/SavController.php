@@ -42,8 +42,8 @@ class SavController extends Controller
             ],
             'tickets' => $tickets->map(fn ($t) => Present::savTicket($t))->values(),
             'overdue' => $tickets
-                ->filter(fn ($t) => in_array($t->status, ['ouvert', 'diagnostic', 'en_reparation'])
-                    && $t->opened_at->diffInDays(now()) > self::SLA_DAYS[$t->priority] ?? 7)
+                ->filter(fn ($t) => in_array($t->status, ['ouvert', 'diagnostic', 'en_reparation'], true)
+                    && ($t->sla_deadline ?? $t->opened_at->copy()->addDays(self::SLA_DAYS[$t->priority] ?? 7))->isPast())
                 ->map(fn ($t) => Present::savTicket($t))->values(),
         ]);
     }
@@ -78,6 +78,7 @@ class SavController extends Controller
     /** Détail d'un ticket avec son historique d'actions. */
     public function show(Request $request, SavTicket $ticket)
     {
+        $this->authorizeTicket($request, $ticket);
         $ticket->load(['client', 'serialNumber.stockItem', 'assignedTo', 'purchase', 'actions.user']);
 
         return response()->json([
@@ -147,6 +148,7 @@ class SavController extends Controller
             'resolution' => 'nullable|string|max:2000',
         ]);
 
+        $this->authorizeTicket($request, $ticket);
         $user = $request->user();
         $newStatus = $validated['status'];
 
@@ -207,6 +209,7 @@ class SavController extends Controller
             'is_internal' => 'nullable|boolean',
         ]);
 
+        $this->authorizeTicket($request, $ticket);
         $action = SavAction::create([
             'ticket_id' => $ticket->id,
             'user_id' => $request->user()->id,
@@ -226,12 +229,15 @@ class SavController extends Controller
             'technician_id' => 'required|exists:users,id',
         ]);
 
+        $this->authorizeTicket($request, $ticket);
         abort_unless(in_array($ticket->status, ['ouvert', 'diagnostic'], true),
             422, 'Seuls les tickets ouverts ou en diagnostic peuvent être assignés.');
 
         $technician = \App\Models\User::findOrFail($validated['technician_id']);
         abort_unless($technician->role === 'admin' || $technician->role === 'superviseur',
             422, 'Le technicien doit être un superviseur ou un administrateur.');
+        abort_unless($technician->canConsolidate() || $technician->country === $ticket->country,
+            422, 'Le technicien doit appartenir au pays du ticket.');
 
         $ticket->update(['assigned_to' => $technician->id]);
 
@@ -279,6 +285,19 @@ class SavController extends Controller
             'tickets' => $tickets->map(fn ($t) => Present::savTicket($t))->values(),
             'pagination' => ['page' => 1, 'total' => $tickets->count()],
         ]);
+    }
+
+
+    /** Ticket hors périmètre (autre pays, ou ticket d'un autre client) : 404. */
+    private function authorizeTicket(Request $request, SavTicket $ticket): void
+    {
+        $user = $request->user();
+        if ($user->role === 'client') {
+            abort_unless($user->clientFile && (int) $ticket->client_id === (int) $user->clientFile->id, 404);
+
+            return;
+        }
+        abort_unless($user->canConsolidate() || $ticket->country === $user->country, 404);
     }
 
     /** Restreint au pays de l'utilisateur sauf profils consolidés. */

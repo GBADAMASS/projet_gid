@@ -62,6 +62,9 @@ class DatabaseSeeder extends Seeder
         $this->visits();
         $this->alertsAndAudit();
         $this->notifications();
+
+        // Assistant 6 : livraisons, SAV, inventaire planifié, bon de commande à réceptionner
+        $this->call(Assistant6Seeder::class);
     }
 
     /** Date de la maquette décalée sur aujourd'hui. */

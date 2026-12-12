@@ -24,6 +24,8 @@ use Carbon\CarbonInterface;
  */
 class Present
 {
+    use PresentsAssistant6;
+
     public static function dt(?CarbonInterface $d): ?string
     {
         return $d?->format('Y-m-d\TH:i');

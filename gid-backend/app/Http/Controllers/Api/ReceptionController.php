@@ -24,6 +24,7 @@ class ReceptionController extends Controller
     /** Détail d'une réception avec le bon de commande attendu. */
     public function show(Request $request, Reception $reception)
     {
+        $this->authorizeReception($request, $reception);
         $reception->load(['purchaseOrder.lines.stockItem', 'lines.stockItem', 'receivedBy', 'warehouse']);
 
         return response()->json(Present::reception($reception));
@@ -57,6 +58,7 @@ class ReceptionController extends Controller
      */
     public function recordLine(Request $request, Reception $reception)
     {
+        $this->authorizeReception($request, $reception);
         $validated = $request->validate([
             'purchase_order_line_id' => 'required|exists:purchase_order_lines,id',
             'qty_received' => 'required|integer|min:1',
@@ -84,7 +86,7 @@ class ReceptionController extends Controller
                 422, 'Le nombre de numéros de série doit correspondre à la quantité reçue.');
         }
 
-        $line = DB::transaction(function () use ($reception, $orderLine, $validated, $request) {
+        $line = DB::transaction(function () use ($reception, $orderLine, $validated, $request, $remaining) {
             $line = ReceptionLine::create([
                 'reception_id' => $reception->id,
                 'purchase_order_line_id' => $orderLine->id,
@@ -133,6 +135,7 @@ class ReceptionController extends Controller
     /** Clôturer la réception : toutes les lignes du bon doivent être traitées. */
     public function complete(Request $request, Reception $reception)
     {
+        $this->authorizeReception($request, $reception);
         abort_unless($reception->status === 'en_cours', 422, 'La réception doit être en cours.');
 
         $pending = $reception->purchaseOrder->lines()
@@ -154,6 +157,7 @@ class ReceptionController extends Controller
     /** Rejeter une réception avec motif (photographie des avaries). */
     public function reject(Request $request, Reception $reception)
     {
+        $this->authorizeReception($request, $reception);
         $validated = $request->validate([
             'notes' => 'required|string|max:1000',
             'damage_photos' => 'nullable|array',
@@ -230,6 +234,13 @@ class ReceptionController extends Controller
             'endommage' => 'usage',
             default => 'rebut',
         };
+    }
+
+    /** Réception d'un entrepôt hors du pays de l'utilisateur : 404. */
+    private function authorizeReception(Request $request, Reception $reception): void
+    {
+        $user = $request->user();
+        abort_unless($user->canConsolidate() || $reception->warehouse?->country === $user->country, 404);
     }
 
     private function assertCountry(Request $request, ?string $country): void
