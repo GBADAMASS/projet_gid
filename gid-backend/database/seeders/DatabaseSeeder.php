@@ -8,10 +8,24 @@ use App\Models\AuditEntry;
 use App\Models\Category;
 use App\Models\Client;
 use App\Models\ClientNotification;
+use App\Models\InventoryCount;
+use App\Models\InventoryCountLine;
+use App\Models\Location;
+use App\Models\Lot;
 use App\Models\Operation;
 use App\Models\Product;
+use App\Models\PurchaseOrder;
+use App\Models\PurchaseOrderLine;
+use App\Models\Reservation;
+use App\Models\SerialNumber;
+use App\Models\StockItem;
+use App\Models\StockLevel;
+use App\Models\StockMovement;
+use App\Models\StockTransfer;
+use App\Models\StockTransferLine;
 use App\Models\User;
 use App\Models\Visit;
+use App\Models\Warehouse;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Hash;
@@ -41,6 +55,7 @@ class DatabaseSeeder extends Seeder
         $this->agencies();
         $this->users();
         $this->catalog();
+        $this->stock();
         $this->clients();
         $this->operations();
         $this->history();
@@ -104,6 +119,8 @@ class DatabaseSeeder extends Seeder
         $this->user('u-sp1', 'Afi Mensah', '+228 90 00 33 44', 'superviseur', 'TG', 'ag-tg-1');
         $this->user('u-dg1', 'Direction générale', '+228 90 00 55 66', 'direction', 'TG');
         $this->user('u-ad1', 'Admin central', '+228 90 00 77 88', 'admin', 'TG');
+        // Module M — Stock : magasinier
+        $this->user('u-mg1', 'Kofi Gbedey', '+228 90 00 99 00', 'magasinier', 'TG');
     }
 
     private function catalog(): void
@@ -131,6 +148,213 @@ class DatabaseSeeder extends Seeder
             }
             $this->ids[$key] = $p->id;
         }
+    }
+
+    /** Module M — Stock : entrepôts, articles, niveaux, mouvements. */
+    private function stock(): void
+    {
+        // Entrepôts : central par pays + dépôts d'agence
+        foreach ([
+            ['wh-tg-central', 'Entrepôt central — Lomé', 'central', 'TG', null, 'Zone industrielle de Lomé', 5000],
+            ['wh-tg-ag1', 'Dépôt — Lomé-Bè', 'agence', 'TG', 'ag-tg-1', 'Quartier Bè', 800],
+            ['wh-tg-ag2', 'Dépôt — Lomé-Tokoin', 'agence', 'TG', 'ag-tg-2', 'Quartier Tokoin', 600],
+            ['wh-tg-ag3', 'Dépôt — Kara', 'agence', 'TG', 'ag-tg-3', 'Centre Kara', 500],
+            ['wh-ne-central', 'Entrepôt central — Niamey', 'central', 'NE', null, 'Zone industrielle de Niamey', 4000],
+            ['wh-ne-ag1', 'Dépôt — Niamey-Plateau', 'agence', 'NE', 'ag-ne-1', 'Quartier Plateau', 700],
+            ['wh-ne-ag2', 'Dépôt — Zinder', 'agence', 'NE', 'ag-ne-2', 'Centre Zinder', 450],
+            ['wh-ml-central', 'Entrepôt central — Bamako', 'central', 'ML', null, 'Zone industrielle de Bamako', 4500],
+            ['wh-ml-ag1', 'Dépôt — Bamako-Hamdallaye', 'agence', 'ML', 'ag-ml-1', 'Quartier Hamdallaye', 600],
+            ['wh-ml-ag2', 'Dépôt — Bamako-ACI 2000', 'agence', 'ML', 'ag-ml-2', 'ACI 2000', 550],
+        ] as [$key, $name, $kind, $country, $agency, $address, $capacity]) {
+            $this->ids[$key] = Warehouse::create([
+                'name' => $name, 'kind' => $kind, 'country' => $country,
+                'agency_id' => $agency ? $this->ids[$agency] : null,
+                'address' => $address, 'capacity' => $capacity, 'is_mobile' => false,
+            ])->id;
+        }
+
+        // Emplacements (allée-rayon-case)
+        foreach ([
+            ['wh-tg-central', 'TG-A-01-01', 'Allée A, Rayon 01, Case 01'],
+            ['wh-tg-central', 'TG-A-01-02', 'Allée A, Rayon 01, Case 02'],
+            ['wh-tg-central', 'TG-A-02-01', 'Allée A, Rayon 02, Case 01'],
+            ['wh-tg-central', 'TG-B-01-01', 'Allée B, Rayon 01, Case 01'],
+            ['wh-ne-central', 'NE-A-01-01', 'Allée A, Rayon 01, Case 01'],
+            ['wh-ne-central', 'NE-A-01-02', 'Allée A, Rayon 01, Case 02'],
+            ['wh-ml-central', 'ML-A-01-01', 'Allée A, Rayon 01, Case 01'],
+            ['wh-ml-central', 'ML-A-01-02', 'Allée A, Rayon 01, Case 02'],
+        ] as [$wh, $code, $label]) {
+            Location::create(['warehouse_id' => $this->ids[$wh], 'code' => $code, 'label' => $label]);
+        }
+
+        // Articles de stock (plus détaillés que products)
+        foreach ([
+            ['si-p1', 'REF-001', '4890012345678', 'c-elec', 'Réfrigérateur Haier 210 L', 'unité', 150000, 220000, 5, 3, true, false, false, 'TG'],
+            ['si-p2', 'REF-002', '4890012345679', 'c-elec', 'Congélateur coffre 200 L', 'unité', 180000, 245000, 5, 3, true, false, false, 'TG'],
+            ['si-p3', 'TV-001', '4890012345680', 'c-tv', 'Téléviseur LED 43"', 'unité', 120000, 165000, 10, 5, true, false, false, 'TG'],
+            ['si-p4', 'MOTO-001', '4890012345681', 'c-moto', 'Moto 125 cc', 'unité', 400000, 550000, 3, 2, true, true, false, 'TG'],
+            ['si-p5', 'SOL-001', '4890012345682', 'c-solaire', 'Kit solaire 300 W', 'unité', 120000, 185000, 8, 4, true, false, true, 'TG'],
+            ['si-p6', 'MEUB-001', '4890012345683', 'c-meuble', 'Canapé 3 places', 'unité', 150000, 245000, 3, 2, false, false, false, 'TG'],
+            ['si-p7', 'PHONE-001', '4890012345684', 'c-phone', 'Smartphone 128 Go', 'unité', 55000, 85000, 15, 8, true, true, false, 'TG'],
+            ['si-p8', 'VENT-001', '4890012345685', 'c-elec', 'Ventilateur sur pied', 'unité', 15000, 25000, 20, 10, false, false, false, 'TG'],
+        ] as [$key, $sku, $barcode, $cat, $name, $unit, $cost, $sale, $threshold, $safety, $serial, $lots, $expiry, $country]) {
+            $this->ids[$key] = StockItem::create([
+                'country' => $country, 'sku' => $sku, 'barcode' => $barcode,
+                'category_id' => $this->ids[$cat], 'name' => $name, 'unit' => $unit,
+                'cost_price' => $cost, 'sale_price' => $sale,
+                'threshold' => $threshold, 'safety_stock' => $safety,
+                'has_serial' => $serial, 'has_lots' => $lots, 'track_expiry' => $expiry,
+                'active' => true,
+            ])->id;
+        }
+
+        // Niveaux de stock par entrepôt
+        $stockLevels = [
+            ['si-p1', 'wh-tg-central', 45, 12, 5],
+            ['si-p1', 'wh-tg-ag1', 8, 3, 2],
+            ['si-p2', 'wh-tg-central', 30, 5, 3],
+            ['si-p3', 'wh-tg-central', 60, 8, 5],
+            ['si-p3', 'wh-tg-ag2', 15, 2, 2],
+            ['si-p4', 'wh-tg-central', 20, 5, 2],
+            ['si-p5', 'wh-tg-central', 40, 10, 4],
+            ['si-p5', 'wh-ne-central', 25, 6, 3],
+            ['si-p5', 'wh-ml-central', 30, 8, 4],
+            ['si-p6', 'wh-tg-central', 10, 2, 2],
+            ['si-p7', 'wh-tg-central', 80, 15, 8],
+            ['si-p7', 'wh-ne-central', 50, 10, 5],
+            ['si-p7', 'wh-ml-central', 60, 12, 6],
+            ['si-p8', 'wh-tg-central', 100, 0, 10],
+        ];
+        foreach ($stockLevels as [$item, $wh, $physical, $reserved, $safety]) {
+            StockLevel::create([
+                'stock_item_id' => $this->ids[$item],
+                'warehouse_id' => $this->ids[$wh],
+                'physical' => $physical,
+                'reserved' => $reserved,
+                'safety' => $safety,
+            ]);
+        }
+
+        // Numéros de série (pour articles avec has_serial)
+        $serials = [
+            ['si-p4', 'wh-tg-central', 'MOTO-TG-001234', 'en_stock'],
+            ['si-p4', 'wh-tg-central', 'MOTO-TG-001235', 'en_stock'],
+            ['si-p4', 'wh-tg-central', 'MOTO-TG-001236', 'en_stock'],
+            ['si-p7', 'wh-tg-central', 'SN-TG-100001', 'en_stock'],
+            ['si-p7', 'wh-tg-central', 'SN-TG-100002', 'en_stock'],
+            ['si-p7', 'wh-tg-central', 'SN-TG-100003', 'en_stock'],
+        ];
+        foreach ($serials as [$item, $wh, $value, $status]) {
+            SerialNumber::create([
+                'stock_item_id' => $this->ids[$item],
+                'warehouse_id' => $this->ids[$wh],
+                'value' => $value,
+                'status' => $status,
+                'client_id' => null,
+            ]);
+        }
+
+        // Lots (pour articles périssables)
+        Lot::create([
+            'stock_item_id' => $this->ids['si-p5'],
+            'code' => 'LOT-SOL-2024-01',
+            'expiry' => now()->addMonths(18)->toDateString(),
+            'qty' => ['wh-tg-central' => 20, 'wh-ne-central' => 15, 'wh-ml-central' => 20],
+        ]);
+
+        // Mouvements de stock (réceptions, réservations, livraisons)
+        $movements = [
+            ['si-p1', 'wh-tg-central', 'reception', 50, 'u-mg1', 'Réception fournisseur Haier'],
+            ['si-p1', 'wh-tg-central', 'reservation', -12, null, 'Réservation contrat GID-TG-0142'],
+            ['si-p5', 'wh-tg-central', 'reception', 60, 'u-mg1', 'Réception fournisseur SunPower'],
+            ['si-p5', 'wh-tg-central', 'reservation', -10, null, 'Réservation contrat GID-TG-0143'],
+            ['si-p4', 'wh-tg-central', 'reception', 25, 'u-mg1', 'Réception fournisseur Yamaha'],
+            ['si-p4', 'wh-tg-central', 'livraison', -5, 'u-mg1', 'Livraison client GID-TG-0151'],
+        ];
+        foreach ($movements as [$item, $wh, $kind, $qty, $user, $motive]) {
+            StockMovement::create([
+                'stock_item_id' => $this->ids[$item],
+                'warehouse_id' => $this->ids[$wh],
+                'kind' => $kind,
+                'qty' => $qty,
+                'user_id' => $user ? $this->ids[$user] : null,
+                'motive' => $motive,
+            ]);
+        }
+
+        // Réservations (liées aux échéanciers) - sans clients pour l'instant
+        $reservations = [
+            ['si-p1', 'wh-tg-central', 'CTR-001', null, 12, now()->addDays(14)],
+            ['si-p5', 'wh-tg-central', 'CTR-002', null, 10, now()->addDays(7)],
+            ['si-p3', 'wh-tg-ag2', 'CTR-003', null, 2, now()->addDays(21)],
+        ];
+        foreach ($reservations as [$item, $wh, $contract, $client, $qty, $expires]) {
+            Reservation::create([
+                'stock_item_id' => $this->ids[$item],
+                'warehouse_id' => $this->ids[$wh],
+                'contract_ref' => $contract,
+                'client_id' => null,
+                'qty' => $qty,
+                'expires_at' => $expires,
+                'status' => 'active',
+            ]);
+        }
+
+        // Transferts inter-entrepôts
+        $transfer = StockTransfer::create([
+            'ref' => 'TRF-20261209-001',
+            'from_warehouse_id' => $this->ids['wh-tg-central'],
+            'to_warehouse_id' => $this->ids['wh-tg-ag1'],
+            'status' => 'en_transit',
+            'requested_by' => $this->ids['u-mg1'],
+            'requested_at' => $this->d('2026-12-09T10:00'),
+            'shipped_at' => $this->d('2026-12-09T11:30'),
+        ]);
+        $this->ids['trf1'] = $transfer->id;
+        StockTransferLine::create([
+            'transfer_id' => $transfer->id,
+            'stock_item_id' => $this->ids['si-p1'],
+            'qty_requested' => 5,
+            'qty_sent' => 5,
+            'qty_received' => 0,
+        ]);
+
+        // Bons de commande fournisseur
+        $po = PurchaseOrder::create([
+            'ref' => 'PO-20261209-001',
+            'warehouse_id' => $this->ids['wh-tg-central'],
+            'supplier' => 'Haier West Africa',
+            'status' => 'envoye',
+            'expected_at' => $this->d('2026-12-20')->toDateString(),
+            'created_by' => $this->ids['u-mg1'],
+        ]);
+        $this->ids['po1'] = $po->id;
+        PurchaseOrderLine::create([
+            'purchase_order_id' => $po->id,
+            'stock_item_id' => $this->ids['si-p1'],
+            'qty_ordered' => 20,
+            'qty_received' => 0,
+            'unit_cost' => 145000,
+        ]);
+
+        // Campagne d'inventaire
+        $inv = InventoryCount::create([
+            'ref' => 'INV-20261209-001',
+            'warehouse_id' => $this->ids['wh-tg-ag1'],
+            'type' => 'tournant',
+            'status' => 'en_cours',
+            'created_by' => $this->ids['u-mg1'],
+            'started_at' => $this->d('2026-12-09T08:00'),
+        ]);
+        $this->ids['inv1'] = $inv->id;
+        InventoryCountLine::create([
+            'inventory_count_id' => $inv->id,
+            'stock_item_id' => $this->ids['si-p1'],
+            'location_id' => null,
+            'qty_expected' => 8,
+            'qty_counted' => 8,
+            'variance' => 0,
+        ]);
     }
 
     private function clients(): void

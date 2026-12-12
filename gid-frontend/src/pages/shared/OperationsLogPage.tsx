@@ -4,6 +4,7 @@ import { Button, Card, DataTable, Flag, PageHeader, Segmented, SyncBadge, Valida
 import { useApp } from '@/context/AppContext';
 import { clientById } from '@/data/store';
 import { agencyById, agentById, operationsIn } from '@/data/selectors';
+import { downloadCsv } from '@/lib/export';
 import { dateTime, fcfa } from '@/lib/format';
 
 /**
@@ -17,7 +18,9 @@ export default function OperationsLogPage() {
   return (
     <>
       <PageHeader title="Journal des opérations" subtitle="Traçabilité complète : agent, reçu, saisie, synchronisation, validation"
-        actions={<Button variant="secondary" icon={<Download size={16} />}>Exporter</Button>} />
+        actions={<Button variant="secondary" icon={<Download size={16} />} onClick={() => downloadCsv(`journal-operations-${scope}.csv`,
+        ['Reçu', 'Client', 'Agent', 'Agence', 'Montant', 'Saisie', 'Synchro', 'Synchro le', 'Validation'],
+        rows.map((o) => [o.receiptNumber, clientById(o.clientId)?.fullName ?? '', agentById(o.agentId)?.fullName ?? '', agencyById(o.agencyId)?.name ?? '', o.amount, dateTime(o.capturedAt), o.sync, o.syncedAt ? dateTime(o.syncedAt) : '', o.validation]))}>Exporter</Button>} />
       <Segmented className="mb-4" value={f} onChange={setF} options={[{ value: 'all', label: 'Toutes' }, { value: 'local', label: 'En attente de synchro' }, { value: 'en_attente', label: 'En attente de validation' }]} />
       <Card>
         <DataTable rows={rows} rowKey={(o) => o.id} columns={[

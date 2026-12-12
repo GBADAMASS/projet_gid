@@ -13,6 +13,7 @@ use App\Http\Controllers\Api\InstallmentController;
 use App\Http\Controllers\Api\OperationController;
 use App\Http\Controllers\Api\PaymentPlanController;
 use App\Http\Controllers\Api\RegistrationController;
+use App\Http\Controllers\Api\StockController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -106,5 +107,19 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::patch('/users/{user}', [AdminController::class, 'updateUser']);
         Route::post('/products', [AdminController::class, 'storeProduct']);
         Route::put('/products/{product}', [AdminController::class, 'updateProduct']);
+    });
+
+    // Module M — Stock (assistant 5) : magasinier, comptable, direction, admin
+    Route::middleware('role:magasinier,comptable,direction,admin')->prefix('stock')->group(function () {
+        Route::get('/dashboard', [StockController::class, 'dashboard']);
+        Route::get('/items', [StockController::class, 'items']);
+        Route::get('/items/{id}', [StockController::class, 'itemDetail']);
+        Route::get('/warehouses', [StockController::class, 'warehouses']);
+        Route::get('/movements', [StockController::class, 'movements']);
+        Route::get('/transfers', [StockController::class, 'transfers']);
+        Route::post('/transfers', [StockController::class, 'createTransfer']);
+        Route::get('/purchase-orders', [StockController::class, 'purchaseOrders']);
+        Route::get('/inventories', [StockController::class, 'inventories']);
+        Route::post('/inventories', [StockController::class, 'createInventory']);
     });
 });

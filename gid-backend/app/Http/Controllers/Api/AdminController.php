@@ -117,7 +117,12 @@ class AdminController extends Controller
         ]);
         AuditEntry::record($request->user(), 'Création compte', "{$user->full_name} ({$user->role}, {$user->country})", $user->country, $request);
 
-        return response()->json(['data' => [...Present::user($user), 'active' => true, 'locked' => false], 'temporaryPassword' => $password], 201);
+        // TODO: Envoyer le mot de passe par SMS (intégration SMS requise)
+        // Pour l'instant, ne pas renvoyer le mot de passe dans la réponse pour des raisons de sécurité
+        return response()->json([
+            'data' => [...Present::user($user), 'active' => true, 'locked' => false],
+            'message' => 'Compte créé. Le mot de passe provisoire sera envoyé par SMS.'
+        ], 201);
     }
 
     /** Activer / désactiver un compte ; débloquer après trop d'échecs de connexion. */

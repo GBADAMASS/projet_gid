@@ -4,7 +4,7 @@ import { api, setUnauthorizedHandler, tokenStore } from '@/lib/api';
 import { OPERATIONS, clearPrivate, hydrate, hydrateCatalog, type Bootstrap, type Catalog } from '@/data/store';
 import { flushOutbox, localOperations } from '@/data/outbox';
 
-/** Comptes de démonstration créés par le seeder Laravel (mot de passe : « password »). */
+/** Comptes de démonstration créés par le seeder Laravel (mot de passe : « password » - DEV ONLY). */
 export const DEMO_PHONES: Record<Role, string> = {
   client: '+22890123456',
   agent: '+22890112233',

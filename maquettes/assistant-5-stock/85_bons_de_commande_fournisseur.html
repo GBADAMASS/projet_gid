@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>GID — Bons de commande fournisseur</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/maquette.css">
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand"><div class="logo">G</div><div><div class="name">GID</div><div class="sub">Gestion &amp; Inclusion Digitale</div></div></div>
+    <nav class="nav">
+      <div class="group">Pilotage</div>
+      <a href="#"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>Tableau de bord</a>
+      <a href="#"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>Portefeuille</a>
+      <a href="#"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg>Opérations</a>
+      <a href="#"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>Visites</a>
+      <div class="group">Stock</div>
+      <a href="#"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>Tableau de bord</a>
+      <a href="#"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>Articles</a>
+      <a href="#"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01"/><path d="M16 6h.01"/><path d="M12 6h.01"/><path d="M12 10h.01"/><path d="M12 14h.01"/><path d="M16 10h.01"/><path d="M16 14h.01"/><path d="M8 10h.01"/><path d="M8 14h.01"/></svg>Entrepôts</a>
+      <a href="#"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>Mouvements</a>
+      <a href="#"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>Transferts</a>
+      <a href="#" class="active"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>Commandes</a>
+      <a href="#"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg>Inventaires</a>
+      <div class="group">Administration</div>
+      <a href="#"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Utilisateurs</a>
+      <a href="#"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>Rapports</a>
+      <a href="#"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 1v2m0 18v2M4.2 4.2l1.4 1.4m12.8 12.8 1.4 1.4M1 12h2m18 0h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/></svg>Paramètres</a>
+      <a href="#"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Sécurité</a>
+    </nav>
+    <div class="foot">GID v2.0 · Module M — Stock</div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>Rechercher un client, un reçu, un article…</div>
+      <span class="scope"><span class="flag tg"></span>Togo<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></span>
+      <div class="bell"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="dot"></span></div>
+      <div class="userbox"><div class="avatar">KA</div><div><div class="n">Kossi Amegbor</div><div class="r">Comptabilité · Togo</div></div></div>
+    </header>
+
+    <div class="content">
+      <div class="pagehead">
+        <div>
+          <h1>Bons de commande fournisseur</h1>
+          <p>Brouillon → envoyé → reçu partiellement → reçu → clôturé. Réappro automatique sous le seuil.</p>
+        </div>
+        <button class="btn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>Nouveau bon</button>
+      </div>
+
+      <!-- Propositions de réappro -->
+      <div class="card" style="margin-bottom:16px">
+        <div class="ch"><h3>Propositions de réapprovisionnement</h3><span class="badge amber">3 suggestions</span><div class="sub">Article sous le seuil — commande fournisseur ou transfert depuis le central</div></div>
+        <div class="cb flush">
+          <table class="tbl">
+            <tr><th>Article</th><th>Entrepôt</th><th class="r">Disponible</th><th class="r">Seuil</th><th class="r">Quantité proposée</th><th>Source</th><th></th></tr>
+            <tr><td><b>Samsung Galaxy A15 128 Go</b></td><td>Agence Kara</td><td class="r num" style="color:var(--warning);font-weight:700">2</td><td class="r num">4</td><td class="r num">6</td><td><span class="badge blue">Transfert central</span></td><td class="r"><button class="btn sm">Créer le BC</button></td></tr>
+            <tr><td><b>Réfrigérateur 300 L double porte</b></td><td>Agence Kara</td><td class="r num" style="color:var(--warning);font-weight:700">1</td><td class="r num">3</td><td class="r num">5</td><td><span class="badge grey">Commande fournisseur</span></td><td class="r"><button class="btn sm">Créer le BC</button></td></tr>
+            <tr><td><b>Huile végétale 5 L</b></td><td>Agence Kara</td><td class="r num" style="color:var(--warning);font-weight:700">12</td><td class="r num">30</td><td class="r num">48</td><td><span class="badge blue">Transfert central</span></td><td class="r"><button class="btn sm">Créer le BC</button></td></tr>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="cb" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+          <span class="chip on">Tous statuts</span><span class="chip">Brouillon</span><span class="chip">Envoyé</span><span class="chip">Reçu partiellement</span><span class="chip">Reçu</span><span class="chip">Clôturé</span>
+          <select class="select" style="width:auto"><option>Tous les entrepôts</option><option>Central Lomé</option></select>
+          <select class="select" style="width:auto"><option>Tous les fournisseurs</option></select>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:12px">
+        <div class="cb flush">
+          <table class="tbl">
+            <tr><th>Bon</th><th>Fournisseur</th><th>Entrepôt</th><th>Articles</th><th class="r">Reçu</th><th>Statut</th><th>Échéance</th></tr>
+            <tr>
+              <td class="num"><b>BC-2026-032</b><span class="sub2">12/12/2026</span></td>
+              <td>Samsung Sénégal</td><td>Central Lomé</td>
+              <td>Samsung Galaxy A15 ×20 · TV LED 43" ×10</td>
+              <td class="r num">0 / 30</td>
+              <td><span class="badge grey">Brouillon</span></td>
+              <td class="num">28/12/2026</td>
+            </tr>
+            <tr>
+              <td class="num"><b>BC-2026-031</b><span class="sub2">10/12/2026</span></td>
+              <td>Tecno Distribution Lomé</td><td>Central Lomé</td>
+              <td>Samsung Galaxy A15 ×30 · TV LED 43" ×10</td>
+              <td class="r num">0 / 40</td>
+              <td><span class="badge blue">Envoyé</span></td>
+              <td class="num">20/12/2026</td>
+            </tr>
+            <tr style="background:#FFFDF5">
+              <td class="num"><b>BC-2026-030</b><span class="sub2">05/12/2026</span></td>
+              <td>TotalÉnergies Lomé</td><td>Central Lomé</td>
+              <td>Huile végétale 5 L ×200</td>
+              <td class="r num"><b>120 / 200</b><div class="progress" style="margin-top:5px"><i class="warn" style="width:60%"></i></div></td>
+              <td><span class="badge amber">Reçu partiellement</span></td>
+              <td class="num" style="color:var(--warning);font-weight:600">15/12/2026</td>
+            </tr>
+            <tr>
+              <td class="num"><b>BC-2026-029</b><span class="sub2">28/11/2026</span></td>
+              <td>Coopérative riz maritime</td><td>Central Lomé</td>
+              <td>Riz local 25 kg ×200</td>
+              <td class="r num">200 / 200</td>
+              <td><span class="badge green">Reçu</span></td>
+              <td class="num">05/12/2026</td>
+            </tr>
+            <tr>
+              <td class="num"><b>BC-2026-024</b><span class="sub2">08/12/2026</span></td>
+              <td>Transsion Niamey</td><td>Central Niamey</td>
+              <td>Infinix Hot 40i ×25</td>
+              <td class="r num">0 / 25</td>
+              <td><span class="badge blue">Envoyé</span></td>
+              <td class="num">18/12/2026</td>
+            </tr>
+            <tr>
+              <td class="num"><b>BC-2026-027</b><span class="sub2">20/11/2026</span></td>
+              <td>Carlcare Bamako</td><td>Central Bamako</td>
+              <td>Tecno Spark 20 ×35</td>
+              <td class="r num">35 / 35</td>
+              <td><span class="badge grey">Clôturé</span></td>
+              <td class="num">30/11/2026</td>
+            </tr>
+          </table>
+        </div>
+      </div>
+
+      <div class="footer-note"><span>Réception avec contrôle quantité et qualité — mouvement « réception » tracé au journal</span><span>GID · Module M</span></div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

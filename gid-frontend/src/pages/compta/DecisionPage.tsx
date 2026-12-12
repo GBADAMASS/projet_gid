@@ -1,12 +1,21 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, CheckCircle2, CircleDot, FileImage, XCircle } from 'lucide-react';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useForm } from 'react-hook-form';
+import { z } from 'zod';
 import { Button, Card, CardBody, CardHeader, Field, Notice, PageHeader, Select, Stat, Textarea, ValidationBadge } from '@/components/ui';
 import { useApp } from '@/context/AppContext';
 import { CLIENTS, OPERATIONS, countryOf, productById } from '@/data/store';
 import { agencyById, agentById, remaining } from '@/data/selectors';
 import { dateTime, fcfa } from '@/lib/format';
 import { ApiError, api } from '@/lib/api';
+
+const rejectSchema = z.object({
+  reason: z.string().min(1, 'Choisissez un motif de rejet.'),
+  comment: z.string(),
+});
+type RejectForm = z.infer<typeof rejectSchema>;
 
 /**
  * Écran 27 — Vérification & décision comptable (section F) : valider ou rejeter, motif obligatoire, traçabilité.
@@ -17,22 +26,22 @@ export default function DecisionPage() {
   const { user, refresh } = useApp();
   const [mode, setMode] = useState<'none' | 'reject'>('none');
   const [checks, setChecks] = useState<Record<string, boolean>>({});
-  const [reason, setReason] = useState('');
-  const [comment, setComment] = useState('');
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
+  const { register, handleSubmit: handleReject, reset: resetReject, formState: { errors: rErrors } } = useForm<RejectForm>({ resolver: zodResolver(rejectSchema) });
   const o = OPERATIONS.find((x) => x.id === id) ?? OPERATIONS[0];
   const c = o && CLIENTS.find((x) => x.id === o.clientId);
   const pu = c?.purchases.find((p) => p.id === o.purchaseId);
   if (!o || !c || !pu) return <Notice tone="warning">Opération introuvable.</Notice>;
 
   const CHECKS = ['Reçu physique conforme', 'Montant reçu en caisse / Mobile Money', 'Client et article cohérents'];
-  const decide = async (action: 'validate' | 'reject') => {
+  const decide = async (action: 'validate' | 'reject', body: Record<string, unknown> = {}) => {
     setBusy(true); setError(undefined);
     try {
-      await api(`/operations/${o.id}/${action}`, { body: action === 'reject' ? { reason, comment: comment || null } : {} });
+      await api(`/operations/${o.id}/${action}`, { body });
       await refresh();
       setMode('none');
+      resetReject();
     } catch (e) { setError(e instanceof ApiError ? (e.field('reason') ?? e.message) : 'Erreur inattendue'); }
     finally { setBusy(false); }
   };
@@ -96,10 +105,10 @@ export default function DecisionPage() {
               </Notice>
             ) : mode === 'reject' ? (
               <>
-                <Field label="Motif du rejet" required><Select value={reason} onChange={(e) => setReason(e.target.value)}><option value="" disabled>Choisir…</option><option>Reçu illisible</option><option>Reçu déjà utilisé</option><option>Montant non reçu en caisse</option><option>Écart montant reçu / déclaré</option><option>Autre</option></Select></Field>
-                <Field label="Commentaire"><Textarea placeholder="Visible par l'agent et le superviseur" value={comment} onChange={(e) => setComment(e.target.value)} /></Field>
+                <Field label="Motif du rejet" required error={rErrors.reason?.message}><Select {...register('reason')}><option value="" disabled>Choisir…</option><option>Reçu illisible</option><option>Reçu déjà utilisé</option><option>Montant non reçu en caisse</option><option>Écart montant reçu / déclaré</option><option>Autre</option></Select></Field>
+                <Field label="Commentaire" error={rErrors.comment?.message}><Textarea placeholder="Visible par l'agent et le superviseur" {...register('comment')} /></Field>
                 <Notice tone="warning">Le portefeuille du client ne sera pas modifié. L'agent sera notifié.</Notice>
-                <div className="grid grid-cols-2 gap-2"><Button variant="secondary" onClick={() => setMode('none')}>Annuler</Button><Button variant="danger" disabled={!reason || busy} onClick={() => decide('reject')}>Confirmer le rejet</Button></div>
+                <div className="grid grid-cols-2 gap-2"><Button variant="secondary" onClick={() => { setMode('none'); resetReject(); }}>Annuler</Button><Button variant="danger" disabled={busy} onClick={handleReject((v) => decide('reject', { reason: v.reason, comment: v.comment || null }))}>Confirmer le rejet</Button></div>
               </>
             ) : (
               <>
@@ -111,7 +120,7 @@ export default function DecisionPage() {
                 <Notice tone="info">La validation crédite {fcfa(o.amount)} au portefeuille et notifie le client.</Notice>
                 {o.sync !== 'synchronise' && <Notice tone="warning">Opération pas encore reçue du terminal de l'agent : validation impossible.</Notice>}
                 <Button variant="success" size="lg" block icon={<CheckCircle2 size={18} />} disabled={busy || o.sync !== 'synchronise' || CHECKS.some((l) => !checks[l])} onClick={() => decide('validate')}>Valider le paiement</Button>
-                <Button variant="secondary" block icon={<XCircle size={16} />} className="text-danger" onClick={() => setMode('reject')}>Rejeter</Button>
+                <Button variant="secondary" block icon={<XCircle size={16} />} className="text-danger" onClick={() => { resetReject(); setMode('reject'); }}>Rejeter</Button>
               </>
             )}
           </CardBody>

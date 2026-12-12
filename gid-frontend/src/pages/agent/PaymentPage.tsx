@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Camera, CheckCircle2, Info, Lock, XCircle } from 'lucide-react';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useForm } from 'react-hook-form';
+import { z } from 'zod';
 import { Button, Card, CardBody, CardHeader, Field, Input, Notice, PageHeader, Select, Stat } from '@/components/ui';
 import { useApp } from '@/context/AppContext';
 import { CLIENTS, OPERATIONS, countryOf, productById } from '@/data/store';
@@ -9,6 +12,12 @@ import { outbox, localOperations } from '@/data/outbox';
 import { ApiError, api } from '@/lib/api';
 import { date as fmtDate, fcfa, time as fmtTime } from '@/lib/format';
 import { cn } from '@/lib/cn';
+
+const schema = z.object({
+  amount: z.string().refine((v) => Number(v.replace(/\D/g, '')) > 0, 'Saisissez le montant encaissé.'),
+  receipt: z.string().trim().min(4, 'Saisissez le numéro du reçu physique.'),
+});
+type FormValues = z.infer<typeof schema>;
 
 /**
  * Écran 22 — Enregistrer un paiement + n° du reçu physique (sections C, E).
@@ -20,26 +29,24 @@ export default function PaymentPage() {
   const client = CLIENTS.find((c) => c.id === params.get('client')) ?? CLIENTS[0];
   const [purchaseId, setPurchaseId] = useState(params.get('achat') ?? client?.purchases[0]?.id);
   const [method, setMethod] = useState<'especes' | 'mobile_money'>('especes');
-  const [amount, setAmount] = useState('');
-  const [receipt, setReceipt] = useState('');
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<'serveur' | 'appareil'>();
   const [now] = useState(() => new Date().toISOString());
   const nav = useNavigate();
+  const { register, handleSubmit, watch, formState: { errors } } = useForm<FormValues>({ resolver: zodResolver(schema) });
   const pu = client?.purchases.find((p) => p.id === purchaseId) ?? client?.purchases[0];
+  const receipt = watch('receipt')?.trim() ?? '';
   // Contrôle local des reçus déjà utilisés (section E) — confirmé par le serveur (422 si doublon).
   const used = receipt.length >= 4 && OPERATIONS.some((o) => o.receiptNumber === receipt && o.validation !== 'rejete');
-  const value = Number(amount.replace(/\D/g, ''));
 
   if (!client || !pu) return <Notice tone="warning">Aucun client ou achat sélectionné.</Notice>;
 
-  const submit = async () => {
+  const submit = handleSubmit(async (v) => {
+    const amountNum = Number(v.amount.replace(/\D/g, ''));
     setError(undefined);
-    if (!value || value <= 0) return setError('Saisissez le montant encaissé.');
-    if (value > remaining(pu)) return setError(`Le montant dépasse le solde restant (${fcfa(remaining(pu))}).`);
-    if (receipt.length < 4) return setError('Saisissez le numéro du reçu physique.');
-    const payment = { uuid: crypto.randomUUID(), clientId: client.id, purchaseId: pu.id, amount: value, method, receiptNumber: receipt, capturedAt: new Date().toISOString() };
+    if (amountNum > remaining(pu)) return setError(`Le montant dépasse le solde restant (${fcfa(remaining(pu))}).`);
+    const payment = { uuid: crypto.randomUUID(), clientId: client.id, purchaseId: pu.id, amount: amountNum, method, receiptNumber: v.receipt.trim(), capturedAt: new Date().toISOString() };
     if (!online) {
       outbox.push(payment);
       OPERATIONS.unshift(...localOperations(user).filter((o) => o.id === `local-${payment.uuid}`));
@@ -53,7 +60,7 @@ export default function PaymentPage() {
     } catch (e) {
       setError(e instanceof ApiError ? (e.field('receiptNumber') ?? e.field('amount') ?? e.message) : 'Erreur inattendue');
     } finally { setBusy(false); }
-  };
+  });
 
   if (done) {
     return (
@@ -85,7 +92,7 @@ export default function PaymentPage() {
                   </Select>
                 </Field>
               )}
-              <Field label="Montant encaissé (FCFA)" required><Input inputMode="numeric" placeholder="20 000" value={amount} onChange={(e) => setAmount(e.target.value)} className="h-14 text-lg font-semibold num" /></Field>
+              <Field label="Montant encaissé (FCFA)" required error={errors.amount?.message}><Input inputMode="numeric" placeholder="20 000" className="h-14 text-lg font-semibold num" invalid={!!errors.amount} {...register('amount')} /></Field>
               <div>
                 <p className="label">Mode de paiement</p>
                 <div className="grid grid-cols-2 gap-2">
@@ -95,9 +102,9 @@ export default function PaymentPage() {
                 </div>
               </div>
               <Field label="N° du reçu physique" required
-                error={used && <span className="flex items-center gap-1"><XCircle size={13} />Ce numéro de reçu a déjà été utilisé.</span>}
+                error={errors.receipt?.message ?? (used && <span className="flex items-center gap-1"><XCircle size={13} />Ce numéro de reçu a déjà été utilisé.</span>)}
                 hint="Recopiez le numéro imprimé sur le carnet de reçus GID.">
-                <Input value={receipt} onChange={(e) => setReceipt(e.target.value.trim())} invalid={used} placeholder="Ex. 004584" className="num" />
+                <Input placeholder="Ex. 004584" className="num" invalid={used || !!errors.receipt} {...register('receipt')} />
               </Field>
               <Button variant="secondary" block icon={<Camera size={16} />}>Photographier le reçu (facultatif)</Button>
             </CardBody>

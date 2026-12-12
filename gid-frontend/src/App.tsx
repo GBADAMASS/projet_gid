@@ -61,6 +61,15 @@ const Products = p(() => import('@/pages/direction/ProductsPage'));
 const OperationsLog = p(() => import('@/pages/shared/OperationsLogPage'));
 const Alerts = p(() => import('@/pages/shared/AlertsPage'));
 const Reports = p(() => import('@/pages/shared/ReportsPage'));
+// Stock — module M (assistant 5)
+const StockDashboard = p(() => import('@/pages/stock/StockDashboardPage'));
+const StockItems = p(() => import('@/pages/stock/StockItemsPage'));
+const StockItemDetail = p(() => import('@/pages/stock/StockItemDetailPage'));
+const StockWarehouses = p(() => import('@/pages/stock/StockWarehousesPage'));
+const StockMovements = p(() => import('@/pages/stock/StockMovementsPage'));
+const StockTransfers = p(() => import('@/pages/stock/StockTransfersPage'));
+const StockPurchaseOrders = p(() => import('@/pages/stock/StockPurchaseOrdersPage'));
+const StockInventories = p(() => import('@/pages/stock/StockInventoriesPage'));
 // Administration & sécurité
 const Catalog = p(() => import('@/pages/admin/CatalogPage'));
 const PaymentPlans = p(() => import('@/pages/admin/PaymentPlansPage'));
@@ -140,13 +149,21 @@ export default function App() {
           <Route path="/admin/catalogue" element={g(['admin'], <Catalog />)} />
           <Route path="/admin/plans-paiement" element={g(['admin'], <PaymentPlans />)} />
           <Route path="/admin/clients" element={g(['admin'], <ClientsAdmin />)} />
-          <Route path="/admin/clients/:id" element={g(['admin'], <ClientFile />)} />
+          <Route path="/admin/clients/:id" element={g(BO, <ClientFile />)} />
           <Route path="/admin/utilisateurs" element={g(['admin'], <Users />)} />
           <Route path="/admin/affectations" element={g(['admin'], <Assignments />)} />
           <Route path="/admin/parametres" element={g(['admin'], <Settings />)} />
           <Route path="/securite/audit" element={g(['admin'], <Audit />)} />
           <Route path="/securite/sauvegardes" element={g(['admin'], <Backups />)} />
           <Route path="/securite/compte" element={g(BO, <AccountSecurity />)} />
+          <Route path="/stock" element={g(BO, <StockDashboard />)} />
+          <Route path="/stock/articles" element={g(BO, <StockItems />)} />
+          <Route path="/stock/articles/:id" element={g(BO, <StockItemDetail />)} />
+          <Route path="/stock/entrepots" element={g(BO, <StockWarehouses />)} />
+          <Route path="/stock/mouvements" element={g(BO, <StockMovements />)} />
+          <Route path="/stock/transferts" element={g(BO, <StockTransfers />)} />
+          <Route path="/stock/commandes" element={g(BO, <StockPurchaseOrders />)} />
+          <Route path="/stock/inventaires" element={g(BO, <StockInventories />)} />
         </Route>
 
         <Route path="*" element={<NotFound />} />

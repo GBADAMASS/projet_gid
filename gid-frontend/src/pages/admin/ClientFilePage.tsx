@@ -2,17 +2,20 @@ import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { Badge, Button, Card, CardBody, CardHeader, DataTable, Field, PageHeader, Progress, Select, Stat, SyncBadge, ValidationBadge } from '@/components/ui';
 import { CLIENTS, OPERATIONS, countryOf, productById } from '@/data/store';
+import { useApp } from '@/context/AppContext';
 import { agencyById, agentsIn, progress, remaining } from '@/data/selectors';
 import { date, dateTime, fcfa } from '@/lib/format';
 
 /** Écran 43 — Fiche dossier client (back-office) : achats multiples, reçus, réaffectation. Source : Camara fiche_client_kofi_mensah. */
 export default function ClientFilePage() {
   const { id = '' } = useParams();
+  const { user } = useApp();
+  const backTo = user.role === 'admin' ? '/admin/clients' : '/operations';
   const c = CLIENTS.find((x) => x.id === id) ?? CLIENTS[0];
   const ops = OPERATIONS.filter((o) => o.clientId === c.id);
   return (
     <>
-      <Link to="/admin/clients" className="mb-4 inline-flex items-center gap-1.5 text-sm text-ink-muted hover:text-ink"><ArrowLeft size={16} />Dossiers clients</Link>
+      <Link to={backTo} className="mb-4 inline-flex items-center gap-1.5 text-sm text-ink-muted hover:text-ink"><ArrowLeft size={16} />{user.role === 'admin' ? 'Dossiers clients' : 'Journal des opérations'}</Link>
       <PageHeader title={<span className="flex items-center gap-3">{c.fullName}{c.accountLinked ? <Badge tone="success">Application rattachée</Badge> : <Badge>Sans application</Badge>}</span>}
         subtitle={`${c.dossier} · créé le ${date(c.createdAt)} · ${countryOf(c.country).name}`} />
       <div className="grid gap-5 xl:grid-cols-[1fr_340px]">
