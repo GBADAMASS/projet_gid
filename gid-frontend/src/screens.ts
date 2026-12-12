@@ -59,4 +59,8 @@ export const SCREENS: ScreenDef[] = [
   { n: 48, path: '/securite/sauvegardes', title: 'Sauvegardes', profile: 'Sécurité', section: 'J' },
   { n: 49, path: '/securite/compte', title: 'Sécurité du compte', profile: 'Sécurité', section: 'J' },
   ...INSTALLMENT_SCREENS,
+  { n: 68, path: '/client/echeances/payer', title: 'Paiement Mobile Money', profile: 'Client', section: 'L' },
+  { n: 69, path: '/client/rappels', title: 'Rappels & canaux', profile: 'Client', section: 'L' },
+  { n: 70, path: '/agent/echeances/encaisser', title: 'Encaissement d’échéance', profile: 'Agent', section: 'L' },
+  { n: 71, path: '/agent/retards', title: 'Retards de ma tournée', profile: 'Agent', section: 'L' },
 ];

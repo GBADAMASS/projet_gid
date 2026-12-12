@@ -14,6 +14,7 @@ export const CLIENT_NAV: NavItem[] = [
   { to: '/client/echeancier', label: 'Échéancier', icon: CalendarClock },
   { to: '/client/historique', label: 'Historique', icon: Receipt },
   { to: '/client/notifications', label: 'Notifications', icon: Bell },
+  { to: '/client/rappels', label: 'Rappels', icon: CalendarCheck },
 ];
 
 export const AGENT_NAV: NavItem[] = [
@@ -22,6 +23,7 @@ export const AGENT_NAV: NavItem[] = [
   { to: '/agent/clients/nouveau', label: 'Nouveau', icon: UserPlus },
   { to: '/agent/visites', label: 'Visites', icon: MapPinned },
   { to: '/agent/operations', label: 'Opérations', icon: ListChecks },
+  { to: '/agent/retards', label: 'Retards', icon: AlertTriangle },
 ];
 
 const shared = {
