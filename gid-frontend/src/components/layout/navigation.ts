@@ -1,5 +1,5 @@
 import {
-  AlertTriangle, BarChart3, Bell, BookOpen, Building2, CalendarCheck, ClipboardCheck, ClipboardList, DatabaseBackup,
+  AlertTriangle, BarChart3, Bell, BookOpen, Building2, CalendarCheck, CalendarClock, ClipboardCheck, ClipboardList, DatabaseBackup,
   FileBarChart, FileClock, Home, LayoutDashboard, ListChecks, MapPinned, Package, Receipt, Scale, ScrollText, Settings,
   ShieldCheck, ShoppingBag, TrendingUp, UserCog, UserPlus, Users, Wallet, Activity, Trophy, type LucideIcon,
 } from 'lucide-react';
@@ -11,6 +11,7 @@ export interface NavGroup { title?: string; items: NavItem[] }
 export const CLIENT_NAV: NavItem[] = [
   { to: '/client/catalogue', label: 'Catalogue', icon: ShoppingBag },
   { to: '/client/portefeuille', label: 'Portefeuille', icon: Wallet },
+  { to: '/client/echeancier', label: 'Échéancier', icon: CalendarClock },
   { to: '/client/historique', label: 'Historique', icon: Receipt },
   { to: '/client/notifications', label: 'Notifications', icon: Bell },
 ];

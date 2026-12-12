@@ -2,6 +2,8 @@
  * Registre des 49 écrans retenus — sert à l'index /ecrans et à la documentation (docs/SCREENS.md).
  * section = section du cahier de corrections (A à J).
  */
+import { INSTALLMENT_SCREENS } from '@/features/installments/screens';
+
 export type Profile = 'Accès' | 'Client' | 'Agent' | 'Comptabilité' | 'Supervision' | 'Direction' | 'Administration' | 'Sécurité';
 
 export interface ScreenDef { n: number; path: string; title: string; profile: Profile; section: string }
@@ -56,4 +58,5 @@ export const SCREENS: ScreenDef[] = [
   { n: 47, path: '/securite/audit', title: "Journal d'audit", profile: 'Sécurité', section: 'J' },
   { n: 48, path: '/securite/sauvegardes', title: 'Sauvegardes', profile: 'Sécurité', section: 'J' },
   { n: 49, path: '/securite/compte', title: 'Sécurité du compte', profile: 'Sécurité', section: 'J' },
+  ...INSTALLMENT_SCREENS,
 ];

@@ -5,6 +5,7 @@ import { Button, Card, Notice } from '@/components/ui';
 import { ProductVisual, categoryName } from '@/components/ProductVisual';
 import { useApp } from '@/context/AppContext';
 import { productById } from '@/data/store';
+import { paths } from '@/features/installments/paths';
 import { fcfa } from '@/lib/format';
 import { cn } from '@/lib/cn';
 
@@ -46,10 +47,11 @@ export default function ProductDetailPage() {
             <li className="flex items-center gap-2"><ShieldCheck size={16} className="text-success" />Garantie 12 mois</li>
             <li className="flex items-center gap-2"><Store size={16} className="text-action" />Retrait ou livraison via votre agence</li>
           </ul>
+          <Link to={paths.choice(p.id)} className="block"><Button size="lg" block>Choisir le mode de paiement</Button></Link>
           {sent ? (
             <Notice tone="success" icon={<CheckCircle2 size={18} />} title="Intérêt enregistré">Un agent de votre agence vous contactera sous 48 h.</Notice>
           ) : (
-            <Button size="lg" block icon={<Heart size={18} />} onClick={() => setSent(true)}>Je suis intéressé</Button>
+            <Button size="lg" block variant="secondary" icon={<Heart size={18} />} onClick={() => setSent(true)}>Je suis intéressé</Button>
           )}
         </div>
       </div>

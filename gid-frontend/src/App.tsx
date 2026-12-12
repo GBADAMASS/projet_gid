@@ -5,6 +5,7 @@ import { DevToolbar } from '@/components/layout/DevToolbar';
 import { DossierGate } from '@/components/layout/DossierGate';
 import { MobileAppLayout } from '@/components/layout/MobileAppLayout';
 import { RequireRole } from '@/components/layout/RequireRole';
+import { installmentRoutes } from '@/features/installments/routes';
 import type { Role } from '@/types/domain';
 
 const p = (f: () => Promise<{ default: React.ComponentType }>) => lazy(f);
@@ -94,6 +95,7 @@ export default function App() {
           <Route path="notifications" element={<Notifications />} />
           <Route path="recapitulatif" element={<DossierGate><Recap /></DossierGate>} />
           <Route path="profil" element={<DossierGate><Profile /></DossierGate>} />
+          {installmentRoutes}
         </Route>
 
         <Route path="/agent" element={g(['agent'], <MobileAppLayout kind="agent" />)}>
