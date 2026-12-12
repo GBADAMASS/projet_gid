@@ -5,7 +5,7 @@ import { ModuleLPageState } from '@/components/ModuleLPageState';
 import { Badge, Button, Card, CardBody, CardHeader, DataTable, Kpi, PageHeader } from '@/components/ui';
 import { useApiResource } from '@/hooks/useApiResource';
 import { moduleLApi } from '@/lib/api';
-import { date, fcfa as formatFcfa } from '@/lib/format';
+import { date, dateTime, fcfa as formatFcfa } from '@/lib/format';
 import type { InstallmentFrequency } from '@/types/moduleL';
 
 const statusLabel = { actif: 'Actif', solde: 'Soldé', archive: 'Archivé' } as const;
@@ -92,6 +92,15 @@ export default function ScheduleDetailPage() {
                   const label = row.status === 'payee' ? 'Payée' : row.status === 'partiellement_payee' ? 'Partielle' : row.status === 'en_retard' ? 'En retard' : 'À venir';
                   return <Badge tone={tone}>{label}</Badge>;
                 } },
+              ]} />
+            </Card>
+
+            <Card className="mt-6">
+              <CardHeader title="Historique des paiements" subtitle="Versements enregistrés par la comptabilité, du plus récent au plus ancien." />
+              <DataTable rows={contract.payments ?? []} rowKey={(row) => String(row.id)} empty="Aucun paiement n’a encore été enregistré." columns={[
+                { key: 'paidAt', header: 'Date et heure', render: (row) => <span className="num">{dateTime(row.paidAt)}</span> },
+                { key: 'amount', header: 'Montant', align: 'right', render: (row) => <span className="font-semibold num">{formatFcfa(row.amount)}</span> },
+                { key: 'author', header: 'Enregistré par', render: (row) => row.createdByName ?? `Utilisateur #${row.createdById}` },
               ]} />
             </Card>
 

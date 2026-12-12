@@ -56,6 +56,11 @@ class InstallmentContract extends Model
         return $this->hasMany(Installment::class);
     }
 
+    public function payments(): HasMany
+    {
+        return $this->hasMany(InstallmentPayment::class);
+    }
+
     public function collectionCase(): HasOne
     {
         return $this->hasOne(CollectionCase::class);

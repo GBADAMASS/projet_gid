@@ -209,20 +209,37 @@ class ModuleLApiTest extends TestCase
 
         $this->getJson("/api/installment-contracts/{$contract->id}")
             ->assertOk()
-            ->assertJsonPath('data.balance', $contract->total_amount);
+            ->assertJsonPath('data.balance', $contract->total_amount)
+            ->assertJsonCount(0, 'data.payments');
         $this->getJson('/api/installment-contracts')->assertOk()->assertJsonPath('meta.total', 1);
 
-        $this->postJson("/api/installment-contracts/{$contract->id}/payments", [
+        $accountant = User::where('phone', '+22890001122')->firstOrFail();
+        $payment = $this->postJson("/api/installment-contracts/{$contract->id}/payments", [
             'amount' => $firstAmount + 7000,
         ])->assertOk()
             ->assertJsonPath('data.installments.0.paidAmount', $firstAmount)
-            ->assertJsonPath('data.installments.1.paidAmount', 7000);
+            ->assertJsonPath('data.installments.1.paidAmount', 7000)
+            ->assertJsonCount(1, 'data.payments')
+            ->assertJsonPath('data.payments.0.amount', $firstAmount + 7000)
+            ->assertJsonPath('data.payments.0.createdById', $accountant->id)
+            ->assertJsonPath('data.payments.0.createdByName', $accountant->full_name);
+
+        $this->assertNotEmpty($payment->json('data.payments.0.paidAt'));
+        $this->assertDatabaseHas('installment_payments', [
+            'installment_contract_id' => $contract->id,
+            'country_code' => 'TG',
+            'created_by' => $accountant->id,
+            'amount' => $firstAmount + 7000,
+        ]);
 
         $this->assertSame(
             $paidBefore + $firstAmount + 7000,
             Purchase::findOrFail($contract->purchase_id)->paid_validated,
         );
         $this->assertDatabaseHas('audit_entries', ['action' => 'Imputation versement échéancier']);
+
+        $this->asPhone('+22790001122');
+        $this->getJson("/api/installment-contracts/{$contract->id}")->assertNotFound();
     }
 
     public function test_aging_endpoint_calculates_four_buckets_and_isolates_countries(): void

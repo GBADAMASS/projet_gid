@@ -199,7 +199,7 @@ class InstallmentController extends Controller
     public function show(Request $request, string $id): JsonResponse
     {
         $contract = Visibility::for($request->user())->installmentContracts()
-            ->with(['client', 'plan', 'purchase.product', 'installments'])
+            ->with(['client', 'plan', 'purchase.product', 'installments', 'payments.creator'])
             ->findOrFail($id);
 
         return response()->json(['data' => $this->present($contract)]);
@@ -221,7 +221,13 @@ class InstallmentController extends Controller
         });
 
         return response()->json([
-            'data' => $this->present($contract->load(['client', 'plan', 'purchase.product', 'installments'])),
+            'data' => $this->present($contract->load([
+                'client',
+                'plan',
+                'purchase.product',
+                'installments',
+                'payments.creator',
+            ])),
         ]);
     }
 
@@ -308,7 +314,7 @@ class InstallmentController extends Controller
             ];
         });
 
-        return [
+        $data = [
             'id' => $contract->id,
             'paymentPlanId' => $contract->payment_plan_id,
             'planName' => $contract->plan?->name,
@@ -334,5 +340,21 @@ class InstallmentController extends Controller
             'createdAt' => $contract->created_at?->toISOString(),
             'installments' => $installments,
         ];
+
+        if ($contract->relationLoaded('payments')) {
+            $data['payments'] = $contract->payments
+                ->sortByDesc('paid_at')
+                ->values()
+                ->map(fn ($payment) => [
+                    'id' => $payment->id,
+                    'amount' => $payment->amount,
+                    'paidAt' => $payment->paid_at?->toISOString(),
+                    'createdById' => $payment->created_by,
+                    'createdByName' => $payment->creator?->full_name,
+                ])
+                ->all();
+        }
+
+        return $data;
     }
 }
