@@ -87,22 +87,6 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        // Mouvements de stock (réception, réservation, livraison, transfert, retour, ajustement, perte)
-        Schema::create('stock_movements', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('stock_item_id')->constrained()->cascadeOnDelete();
-            $table->foreignId('warehouse_id')->constrained()->cascadeOnDelete();
-            $table->string('kind', 30)->index()->comment('reception, reservation, livraison, transfert_depart, transfert_arrivee, retour, ajustement, perte');
-            $table->integer('qty')->comment('Positif = entrée, négatif = sortie');
-            $table->foreignId('user_id')->nullable()->constrained()->nullOnDelete()->comment('Opérateur');
-            $table->string('motive')->nullable()->comment('Motif obligatoire pour ajustement/perte');
-            $table->string('condition', 20)->nullable()->comment('État : neuf, bon, usage, rebut');
-            $table->string('attachment')->nullable()->comment('Pièce jointe');
-            $table->foreignId('transfer_id')->nullable()->constrained('stock_transfers')->comment('Lien si transfert');
-            $table->foreignId('purchase_order_id')->nullable()->constrained('purchase_orders')->comment('Lien si réception');
-            $table->timestamps();
-        });
-
         // Transferts inter-entrepôts
         Schema::create('stock_transfers', function (Blueprint $table) {
             $table->id();
@@ -162,6 +146,22 @@ return new class extends Migration
             $table->timestamps();
         });
 
+        // Mouvements de stock — créés après les transferts et les bons de commande qu'ils référencent (MySQL vérifie les clés étrangères) (réception, réservation, livraison, transfert, retour, ajustement, perte)
+        Schema::create('stock_movements', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('stock_item_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('warehouse_id')->constrained()->cascadeOnDelete();
+            $table->string('kind', 30)->index()->comment('reception, reservation, livraison, transfert_depart, transfert_arrivee, retour, ajustement, perte');
+            $table->integer('qty')->comment('Positif = entrée, négatif = sortie');
+            $table->foreignId('user_id')->nullable()->constrained()->nullOnDelete()->comment('Opérateur');
+            $table->string('motive')->nullable()->comment('Motif obligatoire pour ajustement/perte');
+            $table->string('condition', 20)->nullable()->comment('État : neuf, bon, usage, rebut');
+            $table->string('attachment')->nullable()->comment('Pièce jointe');
+            $table->foreignId('transfer_id')->nullable()->constrained('stock_transfers')->comment('Lien si transfert');
+            $table->foreignId('purchase_order_id')->nullable()->constrained('purchase_orders')->comment('Lien si réception');
+            $table->timestamps();
+        });
+
         // Campagnes d'inventaire
         Schema::create('inventory_counts', function (Blueprint $table) {
             $table->id();
@@ -206,10 +206,10 @@ return new class extends Migration
     public function down(): void
     {
         $tables = [
-            'reservations', 'inventory_count_lines', 'inventory_counts',
+            'reservations', 'stock_movements', 'inventory_count_lines', 'inventory_counts',
             'purchase_order_lines', 'purchase_orders',
             'stock_transfer_serials', 'stock_transfer_lines', 'stock_transfers',
-            'stock_movements', 'lots', 'serial_numbers', 'stock_levels', 'stock_items',
+            'lots', 'serial_numbers', 'stock_levels', 'stock_items',
             'locations', 'warehouses',
         ];
         foreach ($tables as $t) {
