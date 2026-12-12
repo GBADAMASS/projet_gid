@@ -133,6 +133,7 @@ class ProspectController extends Controller
                 'sync' => 'synchronise',
             ]);
             $prospect->events()->create([
+                'user_id' => $user->id,
                 'kind' => 'creation', 'label' => 'Prospect créé',
                 'detail' => 'Saisie terrain (hors ligne possible)', 'at' => now(),
             ]);
@@ -158,16 +159,25 @@ class ProspectController extends Controller
             'nextActionAt' => ['nullable', 'date'],
         ]);
 
-        $prospect = DB::transaction(function () use ($prospect, $data) {
+        $user = $request->user();
+        $prospect = DB::transaction(function () use ($prospect, $data, $user) {
+            $at = $data['at'] ?? now();
             $prospect->events()->create([
+                'user_id' => $user->id,
                 'kind' => $data['kind'], 'label' => $data['label'],
-                'detail' => $data['detail'] ?? null, 'at' => $data['at'] ?? now(),
+                'detail' => $data['detail'] ?? null, 'at' => $at,
             ]);
             $patch = ['sync' => 'synchronise'];
             if (in_array($data['kind'], self::EXCHANGES, true)) {
-                $patch['last_contact_at'] = $data['at'] ?? now();
+                $patch['last_contact_at'] = $at;
             }
-            if (! empty($data['etape'])) {
+            if (! empty($data['etape']) && $data['etape'] !== $prospect->etape) {
+                // Événement « etape » : le superviseur suit les conversions datées (écrans 61-62).
+                $prospect->events()->create([
+                    'user_id' => $user->id,
+                    'kind' => 'etape', 'label' => 'Étape mise à jour',
+                    'detail' => $data['etape'], 'at' => $at,
+                ]);
                 $patch['etape'] = $data['etape'];
             }
             if (array_key_exists('nextActionLabel', $data)) {
@@ -189,9 +199,11 @@ class ProspectController extends Controller
         $prospect = Visibility::for($request->user())->prospects()->findOrFail($id);
         $data = $request->validate(['reason' => ['required', 'string', 'max:200']]);
 
-        $prospect = DB::transaction(function () use ($prospect, $data) {
+        $user = $request->user();
+        $prospect = DB::transaction(function () use ($prospect, $data, $user) {
             $prospect->events()->create([
-                'kind' => 'note', 'label' => 'Marqué perdu', 'detail' => "Motif : {$data['reason']}", 'at' => now(),
+                'user_id' => $user->id,
+                'kind' => 'perdu', 'label' => 'Marqué perdu', 'detail' => "Motif : {$data['reason']}", 'at' => now(),
             ]);
             $prospect->update(['etape' => 'perdu', 'lost_reason' => $data['reason'], 'sync' => 'synchronise']);
 

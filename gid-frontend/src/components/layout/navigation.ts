@@ -2,7 +2,7 @@ import {
   AlertTriangle, ArrowLeftRight, Banknote, BarChart3, Bell, BookOpen, Boxes, Building2, CalendarCheck, CalendarClock, ClipboardCheck, ClipboardList, DatabaseBackup,
   FileBarChart, FileClock, Home, LayoutDashboard, ListChecks, MapPinned, Package, PackageCheck, PackageOpen, Receipt, Scale, ScrollText, Settings,
   ShieldCheck, ShoppingBag, TrendingUp, UserCog, UserPlus, Users, Wallet, Activity, Trophy, Warehouse, type LucideIcon,
-  Clock3, PhoneCall, Wrench,
+  Clock3, PhoneCall, Wrench, Map, KanbanSquare, Target,
 } from 'lucide-react';
 import type { Role } from '@/types/domain';
 
@@ -80,6 +80,12 @@ export const BACKOFFICE_NAV: Record<Exclude<Role, 'client' | 'agent' | 'commerci
       { to: '/supervision/non-visites', label: 'Clients non visités', icon: CalendarCheck },
       { to: '/supervision/activite', label: 'Connexions & activité', icon: Activity },
       { to: '/supervision/commerciaux', label: 'Traçabilité commerciaux', icon: MapPinned },
+      { to: '/supervision/carte-terrain', label: 'Carte terrain', icon: Map },
+      { to: '/supervision/fil-commercial', label: "Fil d'activité", icon: Activity },
+      { to: '/supervision/pipeline', label: 'Pipeline prospects', icon: KanbanSquare },
+      { to: '/supervision/objectifs', label: 'Objectifs', icon: Target },
+      { to: '/supervision/classement', label: 'Classement', icon: Trophy },
+      { to: '/supervision/zones', label: 'Zones', icon: MapPinned },
       { to: '/compta/recouvrement', label: 'File de recouvrement', icon: PhoneCall },
       { to: '/compta/commissions', label: 'Commissions', icon: Banknote },
     ] },
@@ -99,11 +105,15 @@ export const BACKOFFICE_NAV: Record<Exclude<Role, 'client' | 'agent' | 'commerci
     stockNav,
     { title: 'Suivi', items: [shared.alertes, shared.operations, shared.rapports,
       { to: '/supervision', label: 'Supervision terrain', icon: Users },
-      { to: '/supervision/commerciaux', label: 'Traçabilité commerciaux', icon: MapPinned }] },
+      { to: '/supervision/commerciaux', label: 'Traçabilité commerciaux', icon: MapPinned },
+      { to: '/supervision/pipeline', label: 'Pipeline prospects', icon: KanbanSquare },
+      { to: '/supervision/classement', label: 'Classement', icon: Trophy }] },
   ],
   admin: [
     { title: 'Pilotage', items: [{ to: '/direction', label: 'Tableau de bord', icon: LayoutDashboard, end: true }, shared.alertes, shared.rapports,
-      { to: '/supervision/commerciaux', label: 'Traçabilité commerciaux', icon: MapPinned }] },
+      { to: '/supervision/commerciaux', label: 'Traçabilité commerciaux', icon: MapPinned },
+      { to: '/supervision/pipeline', label: 'Pipeline prospects', icon: KanbanSquare },
+      { to: '/supervision/classement', label: 'Classement', icon: Trophy }] },
     { title: 'Administration', items: [
       { to: '/admin/catalogue', label: 'Catalogue & prix', icon: BookOpen },
       { to: '/admin/plans-paiement', label: 'Plans de paiement', icon: CalendarCheck },

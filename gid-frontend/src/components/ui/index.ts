@@ -8,3 +8,4 @@ export * from './Tabs';
 export * from './Progress';
 export * from './Flag';
 export * from './Misc';
+export * from './Modal';

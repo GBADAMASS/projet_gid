@@ -20,6 +20,7 @@ use App\Http\Controllers\Api\ReceptionController;
 use App\Http\Controllers\Api\RegistrationController;
 use App\Http\Controllers\Api\SavController;
 use App\Http\Controllers\Api\StockController;
+use App\Http\Controllers\Api\SupervisionController;
 use App\Http\Controllers\Api\TourneeController;
 use App\Http\Controllers\Api\TracabiliteController;
 use Illuminate\Support\Facades\Route;
@@ -214,5 +215,14 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/', [TracabiliteController::class, 'index']);
         Route::get('/{id}/historique', [TracabiliteController::class, 'history']);
         Route::get('/{id}/trace', [TracabiliteController::class, 'dayTrace']);
+    });
+
+    // Supervision terrain & pipeline des prospects (assistant 2, écrans 57 à 63)
+    Route::middleware('role:superviseur,direction,admin')->prefix('supervision')->group(function () {
+        Route::get('/dataset', [SupervisionController::class, 'dataset']);
+        Route::post('/prospects/{id}/reassign', [SupervisionController::class, 'reassign']);
+        Route::post('/targets', [SupervisionController::class, 'saveTarget']);
+        Route::post('/zones', [SupervisionController::class, 'storeZone']);
+        Route::patch('/zones/{id}', [SupervisionController::class, 'updateZone']);
     });
 });
