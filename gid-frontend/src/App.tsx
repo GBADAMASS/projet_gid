@@ -27,6 +27,16 @@ const Receipt = p(() => import('@/pages/client/ReceiptPage'));
 const Notifications = p(() => import('@/pages/client/NotificationsPage'));
 const Recap = p(() => import('@/pages/client/MonthlyRecapPage'));
 const Profile = p(() => import('@/pages/client/ProfilePage'));
+// Assistant 6 - Client
+const SavTracking = p(() => import('@/pages/sav/SavTrackingPage'));
+// Assistant 6 - Magasinier
+const InventoryCount = p(() => import('@/pages/stock/InventoryCountPage'));
+const StockReception = p(() => import('@/pages/stock/StockReceptionPage'));
+// Assistant 6 - Livreur
+const DeliveryRoute = p(() => import('@/pages/delivery/DeliveryRoutePage'));
+const DeliveryProof = p(() => import('@/pages/delivery/DeliveryProofPage'));
+// Assistant 6 - SAV
+const SavTickets = p(() => import('@/pages/sav/SavTicketsPage'));
 // Agent
 const Day = p(() => import('@/pages/agent/DayPage'));
 const AgentClients = p(() => import('@/pages/agent/ClientsPage'));
@@ -71,6 +81,10 @@ const NotFound = p(() => import('@/pages/NotFoundPage'));
 const BO: Role[] = ['comptable', 'superviseur', 'direction', 'admin'];
 const g = (roles: Role[], el: ReactNode) => <RequireRole roles={roles}>{el}</RequireRole>;
 
+// Assistant 6 roles
+const MAGASINIER: Role[] = ['magasinier'];
+const LIVREUR: Role[] = ['livreur'];
+
 export default function App() {
   return (
     <Suspense fallback={<div className="grid min-h-screen place-items-center text-sm text-ink-subtle">Chargement…</div>}>
@@ -94,6 +108,8 @@ export default function App() {
           <Route path="notifications" element={<Notifications />} />
           <Route path="recapitulatif" element={<DossierGate><Recap /></DossierGate>} />
           <Route path="profil" element={<DossierGate><Profile /></DossierGate>} />
+          {/* Assistant 6 - Client SAV */}
+          <Route path="sav/suivi" element={<SavTracking />} />
         </Route>
 
         <Route path="/agent" element={g(['agent'], <MobileAppLayout kind="agent" />)}>
@@ -106,6 +122,20 @@ export default function App() {
           <Route path="operations" element={<AgentOps />} />
           <Route path="visites" element={<Visits />} />
           <Route path="cloture" element={<Closing />} />
+        </Route>
+
+        {/* Assistant 6 - Magasinier */}
+        <Route path="/magasinier" element={g(MAGASINIER, <MobileAppLayout kind="magasinier" />)}>
+          <Route index element={<InventoryCount />} />
+          <Route path="inventaire" element={<InventoryCount />} />
+          <Route path="reception" element={<StockReception />} />
+        </Route>
+
+        {/* Assistant 6 - Livreur */}
+        <Route path="/livreur" element={g(LIVREUR, <MobileAppLayout kind="livreur" />)}>
+          <Route index element={<DeliveryRoute />} />
+          <Route path="tournee" element={<DeliveryRoute />} />
+          <Route path="preuve/:id" element={<DeliveryProof />} />
         </Route>
 
         <Route element={<BackofficeLayout />}>
@@ -130,6 +160,8 @@ export default function App() {
           <Route path="/admin/utilisateurs" element={g(['admin'], <Users />)} />
           <Route path="/admin/affectations" element={g(['admin'], <Assignments />)} />
           <Route path="/admin/parametres" element={g(['admin'], <Settings />)} />
+          {/* Assistant 6 - SAV Tickets */}
+          <Route path="/sav/tickets" element={g(['admin', 'direction'], <SavTickets />)} />
           <Route path="/securite/audit" element={g(['admin'], <Audit />)} />
           <Route path="/securite/sauvegardes" element={g(['admin'], <Backups />)} />
           <Route path="/securite/compte" element={g(BO, <AccountSecurity />)} />

@@ -17,8 +17,6 @@ const DEMO_USERS: Record<Role, User> = {
   admin: { id: 'demo-admin', fullName: 'Admin Démo', phone: '+22890007788', role: 'admin', country: 'TG' },
   magasinier: { id: 'demo-magasinier', fullName: 'Magasinier Démo', phone: '+22890009900', role: 'magasinier', country: 'TG' },
   livreur: { id: 'demo-livreur', fullName: 'Livreur Démo', phone: '+22890008899', role: 'livreur', country: 'TG' },
-  commercial: { id: 'demo-commercial', fullName: 'Commercial Démo', phone: '+22890007798', role: 'commercial', country: 'TG' },
-  agent_recouvrement: { id: 'demo-recouvrement', fullName: 'Recouvrement Démo', phone: '+22890006697', role: 'agent_recouvrement', country: 'TG' },
 };
 
 /** Comptes de démonstration créés par le seeder Laravel (mot de passe : « password » - DEV ONLY). */
@@ -31,8 +29,6 @@ export const DEMO_PHONES: Record<Role, string> = {
   admin: '+22890007788',
   magasinier: '+22890009900',
   livreur: '+22890008899',
-  commercial: '+22890007798',
-  agent_recouvrement: '+22890006697',
 };
 export const DEMO_PASSWORD = 'password';
 

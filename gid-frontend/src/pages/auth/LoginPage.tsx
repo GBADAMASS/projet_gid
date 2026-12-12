@@ -18,8 +18,6 @@ export const HOME: Record<Role, string> = {
   admin: '/direction',
   magasinier: '/magasinier',
   livreur: '/livreur',
-  commercial: '/commercial',
-  agent_recouvrement: '/recouvrement',
 };
 
 /**
