@@ -250,3 +250,19 @@
   - Ajouter les tests fonctionnels et les scénarios d'isolation par pays.
   - Effectuer une revue visuelle des maquettes sur desktop.
   - Examiner les vulnérabilités npm avant publication.
+
+### HIST-ASS2-015 — Commit et traçabilité Git
+
+- **Date :** 2026-12-12
+- **Statut :** Terminé
+- **Objectif :** Publier le lot Assistant 2 sous la bonne identité et la bonne branche.
+- **Actions réalisées :**
+  - Vérification de l'identité Git locale : `AZONOUTSOU Kossi SAMVICdev <samuelazovic@gmail.com>`.
+  - Vérification de la branche active : `SAMVICdev_supervision_pipeline_assist_2`.
+  - Sélection explicite des fichiers du lot ; le fichier `GID - Extension cahier des charges et prompts 6 assistants.md` a été exclu du commit et reste non suivi.
+  - Premier essai de commit interrompu par une erreur de syntaxe de la commande ; aucun commit partiel n'a été créé.
+  - Commit final `ae46d30` : 12 fichiers, 531 insertions, 1 suppression.
+- **Fichiers commités :** `Historique_SAMVICdev_assistant_2.md`, `App.tsx`, `navigation.ts`, `screens.ts`, les sept pages de supervision et `fieldData.ts`.
+- **Vérification :** `git log` confirme l'auteur `AZONOUTSOU Kossi SAMVICdev <samuelazovic@gmail.com>` ; `git status` ne montre plus que le fichier du cahier des charges non suivi.
+- **Tests :** Typecheck et build déjà réussis avant le commit.
+- **Limite :** Le push vers `origin` n'a pas été effectué, conformément à la règle de ne pas pousser sans demande explicite.
