@@ -43,6 +43,12 @@ const Decision = p(() => import('@/pages/compta/DecisionPage'));
 const Journal = p(() => import('@/pages/compta/JournalPage'));
 const Reconciliation = p(() => import('@/pages/compta/ReconciliationPage'));
 const Analysis = p(() => import('@/pages/compta/AnalysisPage'));
+const Aging = p(() => import('@/pages/compta/AgingPage'));
+const Outstanding = p(() => import('@/pages/compta/OutstandingPage'));
+const ScheduleDetail = p(() => import('@/pages/compta/ScheduleDetailPage'));
+const RecoveryQueue = p(() => import('@/pages/compta/RecoveryQueuePage'));
+const RecoveryCase = p(() => import('@/pages/compta/RecoveryCasePage'));
+const Commissions = p(() => import('@/pages/compta/CommissionsPage'));
 // Supervision
 const Supervision = p(() => import('@/pages/supervision/SupervisionPage'));
 const Unvisited = p(() => import('@/pages/supervision/UnvisitedPage'));
@@ -57,6 +63,7 @@ const Alerts = p(() => import('@/pages/shared/AlertsPage'));
 const Reports = p(() => import('@/pages/shared/ReportsPage'));
 // Administration & sécurité
 const Catalog = p(() => import('@/pages/admin/CatalogPage'));
+const PaymentPlans = p(() => import('@/pages/admin/PaymentPlansPage'));
 const ClientsAdmin = p(() => import('@/pages/admin/ClientsAdminPage'));
 const ClientFile = p(() => import('@/pages/admin/ClientFilePage'));
 const Users = p(() => import('@/pages/admin/UsersPage'));
@@ -114,6 +121,12 @@ export default function App() {
           <Route path="/compta/journal" element={g(['comptable', 'direction', 'admin'], <Journal />)} />
           <Route path="/compta/rapprochement" element={g(['comptable'], <Reconciliation />)} />
           <Route path="/compta/analyse" element={g(['comptable', 'direction', 'admin'], <Analysis />)} />
+          <Route path="/compta/retards" element={g(['comptable', 'superviseur', 'direction', 'admin'], <Aging />)} />
+          <Route path="/compta/encours-echeances" element={g(['comptable', 'direction', 'admin'], <Outstanding />)} />
+          <Route path="/compta/echeanciers/:id" element={g(['comptable', 'direction', 'admin'], <ScheduleDetail />)} />
+          <Route path="/compta/recouvrement" element={g(['comptable', 'superviseur', 'direction', 'admin'], <RecoveryQueue />)} />
+          <Route path="/compta/recouvrement/:id" element={g(['comptable', 'superviseur', 'direction', 'admin'], <RecoveryCase />)} />
+          <Route path="/compta/commissions" element={g(['comptable', 'superviseur', 'direction', 'admin'], <Commissions />)} />
           <Route path="/supervision" element={g(['superviseur', 'direction', 'admin'], <Supervision />)} />
           <Route path="/supervision/non-visites" element={g(['superviseur', 'direction', 'admin'], <Unvisited />)} />
           <Route path="/supervision/activite" element={g(['superviseur', 'admin'], <Activity />)} />
@@ -125,6 +138,7 @@ export default function App() {
           <Route path="/alertes" element={g(['direction', 'superviseur', 'admin'], <Alerts />)} />
           <Route path="/rapports" element={g(['direction', 'comptable', 'admin'], <Reports />)} />
           <Route path="/admin/catalogue" element={g(['admin'], <Catalog />)} />
+          <Route path="/admin/plans-paiement" element={g(['admin'], <PaymentPlans />)} />
           <Route path="/admin/clients" element={g(['admin'], <ClientsAdmin />)} />
           <Route path="/admin/clients/:id" element={g(['admin'], <ClientFile />)} />
           <Route path="/admin/utilisateurs" element={g(['admin'], <Users />)} />

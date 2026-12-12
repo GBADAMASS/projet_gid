@@ -1,6 +1,6 @@
 /**
- * Registre des 49 écrans retenus — sert à l'index /ecrans et à la documentation (docs/SCREENS.md).
- * section = section du cahier de corrections (A à J).
+ * Registre des écrans retenus — sert à l'index /ecrans et à la documentation (docs/SCREENS.md).
+ * section = section du cahier de corrections (A à L).
  */
 export type Profile = 'Accès' | 'Client' | 'Agent' | 'Comptabilité' | 'Supervision' | 'Direction' | 'Administration' | 'Sécurité';
 
@@ -56,4 +56,11 @@ export const SCREENS: ScreenDef[] = [
   { n: 47, path: '/securite/audit', title: "Journal d'audit", profile: 'Sécurité', section: 'J' },
   { n: 48, path: '/securite/sauvegardes', title: 'Sauvegardes', profile: 'Sécurité', section: 'J' },
   { n: 49, path: '/securite/compte', title: 'Sécurité du compte', profile: 'Sécurité', section: 'J' },
+  { n: 72, path: '/admin/plans-paiement', title: 'Plans de paiement', profile: 'Administration', section: 'L' },
+  { n: 73, path: '/compta/encours-echeances', title: 'Encours et échéances', profile: 'Comptabilité', section: 'L' },
+  { n: 74, path: '/compta/retards', title: 'Balance âgée des retards', profile: 'Comptabilité', section: 'L' },
+  { n: 75, path: '/compta/echeanciers/PL-TG-0142', title: 'Détail d’un échéancier', profile: 'Comptabilité', section: 'L' },
+  { n: 76, path: '/compta/recouvrement', title: 'File de recouvrement', profile: 'Comptabilité', section: 'L' },
+  { n: 77, path: '/compta/recouvrement/REC-0241', title: 'Dossier de recouvrement', profile: 'Comptabilité', section: 'L' },
+  { n: 78, path: '/compta/commissions', title: 'Commissions des commerciaux', profile: 'Comptabilité', section: 'L' },
 ];
