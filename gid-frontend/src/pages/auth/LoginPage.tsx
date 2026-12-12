@@ -73,7 +73,7 @@ export default function LoginPage() {
 
       {import.meta.env.DEV && (
         <div className="mt-8 rounded-card border border-dashed border-line-strong p-3">
-          <p className="mb-2 text-[11px] font-medium uppercase tracking-wide text-ink-subtle">Démo — se connecter en tant que <span className="normal-case">(mot de passe : password)</span></p>
+          <p className="mb-2 text-[11px] font-medium uppercase tracking-wide text-ink-subtle">Démo — se connecter en tant que <span className="normal-case">(mot de passe : *****)</span></p>
           <div className="flex flex-wrap gap-1.5">
             {(Object.keys(HOME) as Role[]).map((r) => (
               <button key={r} type="button" disabled={busy} onClick={() => go(r)} className="rounded-full border border-line bg-white px-2.5 py-1 text-xs font-medium hover:border-action hover:text-action">{ROLE_LABEL[r]}</button>

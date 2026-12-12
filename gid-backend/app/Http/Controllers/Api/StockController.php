@@ -43,8 +43,8 @@ class StockController extends Controller
             ->get();
 
         $sousSeuil = StockLevel::whereIn('warehouse_id', $warehouses->pluck('id'))
-            ->whereRaw('physical - reserved > 0')
-            ->whereRaw('physical - reserved <= stock_items.threshold')
+            ->whereColumn('physical', '>', DB::raw('reserved'))
+            ->whereColumn('physical', '<=', DB::raw('stock_items.threshold + reserved'))
             ->join('stock_items', 'stock_levels.stock_item_id', '=', 'stock_items.id')
             ->get();
 

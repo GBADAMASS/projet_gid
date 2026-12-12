@@ -1,14 +1,14 @@
 /**
  * Client HTTP de l'API Laravel (gid-backend).
- * Jeton Sanctum conservé dans localStorage ; l'URL de base vient de VITE_API_URL.
+ * Jeton Sanctum conservé dans sessionStorage (plus sécurisé que localStorage) ; l'URL de base vient de VITE_API_URL.
  */
 const BASE = (import.meta.env.VITE_API_URL ?? 'http://localhost:8000/api').replace(/\/$/, '');
 const TOKEN_KEY = 'gid.token';
 
 export const tokenStore = {
-  get: () => localStorage.getItem(TOKEN_KEY),
-  set: (t: string) => localStorage.setItem(TOKEN_KEY, t),
-  clear: () => localStorage.removeItem(TOKEN_KEY),
+  get: () => sessionStorage.getItem(TOKEN_KEY),
+  set: (t: string) => sessionStorage.setItem(TOKEN_KEY, t),
+  clear: () => sessionStorage.removeItem(TOKEN_KEY),
 };
 
 export class ApiError extends Error {
