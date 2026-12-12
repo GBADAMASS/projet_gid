@@ -145,6 +145,101 @@ export interface AuditEntry {
   ip: string;
 }
 
+/** Module K — Prospection terrain (assistant 2, écrans 57 à 63). */
+
+export type ProspectStage = 'nouveau' | 'contacte' | 'interesse' | 'negociation' | 'converti' | 'perdu';
+export type ProspectHeat = 'froid' | 'tiede' | 'chaud';
+export type ProspectSource = 'porte_a_porte' | 'recommandation' | 'marche' | 'evenement' | 'appel';
+
+export interface Prospect {
+  id: string;
+  fullName: string;
+  phone: string;
+  district: string;
+  city: string;
+  country: CountryCode;
+  agentId: string;
+  agencyId: string;
+  zoneId: string | null;
+  zoneName?: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  gpsAccuracy: number | null;
+  source: ProspectSource;
+  productInterest: string | null;
+  estimatedAmount: number;
+  paymentMode: 'comptant' | 'echelonne' | null;
+  heat: ProspectHeat;
+  stage: ProspectStage;
+  lostReason: string | null;
+  nextAction: string | null;
+  nextActionAt: string | null;
+  consentAt: string | null;
+  createdAt: string;
+}
+
+export interface ProspectActivity {
+  id: string;
+  prospectId: string;
+  userId: string;
+  kind: 'creation' | 'visite' | 'appel' | 'whatsapp' | 'relation' | 'etape' | 'reaffectation' | 'perdu';
+  note: string | null;
+  stageTo: ProspectStage | null;
+  at: string;
+  sync: SyncStatus;
+}
+
+export type CheckInKind = 'pointage_debut' | 'pointage_fin' | 'visite_prospect' | 'visite_client';
+
+export interface FieldCheckIn {
+  id: string;
+  agentId: string;
+  prospectId: string | null;
+  clientId: string | null;
+  kind: CheckInKind;
+  lat: number;
+  lng: number;
+  accuracy: number | null;
+  gapM: number | null;
+  note: string | null;
+  at: string;
+  sync: SyncStatus;
+}
+
+export type WorkDayStatus = 'en_tournee' | 'termine' | 'pas_demarre';
+
+export interface WorkDay {
+  id: string;
+  agentId: string;
+  country: CountryCode;
+  date: string;
+  startedAt: string | null;
+  endedAt: string | null;
+  startLat: number | null;
+  startLng: number | null;
+  startAccuracy: number | null;
+}
+
+export interface Zone {
+  id: string;
+  name: string;
+  country: CountryCode;
+  agentId: string | null;
+  agentName?: string | null;
+  color: string;
+  coverage: number;
+}
+
+export interface SalesTarget {
+  id: string;
+  agentId: string;
+  country: CountryCode;
+  period: string;
+  prospectsTarget: number;
+  conversionsTarget: number;
+  amountTarget: number;
+}
+
 export interface Notification {
   id: string;
   title: string;

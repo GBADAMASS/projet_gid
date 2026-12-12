@@ -8,11 +8,17 @@ use App\Models\AuditEntry;
 use App\Models\Category;
 use App\Models\Client;
 use App\Models\ClientNotification;
+use App\Models\FieldCheckIn;
 use App\Models\Operation;
 use App\Models\Product;
+use App\Models\Prospect;
+use App\Models\ProspectActivity;
 use App\Models\Purchase;
+use App\Models\SalesTarget;
 use App\Models\User;
 use App\Models\Visit;
+use App\Models\WorkDay;
+use App\Models\Zone;
 use Carbon\CarbonInterface;
 
 /**
@@ -160,6 +166,107 @@ class Present
         return [
             'id' => (string) $e->id, 'at' => self::dt($e->at), 'actor' => $e->actor, 'role' => $e->role,
             'action' => $e->action, 'target' => $e->target, 'country' => $e->country, 'ip' => $e->ip ?? '',
+        ];
+    }
+
+    public static function prospect(Prospect $p): array
+    {
+        return [
+            'id' => (string) $p->id,
+            'fullName' => $p->full_name,
+            'phone' => self::phone($p->phone),
+            'district' => $p->district,
+            'city' => $p->city,
+            'country' => $p->country,
+            'agentId' => (string) $p->agent_id,
+            'agencyId' => (string) $p->agency_id,
+            'zoneId' => $p->zone_id ? (string) $p->zone_id : null,
+            'latitude' => $p->latitude,
+            'longitude' => $p->longitude,
+            'gpsAccuracy' => $p->gps_accuracy,
+            'source' => $p->source,
+            'productInterest' => $p->product_interest,
+            'estimatedAmount' => (int) $p->estimated_amount,
+            'paymentMode' => $p->payment_mode,
+            'heat' => $p->heat,
+            'stage' => $p->stage,
+            'lostReason' => $p->lost_reason,
+            'nextAction' => $p->next_action,
+            'nextActionAt' => $p->next_action_at?->format('Y-m-d'),
+            'consentAt' => self::dt($p->consent_at),
+            'createdAt' => $p->created_at->format('Y-m-d'),
+        ];
+    }
+
+    public static function prospectActivity(ProspectActivity $a): array
+    {
+        return [
+            'id' => (string) $a->id,
+            'prospectId' => (string) $a->prospect_id,
+            'userId' => (string) $a->user_id,
+            'kind' => $a->kind,
+            'note' => $a->note,
+            'stageTo' => $a->stage_to,
+            'at' => self::dt($a->at),
+            'sync' => $a->sync,
+        ];
+    }
+
+    public static function checkIn(FieldCheckIn $c): array
+    {
+        return [
+            'id' => (string) $c->id,
+            'agentId' => (string) $c->agent_id,
+            'prospectId' => $c->prospect_id ? (string) $c->prospect_id : null,
+            'clientId' => $c->client_id ? (string) $c->client_id : null,
+            'kind' => $c->kind,
+            'lat' => $c->lat,
+            'lng' => $c->lng,
+            'accuracy' => $c->accuracy,
+            'gapM' => $c->gap_m,
+            'note' => $c->note,
+            'at' => self::dt($c->at),
+            'sync' => $c->sync,
+        ];
+    }
+
+    public static function workDay(WorkDay $w): array
+    {
+        return [
+            'id' => (string) $w->id,
+            'agentId' => (string) $w->agent_id,
+            'country' => $w->country,
+            'date' => $w->date->format('Y-m-d'),
+            'startedAt' => self::dt($w->started_at),
+            'endedAt' => self::dt($w->ended_at),
+            'startLat' => $w->start_lat,
+            'startLng' => $w->start_lng,
+            'startAccuracy' => $w->start_accuracy,
+        ];
+    }
+
+    public static function zone(Zone $z): array
+    {
+        return [
+            'id' => (string) $z->id,
+            'name' => $z->name,
+            'country' => $z->country,
+            'agentId' => $z->agent_id ? (string) $z->agent_id : null,
+            'color' => $z->color,
+            'coverage' => $z->coverage,
+        ];
+    }
+
+    public static function salesTarget(SalesTarget $t): array
+    {
+        return [
+            'id' => (string) $t->id,
+            'agentId' => (string) $t->agent_id,
+            'country' => $t->country,
+            'period' => $t->period,
+            'prospectsTarget' => $t->prospects_target,
+            'conversionsTarget' => $t->conversions_target,
+            'amountTarget' => (int) $t->amount_target,
         ];
     }
 

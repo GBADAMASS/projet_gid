@@ -266,3 +266,62 @@
 - **Vérification :** `git log` confirme l'auteur `AZONOUTSOU Kossi SAMVICdev <samuelazovic@gmail.com>` ; `git status` ne montre plus que le fichier du cahier des charges non suivi.
 - **Tests :** Typecheck et build déjà réussis avant le commit.
 - **Limite :** Le push vers `origin` n'a pas été effectué, conformément à la règle de ne pas pousser sans demande explicite.
+
+### HIST-ASS2-016 — Lecture des 7 maquettes Stitch et extraction des structures
+
+- **Date :** 2026-12-12
+- **Statut :** Terminé
+- **Objectif :** Aligner les écrans 57 à 63 sur les maquettes Stitch de référence.
+- **Sources analysées :** `stitch_maquettes_cran_assistant/stitch_maquettes_cran_assistant/57…63/code.html` + `gid_design_system.md`.
+- **Constats :** carte SVG vectorielle (57), chronologie + mini-carte (58), kanban 6 colonnes + vue tableau + 5 filtres (59), fiche avec modal de réaffectation à motif obligatoire (60), KPI globaux + tableau à barres de progression + modal d'objectifs (61), podium top 3 + tableau avec évolution de rang (62), carte de secteurs + cartes de zones + modal création/modification (63).
+
+### HIST-ASS2-017 — Refactor du frontend sur le store hydraté
+
+- **Date :** 2026-12-12
+- **Statut :** Terminé
+- **Actions réalisées :**
+  - `types/domain.ts` : ajout des types `Prospect`, `ProspectActivity`, `FieldCheckIn`, `WorkDay`, `Zone`, `SalesTarget` et des enums `ProspectStage`, `ProspectHeat`, `ProspectSource`, `CheckInKind`, `WorkDayStatus`.
+  - `data/store.ts` : tableaux `PROSPECTS`, `PROSPECT_ACTIVITIES`, `FIELD_CHECKINS`, `WORK_DAYS`, `ZONES`, `SALES_TARGETS` + `hydrateProspection()` + vidage dans `clearPrivate()`.
+  - `context/AppContext.tsx` : `refresh()` charge `GET /prospection` en parallèle de `/bootstrap` et hydrate le store.
+  - `components/ui/Modal.tsx` : nouveau composant `Modal` + `ModalFooter` (absent du design system existant).
+  - `pages/supervision/fieldData.ts` : réécrit en helpers de lecture sur le store (`STAGE_META`, `HEAT_META`, `daysWithoutAction`, `fieldEvents`, `agentStats`, `agentsWithZone`, `workDayStatus`, `todayStats`, `lastCheckIn`…).
+
+### HIST-ASS2-018 — Réécriture des 7 écrans sur les maquettes Stitch
+
+- **Date :** 2026-12-12
+- **Statut :** Terminé
+- **Détail :**
+  - **57 `FieldMapPage`** : carte SVG 900×580 avec routes, zone non couverte hachurée, marqueurs de check-ins colorés par type, écarts GPS > 200 m en rouge, avatars agents avec heure, carte flottante du commercial sélectionné (visites/prospects/encaissé), panneau « Équipe terrain » avec filtres de statut et sélection.
+  - **58 `FieldActivityPage`** : sélecteur commercial + date, 4 KPI du jour (prospects créés, visites, encaissé, relances), chronologie horodatée des événements (`fieldEvents`), mini-carte SVG du parcours + distance haversine, durée active et synchro en attente.
+  - **59 `ProspectPipelinePage`** : bascule Kanban/Tableau, 5 filtres (agence, commercial, zone, source, score), 6 colonnes avec volume FCFA, badge « Xj sans act. » ≥ 7 jours, carte cliquable vers la fiche, vue tableau avec colonne inactivité.
+  - **60 `ProspectDetailPage`** : retour pipeline, badges étape/score, identité & localisation (GPS, consentement), besoin exprimé, historique des échanges, journal des modifications, modal de réaffectation (commercial + motif obligatoire) branchée sur `POST /prospection/prospects/{id}/reassign`.
+  - **61 `SalesObjectivesPage`** : sélecteur de période (3 mois), 4 KPI globaux, tableau commerciaux avec barres de progression (prospects, conversions, encaissé) et taux/délai, modal « Définir les objectifs » branché sur `POST /prospection/targets`.
+  - **62 `SalesRankingPage`** : critère de tri (encaissé/taux/conversions), podium top 3 (1er mis en avant), badge d'évolution de rang vs mois précédent, tableau complet.
+  - **63 `ProspectionZonesPage`** : carte SVG des secteurs, liste de cartes zones (couleur, commercial, prospects, couverture), modal création/modification branché sur `POST/PATCH /prospection/zones`.
+- **Payloads API alignés** sur la validation Laravel camelCase (`agentId`, `prospectsTarget`, `conversionsTarget`, `amountTarget`).
+
+### HIST-ASS2-019 — Backend module K : migration, modèles, contrôleur, routes
+
+- **Date :** 2026-12-12
+- **Statut :** Terminé
+- **Actions réalisées :**
+  - Migration `2026_12_12_000100_create_prospection_tables.php` : `zones`, `sales_targets`, `work_days`, `field_check_ins`, `prospects`, `prospect_activities` — toutes avec `country` pour l'isolation par pays.
+  - Modèles Eloquent correspondants dans `app/Models/`.
+  - `Visibility.php` : scopes `prospects()`, `prospectActivities()`, `fieldCheckIns()`, `workDays()`, `zones()`, `salesTargets()`.
+  - `Present.php` : serializers `prospect`, `prospectActivity`, `checkIn`, `workDay`, `zone`, `salesTarget` (ids en chaîne, camelCase, dates `Y-m-d\TH:i`).
+  - `ProspectionController.php` : `show` (agrégat pour `/prospection`), `storeProspect` (refus doublon téléphone client/prospect), `reassign` (motif obligatoire + audit), `updateStage` (motif requis si perdu), `workDay` (pointage début/fin + check-in), `checkIn` (écart GPS haversine > 200 m), `storeZone`, `updateZone`, `storeTarget` (updateOrCreate par agent+période).
+  - `routes/api.php` : `GET /prospection` authentifié ; saisies agent (`role:agent`) ; superviseur/direction/admin pour réaffectation et étape ; `role:superviseur` pour zones et objectifs.
+  - `DatabaseSeeder.php` : données de démo prospection (zones TG/NE/ML, prospects aux différents stades, objectifs).
+- **Vérifications :** `php -l` OK sur tous les fichiers ; `php artisan migrate --force` OK (6 tables) ; `php artisan db:seed` OK ; `php artisan route:list` montre les 9 routes.
+
+### HIST-ASS2-020 — Tests API réels et corrections frontend
+
+- **Date :** 2026-12-12
+- **Statut :** Terminé
+- **Tests effectués :**
+  - `POST /api/auth/login` (superviseur `+228 90 00 33 44` / `password`) → jeton OK.
+  - `GET /api/prospection` → prospects, activités, check-ins, work days, zones, objectifs renvoyés avec `zoneName`/`agentName`.
+  - `POST /api/prospection/prospects/1/reassign` (agentId + motif) → prospect réaffecté, réponse 200.
+- **Corrections TypeScript :** `CountryScope` réimporté, `.at(-1)` remplacé (cible ES < 2022), icône `Timeline` → `Activity`, imports inutilisés retirés, `Badge` ajouté au classement, type `tone` de `KpiMini` élargi.
+- **Résultat :** `npm run typecheck` et `npm run build` : succès.
+- **Note :** warnings `PDO::MYSQL_ATTR_SSL_CA` dépréciés sous PHP 8.5 (vendor Laravel, non bloquant).

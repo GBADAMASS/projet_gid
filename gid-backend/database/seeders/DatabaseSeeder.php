@@ -8,10 +8,16 @@ use App\Models\AuditEntry;
 use App\Models\Category;
 use App\Models\Client;
 use App\Models\ClientNotification;
+use App\Models\FieldCheckIn;
 use App\Models\Operation;
 use App\Models\Product;
+use App\Models\Prospect;
+use App\Models\ProspectActivity;
+use App\Models\SalesTarget;
 use App\Models\User;
 use App\Models\Visit;
+use App\Models\WorkDay;
+use App\Models\Zone;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Hash;
@@ -45,6 +51,7 @@ class DatabaseSeeder extends Seeder
         $this->operations();
         $this->history();
         $this->visits();
+        $this->prospection();
         $this->alertsAndAudit();
         $this->notifications();
     }
@@ -284,6 +291,131 @@ class DatabaseSeeder extends Seeder
             ['cl6', 'a3', false, 'Boutique fermée pour inventaire'], ['cl10', 'a7', false, null],
         ] as [$client, $agent, $done, $reason]) {
             Visit::create(['client_id' => $this->ids[$client], 'agent_id' => $this->ids[$agent], 'date' => $this->d('2026-12-09'), 'done' => $done, 'reason' => $reason]);
+        }
+    }
+
+    /**
+     * Module K — données de démonstration de la prospection (écrans 57 à 63) :
+     * zones, objectifs mensuels, fiches prospects, activités, pointages et check-ins du jour.
+     */
+    private function prospection(): void
+    {
+        $period = now()->format('Y-m');
+        $today = now();
+
+        // Zones de prospection par commercial.
+        $zones = [];
+        foreach ([
+            ['z-tokoin', 'Tokoin Ramco & Nord', 'a1', 'action', 84, 'TG'],
+            ['z-bekpota', 'Bè-Kpota', 'a3', 'warning', 46, 'TG'],
+            ['z-agoe', 'Agoè Assiyéyé', 'a2', 'success', 68, 'TG'],
+            ['z-plateau', 'Plateau', 'a5', 'action', 62, 'NE'],
+            ['z-hamd', 'Hamdallaye', 'a7', 'success', 71, 'ML'],
+        ] as [$key, $name, $agent, $color, $coverage, $country]) {
+            $zones[$key] = Zone::create([
+                'country' => $country, 'name' => $name,
+                'agent_id' => $this->ids[$agent], 'color' => $color, 'coverage' => $coverage,
+            ]);
+        }
+
+        // Objectifs du mois par commercial.
+        foreach ([
+            ['a1', 50, 15, 2000000], ['a2', 50, 15, 2000000], ['a3', 50, 15, 2000000],
+            ['a5', 40, 12, 1500000], ['a7', 40, 12, 1500000],
+        ] as [$agent, $p, $c, $amt]) {
+            SalesTarget::create([
+                'country' => User::find($this->ids[$agent])->country,
+                'agent_id' => $this->ids[$agent], 'period' => $period,
+                'prospects_target' => $p, 'conversions_target' => $c, 'amount_target' => $amt,
+            ]);
+        }
+
+        // Fiches prospects (noms des maquettes, rattachés aux agents existants).
+        $prospectRows = [
+            // [nom, tél, quartier, ville, pays, agence, agent, zone, source, article, montant, mode, heat, stage, action, action le, lat, lng]
+            ['Edem Akakpo', '+228 90 42 18 75', 'Tokoin Ramco', 'Lomé', 'TG', 'ag-tg-2', 'a1', 'z-tokoin', 'porte_a_porte', 'Moto Haojue 125cc', 680000, 'echelonne', 'chaud', 'interesse', 'Relancer pour l\'apport', $today->copy()->addDay(), 6.1538, 1.2145],
+            ['Afiavi Gbodui', '+228 91 20 33 44', 'Bè-Kpota', 'Lomé', 'TG', 'ag-tg-1', 'a3', 'z-bekpota', 'marche', 'Réfrigérateur 240L', 310000, 'echelonne', 'tiede', 'contacte', 'Relance WhatsApp', $today->copy()->subDays(2), 6.1210, 1.2210],
+            ['Kokouvi Mensah', '+228 97 55 66 11', 'Tokoin', 'Lomé', 'TG', 'ag-tg-2', 'a1', 'z-tokoin', 'recommandation', 'Kit Solaire 300W', 420000, 'echelonne', 'chaud', 'negociation', 'Devis à envoyer', $today->copy()->addDays(2), 6.1502, 1.2188],
+            ['Séna Kpadonou', '+228 92 11 88 22', 'Agoè', 'Lomé', 'TG', 'ag-tg-2', 'a2', 'z-agoe', 'evenement', 'Congélateur 150L', 245000, 'comptant', 'tiede', 'nouveau', 'Premier contact', $today->copy()->addDay(), 6.1780, 1.1980],
+            ['Délali Kpogo', '+228 93 77 00 55', 'Hédzranawoé', 'Lomé', 'TG', 'ag-tg-1', 'a2', null, 'appel', 'Smartphone Tecno', 110000, 'comptant', 'froid', 'nouveau', 'Prise de contact', $today->copy()->addDays(3), 6.1900, 1.2300],
+            ['Aïssata Traoré', '+228 98 44 21 09', 'Nyékonakpoè', 'Lomé', 'TG', 'ag-tg-1', 'a1', null, 'recommandation', 'Congélateur 200L', 350000, 'echelonne', 'chaud', 'converti', null, null, 6.1410, 1.2050],
+            ['Yao Kossi', '+228 90 66 12 78', 'Adidogomé', 'Lomé', 'TG', 'ag-tg-2', 'a3', null, 'marche', 'TV LED 43"', 195000, 'comptant', 'froid', 'perdu', null, null, 6.1700, 1.2600],
+            ['Mariam Souley', '+227 96 30 11 45', 'Plateau', 'Niamey', 'NE', 'ag-ne-1', 'a5', 'z-plateau', 'porte_a_porte', 'Kit solaire 300W', 190000, 'echelonne', 'tiede', 'contacte', 'Simulation échéancier', $today->copy()->addDay(), 13.5116, 2.1254],
+            ['Oumar Keïta', '+223 76 88 42 19', 'Hamdallaye', 'Bamako', 'ML', 'ag-ml-2', 'a7', 'z-hamd', 'recommandation', 'Réfrigérateur', 230000, 'echelonne', 'chaud', 'interesse', 'Négociation prix', $today->copy()->addDays(2), 12.6520, -8.0020],
+        ];
+
+        $prospectIds = [];
+        foreach ($prospectRows as $i => [$name, $phone, $district, $city, $country, $agency, $agent, $zone, $source, $product, $amount, $mode, $heat, $stage, $action, $actionAt, $lat, $lng]) {
+            $created = $today->copy()->subDays(2 + ($i % 5))->setTime(9 + ($i % 6), 15);
+            $p = Prospect::create([
+                'country' => $country,
+                'agent_id' => $this->ids[$agent], 'agency_id' => $this->ids[$agency],
+                'zone_id' => $zone ? $zones[$zone]->id : null,
+                'full_name' => $name, 'phone' => User::normalizePhone($phone),
+                'district' => $district, 'city' => $city,
+                'latitude' => $lat, 'longitude' => $lng, 'gps_accuracy' => 8 + ($i % 3) * 4,
+                'source' => $source, 'product_interest' => $product,
+                'estimated_amount' => $amount, 'payment_mode' => $mode,
+                'heat' => $heat, 'stage' => $stage,
+                'lost_reason' => $stage === 'perdu' ? 'prix' : null,
+                'next_action' => $action, 'next_action_at' => $actionAt,
+                'consent_at' => $created, 'created_by' => $this->ids[$agent],
+                'created_at' => $created,
+            ]);
+            $prospectIds[$name] = $p->id;
+            ProspectActivity::create([
+                'country' => $country, 'prospect_id' => $p->id, 'user_id' => $this->ids[$agent],
+                'kind' => 'creation', 'note' => 'Fiche créée sur le terrain', 'stage_to' => 'nouveau',
+                'at' => $created,
+            ]);
+        }
+
+        // Activités détaillées du prospect « Edem Akakpo » (écrans 58 et 60).
+        $edem = $prospectIds['Edem Akakpo'];
+        foreach ([
+            [$today->copy()->setTime(9, 14), 'creation', 'Fiche créée sur le terrain', 'nouveau'],
+            [$today->copy()->setTime(10, 5), 'visite', 'Check-in Tokoin Ramco · GPS ±9 m', 'contacte'],
+            [$today->copy()->setTime(10, 32), 'relation', 'Simulation d\'échéancier 6 mois présentée', 'interesse'],
+        ] as [$at, $kind, $note, $stage]) {
+            ProspectActivity::create([
+                'country' => 'TG', 'prospect_id' => $edem, 'user_id' => $this->ids['a1'],
+                'kind' => $kind, 'note' => $note, 'stage_to' => $stage, 'at' => $at,
+            ]);
+        }
+
+        // Journées de travail et check-ins du jour (carte terrain, fil d'activité).
+        foreach ([
+            ['a1', 'en_tournee', '08:02'], ['a2', 'en_tournee', '08:15'], ['a3', 'termine', '07:50'],
+            ['a5', 'en_tournee', '08:30'], ['a7', 'pas_demarre', null],
+        ] as [$agent, $state, $start]) {
+            $u = User::find($this->ids[$agent]);
+            $day = WorkDay::create([
+                'country' => $u->country, 'agent_id' => $u->id, 'date' => $today->toDateString(),
+                'started_at' => $state === 'pas_demarre' ? null : $today->copy()->setTimeFromTimeString($start),
+                'ended_at' => $state === 'termine' ? $today->copy()->setTime(13, 55) : null,
+                'start_lat' => 6.15, 'start_lng' => 1.22, 'start_accuracy' => 12,
+            ]);
+            if ($state !== 'pas_demarre') {
+                FieldCheckIn::create([
+                    'country' => $u->country, 'agent_id' => $u->id, 'kind' => 'pointage_debut',
+                    'lat' => 6.15, 'lng' => 1.22, 'accuracy' => 12, 'at' => $day->started_at,
+                ]);
+            }
+        }
+
+        // Check-ins de visites avec un écart GPS signalé (> 200 m).
+        foreach ([
+            ['a1', 'visite_prospect', $prospectIds['Edem Akakpo'], null, 6.1538, 1.2145, 9, null],
+            ['a1', 'visite_prospect', $prospectIds['Kokouvi Mensah'], null, 6.1560, 1.2260, 11, 240],
+            ['a3', 'visite_client', null, $this->ids['cl1'], 6.1215, 1.2215, 14, null],
+        ] as [$agent, $kind, $pid, $cid, $lat, $lng, $acc, $gap]) {
+            FieldCheckIn::create([
+                'country' => User::find($this->ids[$agent])->country, 'agent_id' => $this->ids[$agent],
+                'kind' => $kind,
+                'prospect_id' => $pid, 'client_id' => $cid,
+                'lat' => $lat, 'lng' => $lng, 'accuracy' => $acc, 'gap_m' => $gap,
+                'at' => $today->copy()->setTime(10, 40),
+            ]);
         }
     }
 

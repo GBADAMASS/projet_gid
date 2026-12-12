@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { CountryCode, CountryScope, Role, User } from '@/types/domain';
 import { api, setUnauthorizedHandler, tokenStore } from '@/lib/api';
-import { OPERATIONS, clearPrivate, hydrate, hydrateCatalog, type Bootstrap, type Catalog } from '@/data/store';
+import { OPERATIONS, clearPrivate, hydrate, hydrateCatalog, hydrateProspection, type Bootstrap, type Catalog, type ProspectionData } from '@/data/store';
 import { flushOutbox, localOperations } from '@/data/outbox';
 
 /** Comptes de démonstration créés par le seeder Laravel (mot de passe : « password »). */
@@ -73,8 +73,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const refresh = useCallback(async () => {
     const u = userRef.current;
     if (!u) return;
-    const data = await api<Bootstrap>('/bootstrap');
+    const [data, pro] = await Promise.all([
+      api<Bootstrap>('/bootstrap'),
+      api<ProspectionData>('/prospection').catch(() => null),
+    ]);
     hydrate(data);
+    if (pro) hydrateProspection(pro);
     if (u.role === 'agent') OPERATIONS.unshift(...localOperations(u));
     bump();
   }, []);

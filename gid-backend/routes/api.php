@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\BootstrapController;
 use App\Http\Controllers\Api\ClientController;
 use App\Http\Controllers\Api\FieldController;
 use App\Http\Controllers\Api\OperationController;
+use App\Http\Controllers\Api\ProspectionController;
 use App\Http\Controllers\Api\RegistrationController;
 use Illuminate\Support\Facades\Route;
 
@@ -34,6 +35,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Toutes les données visibles par l'utilisateur, en un appel.
     Route::get('/bootstrap', [BootstrapController::class, 'show']);
+    Route::get('/prospection', [ProspectionController::class, 'show']);
 
     Route::get('/clients/{id}', [ClientController::class, 'show']);
     Route::get('/operations/{id}', [OperationController::class, 'show']);
@@ -45,6 +47,10 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/operations', [OperationController::class, 'store']);
         Route::post('/operations/sync', [OperationController::class, 'sync']);
         Route::post('/visits', [FieldController::class, 'saveVisits']);
+        // Module K — saisies terrain du commercial
+        Route::post('/prospection/prospects', [ProspectionController::class, 'storeProspect']);
+        Route::post('/prospection/workdays', [ProspectionController::class, 'workDay']);
+        Route::post('/prospection/checkins', [ProspectionController::class, 'checkIn']);
     });
 
     // Comptabilité
@@ -55,6 +61,17 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Client
     Route::post('/notifications/read', [FieldController::class, 'readNotifications'])->middleware('role:client');
+
+    // Supervision terrain & pipeline (module K)
+    Route::middleware('role:superviseur,direction,admin')->group(function () {
+        Route::post('/prospection/prospects/{prospect}/reassign', [ProspectionController::class, 'reassign']);
+        Route::patch('/prospection/prospects/{prospect}/stage', [ProspectionController::class, 'updateStage']);
+    });
+    Route::middleware('role:superviseur')->group(function () {
+        Route::post('/prospection/zones', [ProspectionController::class, 'storeZone']);
+        Route::patch('/prospection/zones/{zone}', [ProspectionController::class, 'updateZone']);
+        Route::post('/prospection/targets', [ProspectionController::class, 'storeTarget']);
+    });
 
     // Administration centrale
     Route::middleware('role:admin')->prefix('admin')->group(function () {

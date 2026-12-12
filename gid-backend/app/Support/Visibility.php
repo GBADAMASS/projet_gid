@@ -6,9 +6,15 @@ use App\Models\Agency;
 use App\Models\Alert;
 use App\Models\AuditEntry;
 use App\Models\Client;
+use App\Models\FieldCheckIn;
 use App\Models\Operation;
+use App\Models\Prospect;
+use App\Models\ProspectActivity;
+use App\Models\SalesTarget;
 use App\Models\User;
 use App\Models\Visit;
+use App\Models\WorkDay;
+use App\Models\Zone;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
@@ -106,6 +112,57 @@ class Visibility
         $q = AuditEntry::query();
 
         return $this->user->hasRole('admin', 'superviseur', 'direction') ? $this->inCountries($q) : $q->whereRaw('1 = 0');
+    }
+
+    /** Prospects visibles : l'agent ne voit que les siens (module K). */
+    public function prospects(): Builder
+    {
+        $q = Prospect::query();
+
+        return match ($this->user->role) {
+            'agent' => $q->where('agent_id', $this->user->id),
+            default => $this->inCountries($q),
+        };
+    }
+
+    public function prospectActivities(): Builder
+    {
+        $q = ProspectActivity::query();
+
+        return match ($this->user->role) {
+            'agent' => $q->whereIn('prospect_id', $this->prospects()->select('id')),
+            default => $this->inCountries($q),
+        };
+    }
+
+    public function fieldCheckIns(): Builder
+    {
+        $q = FieldCheckIn::query();
+
+        return match ($this->user->role) {
+            'agent' => $q->where('agent_id', $this->user->id),
+            default => $this->inCountries($q),
+        };
+    }
+
+    public function workDays(): Builder
+    {
+        $q = WorkDay::query();
+
+        return match ($this->user->role) {
+            'agent' => $q->where('agent_id', $this->user->id),
+            default => $this->inCountries($q),
+        };
+    }
+
+    public function zones(): Builder
+    {
+        return $this->inCountries(Zone::query());
+    }
+
+    public function salesTargets(): Builder
+    {
+        return $this->inCountries(SalesTarget::query());
     }
 
     /** Vérifie qu'un pays fait partie du périmètre (403 sinon). */

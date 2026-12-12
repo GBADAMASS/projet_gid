@@ -8,7 +8,8 @@
  */
 import type {
   Agency, Agent, Alert, AuditEntry, Category, Client, Country, CountryCode,
-  Notification, Operation, Product, Visit,
+  FieldCheckIn, Notification, Operation, Product, Prospect, ProspectActivity,
+  SalesTarget, Visit, WorkDay, Zone,
 } from '@/types/domain';
 
 /** Référentiel fixe (les trois pays ne changent pas ; le serveur applique le même). */
@@ -30,6 +31,14 @@ export const VISITS: Visit[] = [];
 export const ALERTS: Alert[] = [];
 export const AUDIT: AuditEntry[] = [];
 export const NOTIFICATIONS: Notification[] = [];
+
+// Module K — prospection (chargé via GET /prospection).
+export const PROSPECTS: Prospect[] = [];
+export const PROSPECT_ACTIVITIES: ProspectActivity[] = [];
+export const FIELD_CHECKINS: FieldCheckIn[] = [];
+export const WORK_DAYS: WorkDay[] = [];
+export const ZONES: Zone[] = [];
+export const SALES_TARGETS: SalesTarget[] = [];
 
 /** Recettes validées mensuelles par pays (millions FCFA), 6 derniers mois. */
 export const MONTHLY_REVENUE: { month: string; TG: number; NE: number; ML: number }[] = [];
@@ -61,6 +70,15 @@ export interface Bootstrap extends Catalog {
   cashSummary: typeof CASH_SUMMARY;
 }
 
+export interface ProspectionData {
+  prospects: Prospect[];
+  prospectActivities: ProspectActivity[];
+  checkIns: FieldCheckIn[];
+  workDays: WorkDay[];
+  zones: Zone[];
+  salesTargets: SalesTarget[];
+}
+
 const replace = <T,>(target: T[], items: T[] | undefined) => { target.splice(0, target.length, ...(items ?? [])); };
 
 export function hydrateCatalog(c: Catalog) {
@@ -82,7 +100,17 @@ export function hydrate(b: Bootstrap) {
   Object.assign(CASH_SUMMARY, b.cashSummary);
 }
 
+export function hydrateProspection(p: ProspectionData) {
+  replace(PROSPECTS, p.prospects);
+  replace(PROSPECT_ACTIVITIES, p.prospectActivities);
+  replace(FIELD_CHECKINS, p.checkIns);
+  replace(WORK_DAYS, p.workDays);
+  replace(ZONES, p.zones);
+  replace(SALES_TARGETS, p.salesTargets);
+}
+
 /** Vide toutes les données privées (déconnexion). Le catalogue reste. */
 export function clearPrivate() {
-  [AGENCIES, AGENTS, CLIENTS, OPERATIONS, VISITS, ALERTS, AUDIT, NOTIFICATIONS, MONTHLY_REVENUE].forEach((a) => a.splice(0));
+  [AGENCIES, AGENTS, CLIENTS, OPERATIONS, VISITS, ALERTS, AUDIT, NOTIFICATIONS, MONTHLY_REVENUE,
+    PROSPECTS, PROSPECT_ACTIVITIES, FIELD_CHECKINS, WORK_DAYS, ZONES, SALES_TARGETS].forEach((a) => a.splice(0));
 }
