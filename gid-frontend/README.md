@@ -4,24 +4,24 @@ Application unique Togo · Niger · Mali : espace client, application agent (hor
 
 **49 écrans** issus de l'audit des maquettes Google Stitch → voir [`docs/AUDIT_MAQUETTES.md`](docs/AUDIT_MAQUETTES.md).
 
-Les données viennent de l'API Laravel **`../gid-backend`** (voir son README).
+Les données viennent de l'API Python (FastAPI) **`../gid-api`** (voir son README).
+
+Auteur : **GBADAMASSI ABDOU-AKIM**.
 
 ## Démarrer
 
 ```bash
-# 1. API (dans ../gid-backend)
-composer install && cp .env.example .env && php artisan key:generate
-php artisan migrate:fresh --seed
-php artisan serve                 # http://localhost:8000
+# 1. API (à la racine du dépôt) : PostgreSQL, migrations, données de démo, API sous Docker
+docker compose up -d --build      # http://localhost:8000/docs
 
 # 2. Front (ici)
 npm install
-cp .env.example .env              # VITE_API_URL=http://localhost:8000/api
+cp .env.example .env              # VITE_API_URL=/api/v1 (Vite relaie /api vers l'API)
 npm run dev                       # http://localhost:5173
 npm run build                     # vérification TypeScript + build de production
 ```
 
-- Connexion : numéro + mot de passe d'un compte de démo (mot de passe `password`, liste dans le README du back-end).
+- Connexion : par téléphone ou par e-mail (`admin@gmail.com` / `password123`, ou comptes de démo avec le mot de passe `password` : liste dans le README à la racine).
 - Sur `/connexion`, des raccourcis « se connecter en tant que » (mode dev) ouvrent le compte de démo de chaque profil.
 - `http://localhost:5173/ecrans` : index de tous les écrans. En mode dev, ouvrir un écran d'un autre profil connecte automatiquement le compte de démo correspondant ; en production, la garde renvoie vers `/connexion` (ou « Accès refusé »).
 - Bouton rond en bas à droite (mode dev) : **simuler le hors ligne** (les paiements partent dans la file de l'appareil, envoyée au retour du réseau), ouvrir l'index.
