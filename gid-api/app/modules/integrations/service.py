@@ -23,7 +23,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.config import get_settings
 from app.core.errors import AppError, Forbidden, Unauthorized
 from app.core.ids import uuid7
-from app.core.security import hmac_signature, random_token, sha256
+from app.core.security import decrypt_secret, hmac_signature, random_token, sha256
 from app.db.session import CENTRAL, databases
 from app.modules.integrations.models import ApiClient, WebhookDelivery, WebhookSubscription
 
@@ -134,7 +134,7 @@ async def deliver_pending(session: AsyncSession, *, transport: httpx.AsyncBaseTr
             body = json.dumps(delivery.payload, separators=(",", ":"), ensure_ascii=False).encode()
             headers = {"Content-Type": "application/json", "X-GID-Event": delivery.event,
                        "X-GID-Delivery": str(delivery.id), "Idempotency-Key": str(delivery.event_id),
-                       "X-GID-Signature": hmac_signature(sub.secret, body, int(now.timestamp()))}
+                       "X-GID-Signature": hmac_signature(decrypt_secret(sub.secret), body, int(now.timestamp()))}
             delivery.attempts += 1
             try:
                 resp = await client.post(sub.url, content=body, headers=headers)

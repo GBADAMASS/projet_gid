@@ -5,7 +5,10 @@ import secrets
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
+import base64
+
 import jwt
+from cryptography.fernet import Fernet, InvalidToken
 from argon2 import PasswordHasher
 from argon2.exceptions import InvalidHashError, VerificationError
 
@@ -98,3 +101,27 @@ def verify_hmac_signature(secret: str, body: bytes, header: str, *, tolerance_s:
 
 def sign_payload(data: bytes) -> str:
     return hmac.new(get_settings().config_signing_key.encode(), data, hashlib.sha256).hexdigest()
+
+
+# ── Chiffrement au repos des secrets récupérables (ex. secret HMAC d'un webhook) ──────────
+# Fernet = AES-128-CBC + HMAC-SHA256. La clé dérive de SECRETS_KEY : changer celle-ci rend les secrets illisibles.
+ENC_PREFIX = "enc1:"
+
+
+def _fernet() -> Fernet:
+    digest = hashlib.sha256(get_settings().secrets_key.encode()).digest()
+    return Fernet(base64.urlsafe_b64encode(digest))
+
+
+def encrypt_secret(plain: str) -> str:
+    return ENC_PREFIX + _fernet().encrypt(plain.encode()).decode()
+
+
+def decrypt_secret(stored: str) -> str:
+    """Accepte aussi une valeur en clair (rangée avant le chiffrement)."""
+    if not stored.startswith(ENC_PREFIX):
+        return stored
+    try:
+        return _fernet().decrypt(stored[len(ENC_PREFIX):].encode()).decode()
+    except InvalidToken as exc:
+        raise RuntimeError("Secret illisible : SECRETS_KEY a changé depuis son chiffrement.") from exc

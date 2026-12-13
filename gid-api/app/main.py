@@ -36,6 +36,8 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
 def create_app() -> FastAPI:
     settings = get_settings()
     setup_logging()
+    if problems := settings.production_problems():
+        raise RuntimeError("Configuration refusée en production, à corriger : " + ", ".join(problems))
     app = FastAPI(title="GID PGI — API", version="1.0.0", description=DESCRIPTION, lifespan=lifespan,
                   docs_url="/docs", openapi_url=f"{API_PREFIX}/openapi.json")
     app.add_middleware(CORSMiddleware, allow_origins=[o.strip() for o in settings.cors_origins.split(",") if o.strip()],

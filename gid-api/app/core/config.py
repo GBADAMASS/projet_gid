@@ -25,15 +25,51 @@ class Settings(BaseSettings):
     access_token_minutes: int = 15
     refresh_token_days: int = 14
     config_signing_key: str = "change-me-dev-only-config-signing-key"
+    # Chiffrement au repos des secrets récupérables (secrets HMAC des webhooks)
+    secrets_key: str = "change-me-dev-only-secrets-encryption-key"
 
     login_max_attempts: int = 5
     login_lock_minutes: int = 15
     enforce_2fa: bool = False
     otp_minutes: int = 10
+    # log : aucun envoi (code renvoyé en développement) · providers : SMS / WhatsApp / e-mail configurés ci-dessous
     notify_driver: str = "log"
+    sms_http_url: str = ""          # passerelle SMS HTTP : POST JSON {to, from, text}, en-tête Bearer
+    sms_http_token: str = ""
+    sms_from: str = "GID"
+    whatsapp_phone_number_id: str = ""  # WhatsApp Business Cloud API (Meta)
+    whatsapp_token: str = ""
+    whatsapp_api_url: str = "https://graph.facebook.com/v20.0"
+    smtp_host: str = ""
+    smtp_port: int = 587
+    smtp_user: str = ""
+    smtp_password: str = ""
+    smtp_from: str = "GID <no-reply@gid.local>"
+    smtp_starttls: bool = True
+
+    # Appareils autorisés (SEC-05) : rôles terrain liés à leurs téléphones enregistrés
+    enforce_devices: bool = False
+    device_roles_raw: str = Field("agent,commercial,livreur,agent_recouvrement", alias="DEVICE_ROLES")
+    max_devices_per_user: int = 1
 
     cors_origins: str = "http://localhost:5173"
     backup_dir: str = "/srv/backups"
+
+    @property
+    def device_roles(self) -> set[str]:
+        return {r.strip() for r in self.device_roles_raw.split(",") if r.strip()}
+
+    def production_problems(self) -> list[str]:
+        """Réglages interdits en production (clés de développement, 2FA coupée…)."""
+        if self.app_env != "production":
+            return []
+        out = [name for name in ("jwt_secret", "config_signing_key", "secrets_key")
+               if getattr(self, name).startswith("change-me") or len(getattr(self, name)) < 32]
+        if not self.enforce_2fa:
+            out.append("enforce_2fa")
+        if self.notify_driver == "log":
+            out.append("notify_driver")
+        return out
 
     @property
     def countries(self) -> dict[str, str]:

@@ -19,6 +19,7 @@ from sqlalchemy import ColumnElement, select, true
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.audit import Actor
+from app.core.config import get_settings
 from app.core.errors import Forbidden, Locked, Unauthorized
 from app.core.security import decode_access_token
 from app.db.session import databases
@@ -76,13 +77,21 @@ async def load_principal(session: AsyncSession, claims: dict[str, Any], *, devic
     if user is None or user.status != "active":
         raise Unauthorized("Compte inactif ou supprimé.", code="compte_inactif")
     device = device_id or claims.get("dev")
+    row = None
     if device:
         row = (await session.execute(select(Device).where(Device.fingerprint == device))).scalar_one_or_none()
         if row is not None:
             if row.status != "active":
                 raise Locked("Cet appareil est verrouillé ou effacé. Contactez votre administrateur.",
                              code="appareil_bloque")
+            if row.user_id != user.id:
+                raise Forbidden("Cet appareil est enregistré au nom d'un autre utilisateur.",
+                                code="appareil_autre_compte")
             row.last_seen_at = datetime.now(UTC)
+    settings = get_settings()
+    if row is None and settings.enforce_devices and any(r.code in settings.device_roles for r in user.roles):
+        raise Unauthorized("Appareil non reconnu : reconnectez-vous depuis votre téléphone enregistré.",
+                           code="appareil_non_autorise")
     permissions = {p.code for role in user.roles for p in role.permissions}
     scopes = user.scopes
     return Principal(

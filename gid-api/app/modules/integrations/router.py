@@ -12,7 +12,7 @@ from app.core.deps import Ctx, require
 from app.core.errors import BusinessRule, NotFound
 from app.core.pagination import Page, PageParams, page_of, page_params, paginate
 from app.core.schemas import Reason, Schema
-from app.core.security import random_token
+from app.core.security import encrypt_secret, random_token
 from app.db.session import CENTRAL, databases
 from app.db.shared_models import ErrorEvent
 from app.modules.integrations import service
@@ -145,7 +145,7 @@ async def create_webhook(body: WebhookIn,
     if await ctx.session.get(ApiClient, body.api_client_id) is None:
         raise NotFound("Client d'API introuvable.")
     secret = random_token(32)
-    sub = WebhookSubscription(api_client_id=body.api_client_id, event=body.event, url=str(body.url), secret=secret)
+    sub = WebhookSubscription(api_client_id=body.api_client_id, event=body.event, url=str(body.url), secret=encrypt_secret(secret))
     ctx.session.add(sub)
     await ctx.session.flush()
     await audit.record(ctx.session, ctx.principal.actor, "webhook.create", "webhook_subscription", sub.id,

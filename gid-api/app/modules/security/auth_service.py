@@ -3,18 +3,18 @@ import re
 from datetime import UTC, datetime, timedelta
 from uuid import UUID
 
-from sqlalchemy import or_, select, update
+from sqlalchemy import func, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core import audit
 from app.core.audit import Actor
 from app.core.config import get_settings
-from app.core.errors import BusinessRule, Locked, Unauthorized
+from app.core.errors import AppError, BusinessRule, Forbidden, Locked, Unauthorized
 from app.core.ids import uuid7
 from app.core.security import (create_access_token, hash_password, new_refresh_token, random_digits,
                                refresh_token_country, sha256, verify_password)
 from app.db.session import databases
-from app.modules.security.models import OtpChallenge, RefreshToken, User
+from app.modules.security.models import Device, OtpChallenge, RefreshToken, User
 from app.modules.security.roles import ROLES, front_role
 
 # Indicatif téléphonique → pays (le front envoie +228…, +227…, +223…).
@@ -104,9 +104,49 @@ async def _check_and_issue(session: AsyncSession, user: User, password: str, *, 
 
     user.failed_attempts = 0
     user.locked_until = None
+    if refused := await check_device(session, user, device_id, actor):
+        return refused
     if needs_two_factor(user):
         return await start_two_factor(session, user, device_id=device_id)
     return await issue_tokens(session, user, device_id=device_id, ip=ip)
+
+
+def device_bound(user: User) -> bool:
+    """Le compte ne peut se connecter que depuis ses appareils enregistrés (rôles terrain, SEC-05)."""
+    settings = get_settings()
+    return settings.enforce_devices and any(r.code in settings.device_roles for r in user.roles)
+
+
+async def check_device(session: AsyncSession, user: User, device_id: str | None, actor: Actor) -> AppError | None:
+    """À la connexion : un appareil appartient à un seul utilisateur ; un appareil verrouillé ou effacé est refusé.
+    Pour un compte lié aux appareils, le premier téléphone est enregistré automatiquement, les suivants sont
+    refusés tant qu'un superviseur n'a pas verrouillé ou effacé l'ancien."""
+    if not device_id:
+        if device_bound(user):
+            return Forbidden("Connexion possible uniquement depuis l'application de votre téléphone enregistré.",
+                             code="appareil_requis")
+        return None
+    row = (await session.execute(select(Device).where(Device.fingerprint == device_id))).scalar_one_or_none()
+    if row is not None:
+        if row.user_id != user.id:
+            return Forbidden("Cet appareil est enregistré au nom d'un autre utilisateur.", code="appareil_autre_compte")
+        if row.status != "active":
+            return Locked("Cet appareil est verrouillé ou effacé. Contactez votre superviseur.", code="appareil_bloque")
+        return None
+    if not device_bound(user):
+        return None
+    active = (await session.execute(select(func.count()).select_from(Device).where(
+        Device.user_id == user.id, Device.status == "active"))).scalar_one()
+    if active >= get_settings().max_devices_per_user:
+        await audit.record(session, actor, "device.refused", "app_user", user.id, after={"fingerprint": device_id})
+        return Forbidden("Nouvel appareil non autorisé. Demandez à votre superviseur de libérer l'ancien téléphone.",
+                         code="appareil_non_autorise")
+    device = Device(user_id=user.id, fingerprint=device_id, label="Enregistré à la première connexion",
+                    status="active", last_seen_at=datetime.now(UTC))
+    session.add(device)
+    await session.flush()
+    await audit.record(session, actor, "device.register", "device", device.id, after={"fingerprint": device_id})
+    return None
 
 
 def needs_two_factor(user: User) -> bool:

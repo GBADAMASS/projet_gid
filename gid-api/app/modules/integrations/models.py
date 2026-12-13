@@ -35,7 +35,7 @@ class WebhookSubscription(UUIDPk, Timestamps, CountryBase):
     api_client_id: Mapped[UUID] = mapped_column(ForeignKey("api_client.id", ondelete="CASCADE"), index=True)
     event: Mapped[str] = mapped_column(String(60), index=True)
     url: Mapped[str] = mapped_column(String(500))
-    secret: Mapped[str] = mapped_column(String(100), doc="Secret de signature HMAC (à chiffrer : voir README)")
+    secret: Mapped[str] = mapped_column(Text, doc="Secret de signature HMAC, chiffré (security.encrypt_secret)")
     active: Mapped[bool] = mapped_column(Boolean, default=True)
 
 

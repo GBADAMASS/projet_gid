@@ -3,11 +3,12 @@ from datetime import UTC, datetime
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core import audit
+from app.core.config import get_settings
 from app.core.deps import Principal
 from app.core.errors import BusinessRule, Conflict, Forbidden, NotFound
 from app.core.security import hash_password, random_token
@@ -213,6 +214,13 @@ async def register_device(session: AsyncSession, principal: Principal, fingerpri
             raise BusinessRule("Cet appareil est verrouillé ou effacé.", code="appareil_bloque")
         device.label, device.platform = label, platform
         return device
+    settings = get_settings()
+    if settings.enforce_devices and settings.device_roles & set(principal.roles):
+        active = (await session.execute(select(func.count()).select_from(Device).where(
+            Device.user_id == principal.user_id, Device.status == "active"))).scalar_one()
+        if active >= settings.max_devices_per_user:
+            raise Forbidden("Nouvel appareil non autorisé. Demandez à votre superviseur de libérer l'ancien téléphone.",
+                            code="appareil_non_autorise")
     device = Device(user_id=principal.user_id, fingerprint=fingerprint, label=label, platform=platform)
     session.add(device)
     await session.flush()

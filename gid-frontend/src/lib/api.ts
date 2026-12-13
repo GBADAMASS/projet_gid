@@ -64,6 +64,19 @@ function fieldErrors(data: { fields?: Record<string, string>; errors?: Record<st
   return Object.fromEntries(Object.entries(data.fields ?? {}).map(([k, v]) => [k, [v]]));
 }
 
+/** Identifiant stable de cet appareil (contrôle des appareils autorisés côté serveur, en-tête X-Device-Id).
+ *  getRandomValues fonctionne aussi hors HTTPS (accès par l'adresse du réseau local), contrairement à randomUUID. */
+export function deviceId(): string {
+  const KEY = 'gid.deviceId';
+  let id = localStorage.getItem(KEY);
+  if (!id) {
+    const bytes = crypto.getRandomValues(new Uint8Array(16));
+    id = `web-${Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('')}`;
+    localStorage.setItem(KEY, id);
+  }
+  return id;
+}
+
 export async function api<T>(path: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
   const token = tokenStore.get();
   let res: Response;
@@ -72,6 +85,7 @@ export async function api<T>(path: string, init: { method?: string; body?: unkno
       method: init.method ?? (init.body ? 'POST' : 'GET'),
       headers: {
         Accept: 'application/json',
+        'X-Device-Id': deviceId(),
         ...(init.body ? { 'Content-Type': 'application/json' } : {}),
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },

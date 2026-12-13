@@ -20,8 +20,17 @@ x-api: &api
     REDIS_URL: redis://redis:6379/0
     JWT_SECRET: ${JWT_SECRET:-change-me-dev-only-jwt-secret-32-chars-min}
     CONFIG_SIGNING_KEY: ${CONFIG_SIGNING_KEY:-change-me-dev-only-config-signing-key}
+    SECRETS_KEY: ${SECRETS_KEY:-change-me-dev-only-secrets-encryption-key}
     ENFORCE_2FA: ${ENFORCE_2FA:-false}
-    NOTIFY_DRIVER: log
+    ENFORCE_DEVICES: ${ENFORCE_DEVICES:-false}
+    NOTIFY_DRIVER: ${NOTIFY_DRIVER:-log}
+    SMS_HTTP_URL: ${SMS_HTTP_URL:-}
+    SMS_HTTP_TOKEN: ${SMS_HTTP_TOKEN:-}
+    WHATSAPP_PHONE_NUMBER_ID: ${WHATSAPP_PHONE_NUMBER_ID:-}
+    WHATSAPP_TOKEN: ${WHATSAPP_TOKEN:-}
+    SMTP_HOST: ${SMTP_HOST:-}
+    SMTP_USER: ${SMTP_USER:-}
+    SMTP_PASSWORD: ${SMTP_PASSWORD:-}
     CORS_ORIGINS: http://localhost:5173,http://127.0.0.1:5173
     BACKUP_DIR: /srv/backups
   volumes:

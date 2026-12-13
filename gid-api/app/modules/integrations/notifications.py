@@ -8,10 +8,15 @@ Les modules n'envoient jamais directement : ils déposent dans la file, dans leu
 Le worker Celery envoie, avec repli WhatsApp → SMS → e-mail selon les coordonnées disponibles.
 Les textes viennent des modèles du centre de configuration (CFG-05) ; aucune donnée sensible dans le texte.
 """
+import asyncio
 import logging
 import re
+import smtplib
 from datetime import UTC, datetime
+from email.message import EmailMessage
 from typing import Any, Protocol
+
+import httpx
 
 from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
@@ -50,12 +55,60 @@ class LogDriver:
         log.info("[%s → %s] %s", channel, recipient, text)
 
 
+class ChannelNotConfigured(Exception):
+    """Canal sans fournisseur configuré : le canal suivant de la chaîne de repli est tenté."""
+
+
+class ProvidersDriver:
+    """Envoi réel : passerelle SMS HTTP, WhatsApp Business Cloud API (Meta) et SMTP, selon la configuration."""
+
+    async def send(self, channel: str, recipient: str, text: str) -> None:
+        s = get_settings()
+        if channel == "sms":
+            if not s.sms_http_url:
+                raise ChannelNotConfigured("SMS non configuré (SMS_HTTP_URL)")
+            async with httpx.AsyncClient(timeout=15) as http:
+                r = await http.post(s.sms_http_url, json={"to": recipient, "from": s.sms_from, "text": text},
+                                    headers={"Authorization": f"Bearer {s.sms_http_token}"})
+            r.raise_for_status()
+        elif channel == "whatsapp":
+            if not (s.whatsapp_phone_number_id and s.whatsapp_token):
+                raise ChannelNotConfigured("WhatsApp non configuré (WHATSAPP_PHONE_NUMBER_ID, WHATSAPP_TOKEN)")
+            # Hors fenêtre de 24 h, Meta exige un modèle de message approuvé : l'erreur renvoyée déclenche le repli SMS.
+            async with httpx.AsyncClient(timeout=15) as http:
+                r = await http.post(f"{s.whatsapp_api_url}/{s.whatsapp_phone_number_id}/messages",
+                                    headers={"Authorization": f"Bearer {s.whatsapp_token}"},
+                                    json={"messaging_product": "whatsapp", "to": recipient.lstrip("+"),
+                                          "type": "text", "text": {"body": text}})
+            r.raise_for_status()
+        elif channel == "email":
+            if not s.smtp_host:
+                raise ChannelNotConfigured("E-mail non configuré (SMTP_HOST)")
+            await asyncio.to_thread(_send_mail, recipient, text)
+        else:
+            raise ChannelNotConfigured(f"Canal non pris en charge : {channel}")
+
+
+def _send_mail(recipient: str, text: str) -> None:
+    s = get_settings()
+    msg = EmailMessage()
+    msg["From"], msg["To"], msg["Subject"] = s.smtp_from, recipient, "GID"
+    msg.set_content(text)
+    with smtplib.SMTP(s.smtp_host, s.smtp_port, timeout=20) as smtp:
+        if s.smtp_starttls:
+            smtp.starttls()
+        if s.smtp_user:
+            smtp.login(s.smtp_user, s.smtp_password)
+        smtp.send_message(msg)
+
+
 def get_driver() -> Driver:
     driver = get_settings().notify_driver
     if driver == "log":
         return LogDriver()
-    # Les pilotes réels (SMS, WhatsApp Business, e-mail) sont à brancher ici (voir README, reste à faire).
-    raise NotImplementedError(f"Pilote de notification non disponible : {driver}")
+    if driver == "providers":
+        return ProvidersDriver()
+    raise ValueError(f"NOTIFY_DRIVER inconnu : {driver} (valeurs : log, providers)")
 
 
 def _channels_for(recipient: str, preferred: str) -> list[str]:

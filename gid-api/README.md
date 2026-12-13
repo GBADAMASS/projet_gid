@@ -105,14 +105,25 @@ Principes à respecter (rappel du prompt commun) :
    du front vers la nouvelle route `/api/v1/...`.
 9. Pour une écriture comptable, passer par le module 13 (comptabilité), jamais directement.
 
+## Durcissement livré
+
+- **Secrets de webhook chiffrés en base** (`SECRETS_KEY`, Fernet). Ne plus changer cette clé une fois en service.
+- **Appareils autorisés** (`ENFORCE_DEVICES=true`) pour les rôles terrain (`DEVICE_ROLES`). Le premier téléphone
+  est enregistré à la première connexion. Les suivants sont refusés tant qu'un superviseur n'a pas verrouillé ou
+  effacé l'ancien (`MAX_DEVICES_PER_USER`). Un appareil n'appartient qu'à un seul compte. Le front envoie
+  `X-Device-Id`.
+- **Pilotes d'envoi réels** (`NOTIFY_DRIVER=providers`) : passerelle SMS HTTP, WhatsApp Business Cloud API, SMTP.
+  Un canal non configuré est sauté (repli WhatsApp → SMS → e-mail).
+- **Garde-fou de production** : avec `APP_ENV=production`, l'API refuse de démarrer si une clé vaut encore
+  « change-me », si la 2FA est coupée ou si `NOTIFY_DRIVER=log`.
+
 ## Reste à faire sur le socle
 
-- Vrais pilotes SMS, WhatsApp et e-mail : seul le pilote `log` existe.
-- Chiffrer au repos les secrets des webhooks.
-- Contrôle des appareils autorisés par utilisateur : l'enregistrement existe, le blocage n'est pas encore appliqué.
+- Adapter `ProvidersDriver` au format exact du fournisseur SMS retenu, et créer les modèles de message WhatsApp
+  approuvés par Meta (obligatoires hors de la fenêtre de 24 h).
 - Écrans front pour l'édition des rôles, les appareils, l'audit et les sauvegardes. Les utilisateurs sont déjà
   branchés sur `/users`, `/roles` et `/permissions`, et le thème sur `/settings/appearance`.
 - Tâche d'envoi des KPI pays vers la base centrale (les KPI consolidés lisent pour l'instant chaque pays).
-- Production : `ENFORCE_2FA=true`, de vraies clés `JWT_SECRET` et `CONFIG_SIGNING_KEY`, une politique de
-  rétention des sauvegardes, et le retrait de `--reload` du service api.
+- Production : politique de rétention des sauvegardes et retrait de `--reload` du service api.
+- Inscription client par OTP, à refaire avec le module Clients.
 - Supprimer le pont `compat` une fois les modules 4 à 12 livrés.
