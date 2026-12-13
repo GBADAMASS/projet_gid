@@ -3,6 +3,7 @@ import {
   FileBarChart, FileClock, Home, LayoutDashboard, ListChecks, MapPinned, Package, PackageCheck, PackageOpen, Receipt, Scale, ScrollText, Settings,
   ShieldCheck, ShoppingBag, TrendingUp, UserCog, UserPlus, Users, Wallet, Activity, Trophy, Warehouse, type LucideIcon,
   Clock3, PhoneCall, Wrench,
+  KeyRound, Smartphone,
 } from 'lucide-react';
 import type { Role } from '@/types/domain';
 
@@ -79,6 +80,7 @@ export const BACKOFFICE_NAV: Record<Exclude<Role, 'client' | 'agent' | 'commerci
       { to: '/supervision', label: 'Agents & agences', icon: Users, end: true },
       { to: '/supervision/non-visites', label: 'Clients non visités', icon: CalendarCheck },
       { to: '/supervision/activite', label: 'Connexions & activité', icon: Activity },
+      { to: '/securite/appareils', label: 'Appareils des agents', icon: Smartphone },
       { to: '/supervision/commerciaux', label: 'Traçabilité commerciaux', icon: MapPinned },
       { to: '/compta/recouvrement', label: 'File de recouvrement', icon: PhoneCall },
       { to: '/compta/commissions', label: 'Commissions', icon: Banknote },
@@ -114,6 +116,8 @@ export const BACKOFFICE_NAV: Record<Exclude<Role, 'client' | 'agent' | 'commerci
     ] },
     stockNav,
     { title: 'Sécurité', items: [
+      { to: '/securite/roles', label: 'Rôles & droits', icon: KeyRound },
+      { to: '/securite/appareils', label: 'Appareils', icon: Smartphone },
       { to: '/securite/audit', label: "Journal d'audit", icon: ShieldCheck },
       { to: '/securite/sauvegardes', label: 'Sauvegardes', icon: DatabaseBackup },
     ] },

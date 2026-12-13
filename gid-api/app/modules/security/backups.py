@@ -4,7 +4,7 @@ Lancé chaque nuit par Celery (app/worker.py) ou à la demande (POST /api/v1/adm
 """
 import os
 import subprocess
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 from sqlalchemy import select
@@ -39,6 +39,20 @@ def dump_and_test(db_name: str, target_dir: Path) -> tuple[Path, int]:
     return path, path.stat().st_size
 
 
+def prune(db_name: str, target_dir: Path, *, now: datetime | None = None) -> int:
+    """Rétention : supprime les sauvegardes plus anciennes que BACKUP_RETENTION_DAYS, en gardant toujours
+    les BACKUP_KEEP_MIN plus récentes de la base (même si plus aucune sauvegarde récente n'a réussi)."""
+    settings = get_settings()
+    limit = (now or datetime.now(UTC)) - timedelta(days=settings.backup_retention_days)
+    files = sorted(target_dir.glob(f"{db_name}-*.dump"), key=lambda p: p.stat().st_mtime, reverse=True)
+    removed = 0
+    for path in files[settings.backup_keep_min:]:
+        if datetime.fromtimestamp(path.stat().st_mtime, UTC) < limit:
+            path.unlink(missing_ok=True)
+            removed += 1
+    return removed
+
+
 async def run_backup(country: str) -> BackupRun:
     """Sauvegarde la base du pays (et la base centrale avec le premier pays), trace le résultat dans le pays."""
     settings = get_settings()
@@ -50,14 +64,17 @@ async def run_backup(country: str) -> BackupRun:
             names = [settings.database_name(country)]
             if country == databases.countries()[0]:
                 names.append(settings.database_name(CENTRAL))
-            total, paths = 0, []
+            total, paths, pruned = 0, [], 0
             for name in names:
                 path, size = dump_and_test(name, Path(settings.backup_dir))
                 total += size
                 paths.append(str(path))
+                pruned += prune(name, Path(settings.backup_dir))  # seulement après une sauvegarde réussie
             run.status, run.restore_tested, run.restore_ok = "succeeded", True, True
             run.file_path, run.size_bytes = ";".join(paths), total
-            run.message = "Sauvegarde et restauration de contrôle réussies."
+            run.message = "Sauvegarde et restauration de contrôle réussies." + (
+                f" {pruned} ancienne(s) sauvegarde(s) supprimée(s) (rétention {settings.backup_retention_days} jours)."
+                if pruned else "")
         except (subprocess.SubprocessError, OSError) as exc:
             detail = getattr(exc, "stderr", "") or str(exc)
             run.status, run.restore_ok, run.message = "failed", False, f"Échec : {detail[:500]}"

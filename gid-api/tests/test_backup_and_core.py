@@ -30,3 +30,24 @@ def test_uuid7_is_time_ordered_and_versioned():
     ids = [uuid7() for _ in range(50)]
     assert all(i.version == 7 for i in ids)
     assert [i.int >> 80 for i in ids] == sorted(i.int >> 80 for i in ids)
+
+
+def test_backup_retention_keeps_recent_and_minimum(tmp_path):
+    import os
+    from datetime import UTC, datetime, timedelta
+
+    from app.modules.security.backups import prune
+
+    now = datetime.now(UTC)
+    ages = [1, 10, 40, 50, 60, 70]  # jours
+    for i, days in enumerate(ages):
+        f = tmp_path / f"gid_togo-{i}.dump"
+        f.write_bytes(b"x")
+        ts = (now - timedelta(days=days)).timestamp()
+        os.utime(f, (ts, ts))
+    (tmp_path / "gid_niger-0.dump").write_bytes(b"x")  # autre base : jamais touchée
+    removed = prune("gid_togo", tmp_path, now=now)
+    left = sorted(p.name for p in tmp_path.glob("gid_togo-*.dump"))
+    # 3 plus récentes gardées (1, 10, 40 j) ; 50, 60, 70 j supprimées (> 30 j).
+    assert removed == 3 and left == ["gid_togo-0.dump", "gid_togo-1.dump", "gid_togo-2.dump"]
+    assert (tmp_path / "gid_niger-0.dump").exists()

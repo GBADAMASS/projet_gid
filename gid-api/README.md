@@ -114,6 +114,12 @@ Principes à respecter (rappel du prompt commun) :
   `X-Device-Id`.
 - **Pilotes d'envoi réels** (`NOTIFY_DRIVER=providers`) : passerelle SMS HTTP, WhatsApp Business Cloud API, SMTP.
   Un canal non configuré est sauté (repli WhatsApp → SMS → e-mail).
+- **Pas d'élévation de privilèges** : on n'accorde à un rôle que des droits qu'on détient soi-même, et on ne
+  retire pas à son propre rôle la gestion des rôles (seul l'administrateur central est exempté).
+- **Rétention des sauvegardes** : `BACKUP_RETENTION_DAYS` (30) en gardant toujours les `BACKUP_KEEP_MIN` (3)
+  dernières de chaque base ; `GET /admin/backups/policy`.
+- **Écrans front** branchés : Utilisateurs, Rôles & droits, Appareils, Journal d'audit (filtres, détail avant/après,
+  vérification de la chaîne, export CSV), Sauvegardes, Apparence.
 - **Garde-fou de production** : avec `APP_ENV=production`, l'API refuse de démarrer si une clé vaut encore
   « change-me », si la 2FA est coupée ou si `NOTIFY_DRIVER=log`.
 
@@ -121,9 +127,7 @@ Principes à respecter (rappel du prompt commun) :
 
 - Adapter `ProvidersDriver` au format exact du fournisseur SMS retenu, et créer les modèles de message WhatsApp
   approuvés par Meta (obligatoires hors de la fenêtre de 24 h).
-- Écrans front pour l'édition des rôles, les appareils, l'audit et les sauvegardes. Les utilisateurs sont déjà
-  branchés sur `/users`, `/roles` et `/permissions`, et le thème sur `/settings/appearance`.
 - Tâche d'envoi des KPI pays vers la base centrale (les KPI consolidés lisent pour l'instant chaque pays).
-- Production : politique de rétention des sauvegardes et retrait de `--reload` du service api.
+- Production : retrait de `--reload` du service api, copie des sauvegardes hors du serveur.
 - Inscription client par OTP, à refaire avec le module Clients.
 - Supprimer le pont `compat` une fois les modules 4 à 12 livrés.

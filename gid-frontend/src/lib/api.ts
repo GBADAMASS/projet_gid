@@ -231,3 +231,24 @@ export const moduleLApi = {
     return moduleLRequest<{ data: CommissionRecord }>(`/commissions/${id}/pay`, { body: {} });
   },
 };
+
+/** Télécharge un fichier protégé (export CSV…) avec le jeton de session. */
+export async function apiDownload(path: string, filename: string): Promise<void> {
+  const token = tokenStore.get();
+  const res = await fetch(`${BASE}${path}`, {
+    headers: { 'X-Device-Id': deviceId(), ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+  }).catch(() => { throw new ApiError(0, 'Serveur injoignable. Vérifiez votre connexion.'); });
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    throw new ApiError(res.status, data.detail ?? data.message ?? `Erreur ${res.status}`, fieldErrors(data));
+  }
+  const url = URL.createObjectURL(await res.blob());
+  const a = Object.assign(document.createElement('a'), { href: url, download: filename });
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/** Motif obligatoire des actions sensibles (journalisé avec l'action). Vide ou annulé : undefined. */
+export function askReason(question: string): string | undefined {
+  return window.prompt(`${question}\n\nMotif (obligatoire, conservé dans le journal d'audit) :`)?.trim() || undefined;
+}

@@ -217,3 +217,37 @@ async def test_appearance_is_public_per_country_and_admin_only(client, headers):
     assert (await client.get(f"{API}/settings/appearance", params={"country": "TG"})).json()["colors"] == colors
     assert (await client.get(f"{API}/settings/appearance", params={"country": "NE"})).json()["colors"] is None
     assert (await client.get(f"{API}/settings/appearance", params={"country": "ZZ"})).status_code == 404
+
+
+# ── Rôles : pas d'élévation de privilèges ──────────────────────────────────────────────
+
+async def test_country_admin_cannot_grant_central_rights_to_own_role(client, headers):
+    admin = await headers("admin")
+    roles = (await client.get(f"{API}/roles", headers=admin)).json()
+    own = next(r for r in roles if r["code"] == "admin")
+    r = await client.put(f"{API}/roles/{own['id']}/permissions", headers=admin,
+                         json={"permissions": [*own["permissions"], "central.payment_plans:update"], "reason": "Essai"})
+    assert r.status_code == 403 and r.json()["code"] == "escalade"
+    r = await client.put(f"{API}/roles/{own['id']}/permissions", headers=admin, json={
+        "permissions": [p for p in own["permissions"] if p != "security.roles:update"], "reason": "Essai"})
+    assert r.status_code == 403 and r.json()["code"] == "auto_blocage"
+    r = await client.post(f"{API}/roles", headers=admin, json={
+        "code": "pirate", "label": "Pirate", "permissions": ["central.config:update"]})
+    assert r.status_code == 403
+    # Un rôle avec des droits détenus par l'administrateur est accepté, motif obligatoire pour le modifier.
+    r = await client.post(f"{API}/roles", headers=admin, json={
+        "code": "lecteur_audit", "label": "Lecteur d'audit", "permissions": ["security.audit:view"]})
+    assert r.status_code == 201, r.text
+    role_id = r.json()["id"]
+    r = await client.put(f"{API}/roles/{role_id}/permissions", headers=admin, json={"permissions": [], "reason": ""})
+    assert r.status_code == 422
+
+
+async def test_device_list_shows_owner_name(client, headers):
+    agent = await headers("agent")
+    r = await client.post(f"{API}/devices/register", headers=agent,
+                          json={"fingerprint": "tel-liste-001", "label": "Tecno Spark", "platform": "android"})
+    assert r.status_code == 201, r.text
+    items = (await client.get(f"{API}/devices", headers=await headers("admin"), params={"size": 500})).json()["items"]
+    mine = next(d for d in items if d["fingerprint"] == "tel-liste-001")
+    assert mine["userLabel"]

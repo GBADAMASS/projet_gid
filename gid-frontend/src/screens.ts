@@ -60,6 +60,8 @@ export const SCREENS: ScreenDef[] = [
   { n: 47, path: '/securite/audit', title: "Journal d'audit", profile: 'Sécurité', section: 'J' },
   { n: 48, path: '/securite/sauvegardes', title: 'Sauvegardes', profile: 'Sécurité', section: 'J' },
   { n: 49, path: '/securite/compte', title: 'Sécurité du compte', profile: 'Sécurité', section: 'J' },
+  { n: 95, path: '/securite/roles', title: 'Rôles & droits', profile: 'Sécurité', section: 'J' },
+  { n: 96, path: '/securite/appareils', title: 'Appareils', profile: 'Sécurité', section: 'J' },
   { n: 72, path: '/admin/plans-paiement', title: 'Plans de paiement', profile: 'Administration', section: 'L' },
   { n: 73, path: '/compta/encours-echeances', title: 'Encours et échéances', profile: 'Comptabilité', section: 'L' },
   { n: 74, path: '/compta/retards', title: 'Balance âgée des retards', profile: 'Comptabilité', section: 'L' },

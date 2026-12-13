@@ -54,6 +54,8 @@ class Settings(BaseSettings):
 
     cors_origins: str = "http://localhost:5173"
     backup_dir: str = "/srv/backups"
+    backup_retention_days: int = 30   # au-delà, les fichiers sont supprimés…
+    backup_keep_min: int = 3          # …sauf les N plus récents de chaque base, quoi qu'il arrive
 
     @property
     def device_roles(self) -> set[str]:

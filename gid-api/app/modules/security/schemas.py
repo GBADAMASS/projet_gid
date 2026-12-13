@@ -183,6 +183,7 @@ class DeviceRegister(Schema):
 class DeviceOut(Schema):
     id: UUID
     user_id: UUID
+    user_label: str | None = None
     fingerprint: str
     label: str
     platform: str | None

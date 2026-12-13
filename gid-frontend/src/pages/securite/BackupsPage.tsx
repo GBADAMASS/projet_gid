@@ -1,57 +1,87 @@
-import { useState } from 'react';
-import { CheckCircle2, DatabaseBackup, Download, ShieldCheck } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { CheckCircle2, DatabaseBackup, Loader2, RefreshCw, ShieldCheck, XCircle } from 'lucide-react';
 import { Badge, Button, Card, CardHeader, DataTable, Kpi, Notice, PageHeader } from '@/components/ui';
-import { AGENCIES, AGENTS, ALERTS, AUDIT, CLIENTS, MONTHLY_REVENUE, NOTIFICATIONS, OPERATIONS, PRODUCTS, VISITS } from '@/data/store';
-import { downloadJson } from '@/lib/export';
+import { ApiError, api } from '@/lib/api';
+import { dateTime } from '@/lib/format';
+import { formatBytes, type BackupOut } from '@/lib/security-api';
 
-type Backup = { id: string; at: string; kind: string; size: string; ok: boolean; local?: boolean };
+type Policy = { schedule: string; retentionDays: number; keepMin: number; restoreTest: boolean };
 
-/** Écran 48 — Sauvegardes (section J). Source : AZO securite_02 + Camara sauvegardes.
- *  La sauvegarde manuelle exporte un instantané JSON réel des données chargées (comptes de démonstration : données API). */
+const STATUS = (b: BackupOut) => {
+  if (b.status === 'running') return <Badge tone="info" icon={<Loader2 size={12} className="animate-spin" />}>En cours</Badge>;
+  if (b.status === 'succeeded') return <Badge tone="success" icon={<CheckCircle2 size={12} />}>Réussie</Badge>;
+  return <Badge tone="danger" icon={<XCircle size={12} />}>Échec</Badge>;
+};
+
+const duration = (b: BackupOut) => {
+  if (!b.finishedAt) return '—';
+  const s = Math.max(1, Math.round((new Date(b.finishedAt).getTime() - new Date(b.startedAt).getTime()) / 1000));
+  return s < 60 ? `${s} s` : `${Math.floor(s / 60)} min ${s % 60} s`;
+};
+
+/** Écran 48 — Sauvegardes (SEC-08) : pg_dump chaque nuit, restauration de contrôle dans une base temporaire. */
 export default function BackupsPage() {
-  const [history, setHistory] = useState<Backup[]>([
-    { id: 'b1', at: '10/12/2026 03:00', kind: 'Automatique', size: '428 Mo', ok: true },
-    { id: 'b2', at: '09/12/2026 03:00', kind: 'Automatique', size: '426 Mo', ok: true },
-    { id: 'b3', at: '08/12/2026 14:12', kind: 'Manuelle (Admin central)', size: '425 Mo', ok: true },
-    { id: 'b4', at: '08/12/2026 03:00', kind: 'Automatique', size: '424 Mo', ok: true },
-  ]);
-  const [done, setDone] = useState(false);
+  const [rows, setRows] = useState<BackupOut[]>([]);
+  const [policy, setPolicy] = useState<Policy>();
+  const [msg, setMsg] = useState<{ tone: 'success' | 'danger' | 'info'; text: string }>();
+  const [busy, setBusy] = useState(false);
+  const poll = useRef<number>();
 
-  const runBackup = () => {
-    const snapshot = {
-      generatedAt: new Date().toISOString(),
-      app: 'GID',
-      data: { agences: AGENCIES, agents: AGENTS, produits: PRODUCTS, clients: CLIENTS, operations: OPERATIONS, visites: VISITS, alertes: ALERTS, audit: AUDIT, notifications: NOTIFICATIONS, revenusMensuels: MONTHLY_REVENUE },
-    };
-    const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
-    downloadJson(`gid-sauvegarde-${stamp}.json`, snapshot);
-    setHistory((h) => [{ id: `b${Date.now()}`, at: new Date().toLocaleString('fr-FR'), kind: 'Manuelle', size: `${Math.round(JSON.stringify(snapshot).length / 1024)} Ko`, ok: true, local: true }, ...h]);
-    setDone(true);
+  const load = useCallback(() => api<BackupOut[]>('/admin/backups').then((r) => { setRows(r); return r; }), []);
+  useEffect(() => {
+    load().catch((e) => setMsg({ tone: 'danger', text: e instanceof ApiError ? e.message : 'Chargement impossible.' }));
+    api<Policy>('/admin/backups/policy').then(setPolicy).catch(() => {});
+    return () => window.clearInterval(poll.current);
+  }, [load]);
+
+  // Tant qu'une sauvegarde tourne, on rafraîchit toutes les 3 secondes.
+  const running = rows.some((b) => b.status === 'running');
+  useEffect(() => {
+    window.clearInterval(poll.current);
+    if (running) poll.current = window.setInterval(() => { load().catch(() => {}); }, 3000);
+    return () => window.clearInterval(poll.current);
+  }, [running, load]);
+
+  const start = async () => {
+    setBusy(true); setMsg(undefined);
+    try {
+      const r = await api<{ detail: string }>('/admin/backups', { method: 'POST' });
+      setMsg({ tone: 'info', text: r.detail });
+      window.setTimeout(() => { load().catch(() => {}); }, 1500);
+    } catch (e) { setMsg({ tone: 'danger', text: e instanceof ApiError ? e.message : 'Lancement impossible.' }); }
+    finally { setBusy(false); }
   };
 
+  const last = rows.find((b) => b.status !== 'running');
+  const lastOk = rows.find((b) => b.status === 'succeeded');
   return (
     <>
-      <PageHeader title="Sauvegardes" subtitle="Chiffrées, conservées 30 jours, copie hors site" actions={<Button icon={<DatabaseBackup size={16} />} onClick={runBackup}>Lancer une sauvegarde</Button>} />
-      {done && <Notice tone="success" className="mb-4" icon={<CheckCircle2 size={16} />}>Instantané JSON téléchargé — il contient toutes les données actuellement chargées.</Notice>}
+      <PageHeader title="Sauvegardes" subtitle="Base du pays (et base centrale), restauration de contrôle à chaque sauvegarde"
+        actions={<div className="flex gap-2">
+          <Button variant="secondary" icon={<RefreshCw size={16} />} onClick={() => load().catch(() => {})}>Actualiser</Button>
+          <Button icon={<DatabaseBackup size={16} />} disabled={busy || running} onClick={start}>{running ? 'Sauvegarde en cours…' : 'Lancer une sauvegarde'}</Button>
+        </div>} />
+      {msg && <Notice tone={msg.tone} className="mb-4">{msg.text}</Notice>}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Kpi label="Dernière sauvegarde" value={history[0].at.split(' ')[1] ?? '—'} hint={history[0].local ? 'À l’instant · réussie' : 'Aujourd’hui · réussie'} tone="success" />
-        <Kpi label="Fréquence" value="Quotidienne" />
-        <Kpi label="Rétention" value="30 jours" />
-        <Kpi label="Dernier test de restauration" value="01/12" icon={<ShieldCheck size={16} />} hint="Réussi en 14 min" />
+        <Kpi label="Dernière sauvegarde" value={last ? dateTime(last.startedAt) : '—'} tone={last?.status === 'succeeded' ? 'success' : last ? 'danger' : 'default'}
+          hint={last ? (last.status === 'succeeded' ? 'Réussie' : 'En échec') : 'Aucune pour le moment'} />
+        <Kpi label="Fréquence" value="Quotidienne" hint={policy?.schedule} />
+        <Kpi label="Rétention" value={policy ? `${policy.retentionDays} jours` : '—'} hint={policy && `${policy.keepMin} dernières toujours gardées`} />
+        <Kpi label="Test de restauration" value={lastOk ? 'Réussi' : '—'} icon={<ShieldCheck size={16} />} tone={lastOk ? 'success' : 'default'}
+          hint={lastOk ? `${dateTime(lastOk.startedAt)} · ${duration(lastOk)}` : 'Fait à chaque sauvegarde'} />
       </div>
       <Card className="mt-6">
-        <CardHeader title="Historique" />
-        <DataTable rows={history} rowKey={(r) => r.id} columns={[
-          { key: 'd', header: 'Date', render: (r) => <span className="num">{r.at}</span> },
-          { key: 'k', header: 'Type', render: (r) => <span className="flex items-center gap-2">{r.kind}{r.local && <Badge tone="info">Cet appareil</Badge>}</span> },
-          { key: 's', header: 'Taille', render: (r) => <span className="num">{r.size}</span> },
-          { key: 'e', header: 'Chiffrement', render: (r) => r.local ? '—' : 'AES-256' },
-          { key: 'o', header: 'État', render: (r) => r.ok && <Badge tone="success" icon={<CheckCircle2 size={12} />}>Réussie</Badge> },
-          { key: 'x', header: '', align: 'right', render: (r) => r.local
-            ? <Button size="sm" variant="ghost" icon={<Download size={14} />} onClick={runBackup}>Retélécharger</Button>
-            : <Button size="sm" variant="ghost" disabled title="Restauration réservée à l’administrateur serveur">Restaurer…</Button> },
+        <CardHeader title="Historique" subtitle="30 dernières sauvegardes du pays" />
+        <DataTable rows={rows} rowKey={(b) => String(b.id)} empty="Aucune sauvegarde pour le moment." columns={[
+          { key: 'd', header: 'Début', render: (b) => <span className="num">{dateTime(b.startedAt)}</span> },
+          { key: 'e', header: 'État', render: STATUS },
+          { key: 'r', header: 'Restauration testée', render: (b) => b.restoreTested ? (b.restoreOk ? <Badge tone="success">Exploitable</Badge> : <Badge tone="danger">Échec</Badge>) : '—' },
+          { key: 's', header: 'Taille', render: (b) => <span className="num">{formatBytes(b.sizeBytes)}</span> },
+          { key: 't', header: 'Durée', render: (b) => <span className="num">{duration(b)}</span> },
+          { key: 'm', header: 'Détail', render: (b) => <span className="text-sm text-ink-muted">{b.message ?? '—'}</span> },
         ]} />
       </Card>
+      <p className="mt-3 text-xs text-ink-subtle">La restauration d'une base en production se fait par l'administrateur serveur (pg_restore), après décision tracée.</p>
     </>
   );
 }

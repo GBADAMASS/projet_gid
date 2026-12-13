@@ -175,7 +175,20 @@ async def _permissions(session: AsyncSession, codes: list[str]) -> list[Permissi
     return [by_code[c] for c in dict.fromkeys(codes)]
 
 
+def _guard_grants(principal: Principal, before: set[str], after: set[str], role_code: str | None = None) -> None:
+    """Pas d'élévation : on n'accorde que des droits qu'on détient soi-même (seul l'administrateur central
+    est exempté), et on ne se retire pas à soi-même la gestion des rôles."""
+    if "admin_central" not in principal.roles:
+        extra = sorted((after - before) - principal.permissions)
+        if extra:
+            raise Forbidden(f"Vous ne pouvez pas accorder des droits que vous n'avez pas : {', '.join(extra[:5])}.",
+                            code="escalade", fields={"permissions": "Droits non détenus."})
+    if role_code in principal.roles and "security.roles:update" in before - after:
+        raise Forbidden("Vous ne pouvez pas retirer à votre propre rôle la gestion des rôles.", code="auto_blocage")
+
+
 async def create_role(session: AsyncSession, principal: Principal, data: RoleCreate) -> Role:
+    _guard_grants(principal, set(), set(data.permissions))
     role = Role(code=data.code, label=data.label, sensitive=data.sensitive, system=False,
                 permissions=await _permissions(session, data.permissions))
     session.add(role)
@@ -195,6 +208,7 @@ async def set_role_permissions(session: AsyncSession, principal: Principal, role
     if role.code == "admin_central" and "admin_central" not in principal.roles:
         raise Forbidden("Seul l'administrateur central modifie ce rôle.")
     before = role_out(role)
+    _guard_grants(principal, set(before["permissions"]), set(codes), role.code)
     role.permissions = await _permissions(session, codes)
     await session.flush()
     await audit.record(session, principal.actor, "role.permissions", "role", role.id, before=before,

@@ -85,6 +85,8 @@ const Assignments = p(() => import('@/pages/admin/AssignmentsPage'));
 const Settings = p(() => import('@/pages/admin/SettingsPage'));
 const Audit = p(() => import('@/pages/securite/AuditPage'));
 const Backups = p(() => import('@/pages/securite/BackupsPage'));
+const Roles = p(() => import('@/pages/securite/RolesPage'));
+const Devices = p(() => import('@/pages/securite/DevicesPage'));
 const AccountSecurity = p(() => import('@/pages/securite/AccountSecurityPage'));
 const ScreenIndex = p(() => import('@/pages/ScreenIndexPage'));
 const NotFound = p(() => import('@/pages/NotFoundPage'));
@@ -199,6 +201,8 @@ export default function App() {
           <Route path="/sav/tickets" element={g(['admin', 'direction', 'comptable', 'superviseur'], <SavTickets />)} />
           <Route path="/securite/audit" element={g(['admin'], <Audit />)} />
           <Route path="/securite/sauvegardes" element={g(['admin'], <Backups />)} />
+          <Route path="/securite/roles" element={g(['admin'], <Roles />)} />
+          <Route path="/securite/appareils" element={g(['admin', 'superviseur'], <Devices />)} />
           <Route path="/securite/compte" element={g(BO, <AccountSecurity />)} />
           <Route path="/stock" element={g(BO, <StockDashboard />)} />
           <Route path="/stock/articles" element={g(BO, <StockItems />)} />

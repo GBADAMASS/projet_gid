@@ -7,7 +7,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query, Request
 from fastapi.responses import StreamingResponse
-from sqlalchemy import or_, select
+from sqlalchemy import func, or_, select
 
 from app.core import audit
 from app.core.errors import NotFound
@@ -170,13 +170,18 @@ async def list_devices(ctx: Annotated[Ctx, Depends(require("security.devices", "
                        params: Annotated[PageParams, Depends(page_params)],
                        status: str | None = None,
                        user_id: Annotated[UUID | None, Query(alias="userId")] = None) -> dict:
-    stmt = select(Device).order_by(Device.created_at.desc())
+    # Le superviseur ne voit que les appareils des comptes de son périmètre d'agences.
+    stmt = (select(Device, User.full_name).join(User, User.id == Device.user_id)
+            .where(ctx.principal.agency_filter(User.agency_id) | User.agency_id.is_(None))
+            .order_by(Device.created_at.desc()))
     if status:
         stmt = stmt.where(Device.status == status)
     if user_id:
         stmt = stmt.where(Device.user_id == user_id)
-    rows, total = await paginate(ctx.session, stmt, params)
-    return page_of([DeviceOut.model_validate(r) for r in rows], total, params)
+    total = (await ctx.session.execute(select(func.count()).select_from(stmt.subquery()))).scalar_one()
+    rows = (await ctx.session.execute(stmt.offset((params.page - 1) * params.size).limit(params.size))).all()
+    items = [DeviceOut.model_validate(d).model_copy(update={"user_label": name}) for d, name in rows]
+    return page_of(items, total, params)
 
 
 async def _device_action(device_id: UUID, status: str, body: Reason, ctx: Ctx) -> Device:
@@ -288,6 +293,14 @@ backups_router = APIRouter(prefix="/admin/backups", tags=["Sauvegardes"])
 async def list_backups(ctx: Annotated[Ctx, Depends(require("security.backups", "view"))]) -> list:
     from app.modules.security.backups import latest
     return await latest(ctx.principal.country)
+
+
+@backups_router.get("/policy", summary="Politique de sauvegarde : fréquence et rétention")
+async def backup_policy(ctx: Annotated[Ctx, Depends(require("security.backups", "view"))]) -> dict:
+    from app.core.config import get_settings
+    s = get_settings()
+    return {"schedule": "Chaque nuit à 01:30 (heure du serveur)", "retentionDays": s.backup_retention_days,
+            "keepMin": s.backup_keep_min, "restoreTest": True}
 
 
 @backups_router.post("", status_code=202, summary="Lancer une sauvegarde (tâche de fond)")
