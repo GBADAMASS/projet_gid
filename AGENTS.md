@@ -6,21 +6,18 @@ Espace client, app agent **terrain hors-ligne**, portail admin
 
 ## Stack
 
-- `gid-backend/` — **Laravel 11**, PHP 8.2+, Sanctum (Bearer), **SQLite** par défaut (MySQL possible)
-- `gid-frontend/` — **React 18 + TypeScript strict**, Vite 5, React Router 6, Tailwind 3, lucide-react, Recharts
-- API : `http://localhost:8000/api` · Front : `http://localhost:5173` (`VITE_API_URL`)
+- `gid-api/` — **FastAPI** (Python 3.12), SQLAlchemy 2 async, Alembic, Pydantic v2, **PostgreSQL 16** (1 base centrale de configuration + 1 base par pays), Redis, Celery — **Docker**. Le backend Laravel a été supprimé.
+- `gid-frontend/` — **React 18 + TypeScript strict**, Vite, React Router 6, Tailwind 3, lucide-react, Recharts
+- API : `http://localhost:8000/api/v1` (docs `/docs`) · Front : `http://localhost:5173` (`VITE_API_URL=/api/v1`, proxy Vite)
+- Référence des modules : « GID PGI - Prompts des modules pour assistants.md » (socle = modules 1 à 3 livrés).
 
 ## Démarrage
 
 ```bash
-# Backend
-cd gid-backend && composer install && cp .env.example .env
-php artisan key:generate && php artisan migrate:fresh --seed && php artisan serve
-php artisan test          # tests métier (isolation pays, paiements, OTP)
-
-# Frontend
+docker compose up -d --build            # postgres, redis, migrations + seed, api, worker, beat
+docker compose run --rm api pytest      # tests du socle
 cd gid-frontend && npm install && cp .env.example .env && npm run dev
-npm run build             # vérif TS + build prod
+npm run build                           # vérif TS + build prod
 ```
 
 ## Comptes démo (mdp : `password`)
@@ -34,22 +31,24 @@ npm run build             # vérif TS + build prod
 | Direction | +228 90 00 55 66 |
 | Admin | +228 90 00 77 88 |
 
-Rattachement inscription : tél `+228 91 48 22 10`, nom `Akossiwa Lawson`, reçu `004581`.
-OTP en dev : `SMS_DRIVER=log`, code affiché à l'écran.
+Admin central : `+228 90 00 99 00`. Niger / Mali : voir `gid-api/README.md`.
+Saisir le numéro sans indicatif. OTP / 2FA en dev : `NOTIFY_DRIVER=log`, code renvoyé (`devCode`) et pré-rempli.
 
 ## Git — règle du formateur
 
 > Chacun crée sa branche depuis `main` : `git checkout -b prenom/sujet`, push sur sa branche.
-> **Le formateur récupère tout à la fin.** Ne jamais committer `.env`, `vendor/`, `node_modules/`, `database.sqlite`.
+> **Le formateur récupère tout à la fin.** Ne jamais committer `.env`, `node_modules/`, les sauvegardes.
 
-## Architecture clé (backend)
+## Architecture clé (backend `gid-api/`)
 
-- `app/Support/Visibility.php` — **périmètre de données** : isolation par pays / agent / client. Toute lecture passe par là.
-- `app/Services/PaymentService.php` — cycle paiement : déclaré → validé/rejeté, solde `pending`/`paid_validated`, notification, audit.
-- `app/Support/Present.php` — format JSON aligné sur `gid-frontend/src/types/domain.ts`.
-- `app/Http/Middleware/EnsureRole.php` — `->middleware('role:comptable')`.
-- `AuditEntry::record()` — journal d'audit.
-- `OtpService` — codes SMS 6 chiffres (hash, 10 min, quotas).
+- `app/modules/__init__.py` — registre `MODULES` ; chaque module : models, schemas, service, router, permissions.
+- `app/core/deps.py` — `require("ecran", "action")` : droits serveur écran × action (view, create, update, validate, export) ; pays pris du jeton.
+- `app/core/modules.py` — `module_enabled(code)` : module activé ou non dans le pays.
+- `app/core/audit.py` — `record()` : journal chaîné, motif obligatoire pour les actions sensibles ; table non modifiable.
+- `app/core/money.py` (entiers FCFA), `ids.py` (UUID v7), `idempotency.py` (`Idempotency-Key`), `errors.py` (messages FR).
+- `app/modules/security/roles.py` — rôles et droits par défaut.
+- `app/modules/compat/` — **pont temporaire** `/bootstrap` et `/catalog` (collections vides) pour le front actuel.
+- Ajouter un module : voir `gid-api/README.md` § « Ajouter un module ».
 
 ## Frontend — structure
 
@@ -68,18 +67,17 @@ Design tokens (`tailwind.config.ts`) : `brand #1B365D`, `action #2563EB`,
 `surface #F7F9FC`, `line #E2E8F0`, `success #0F8442`, `warning #9F6707`, `danger #DC2626`.
 Règles : statut = icône + texte · montants `tabular-nums` · cibles ≥44px mobile · drapeaux SVG.
 
-## Routes API principales (`/api`)
+## Routes API principales (`/api/v1`)
 
-`POST /auth/login` · `/auth/register/{otp,verify,link,complete}` · `/auth/password/{otp,verify,reset}`
-`GET /catalog` · `GET /bootstrap` · `POST /clients` · `POST /clients/{id}/purchases`
-`POST /operations` + `/operations/sync` · `POST /visits` · `POST /operations/{id}/{validate,reject}`
-`POST /notifications/read` · `/admin/users` · `/admin/products`
+`POST /auth/{login,2fa/verify,refresh,logout,password}` · `GET /auth/me` · `/users` · `/roles` · `/permissions` · `/devices`
+`/audit` (+ export, verify) · `/recycle-bin` · `/admin/backups` · `/central/*` (configuration, plans de paiement, seuils…)
+`/consolidated/kpis` · `/integrations/{clients,events,webhooks,deliveries}` · `/notifications` · `/ops/{health,errors}`
 
 ## Reste à faire (backlog officiel)
 
-**Backend** : mdp provisoire personnel par SMS · canal WhatsApp OTP · **photo du reçu** (stockage fichiers) · vraie remise de caisse · exports rapports / paramètres / sauvegardes (écrans statiques).
+**Backend** : modules 4 à 15 du document de prompts (catalogue, clients, ventes, versements, stock, livraison, SAV, comptabilité…) · inscription client par OTP à reporter depuis l'ancien Laravel · vrais pilotes SMS / WhatsApp / e-mail · reste du socle listé dans `gid-api/README.md`.
 
-**Frontend** : file hors-ligne agent `localStorage`→IndexedDB+**PWA** · `react-hook-form`+`zod` · photos produits/reçus.
+**Frontend** : écrans utilisateurs / rôles / audit / sauvegardes du socle · thème à persister via l'API · file hors-ligne agent `localStorage`→IndexedDB+**PWA** · `react-hook-form`+`zod` · photos produits/reçus.
 
 ## Choix de tâche en cours
 

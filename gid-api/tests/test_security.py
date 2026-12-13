@@ -1,0 +1,178 @@
+"""Module 2 · Utilisateurs, rôles et sécurité : critères d'acceptation."""
+import pytest
+from sqlalchemy import text
+
+from app.core.audit import verify_chain
+from app.db.session import databases
+
+from .conftest import PHONES, login
+
+API = "/api/v1"
+
+
+async def _create_user(client, h, identifier: str, roles: list[str], **extra) -> dict:
+    r = await client.post(f"{API}/users", headers=h, json={"identifier": identifier, "fullName": identifier.title(),
+                                                           "roles": roles, "password": "Motdepasse-1234", **extra})
+    assert r.status_code == 201, r.text
+    return r.json()["user"]
+
+
+# ── Droits par rôle sur chaque famille de routes ───────────────────────────────────────
+
+@pytest.mark.parametrize("who,method,path,expected", [
+    ("admin", "get", "/users", 200), ("direction", "get", "/users", 200), ("comptable", "get", "/users", 403),
+    ("agent", "get", "/users", 403), ("client", "get", "/users", 403),
+    ("direction", "post", "/users", 403),
+    ("admin", "get", "/roles", 200), ("superviseur", "get", "/roles", 403),
+    ("comptable", "get", "/audit", 200), ("agent", "get", "/audit", 403),
+    ("comptable", "get", "/audit/export", 403), ("direction", "get", "/audit/export", 200),
+    ("superviseur", "get", "/devices", 200), ("agent", "get", "/devices", 403),
+    ("admin", "get", "/recycle-bin", 200), ("comptable", "get", "/recycle-bin", 403),
+    ("admin", "get", "/admin/backups", 200), ("superviseur", "get", "/admin/backups", 403),
+    ("admin", "get", "/integrations/clients", 200), ("agent", "get", "/integrations/clients", 403),
+    ("admin", "get", "/ops/errors", 200), ("client", "get", "/ops/errors", 403),
+])
+async def test_role_permissions_per_route_family(client, headers, who, method, path, expected):
+    r = await client.request(method.upper(), f"{API}{path}", headers=await headers(who),
+                             json={} if method == "post" else None)
+    assert r.status_code == expected, (who, path, r.status_code, r.text[:200])
+
+
+async def test_unauthenticated_is_refused(client):
+    r = await client.get(f"{API}/users")
+    assert r.status_code == 401 and r.json()["detail"] == "Authentification requise."
+
+
+# ── Isolation par pays ─────────────────────────────────────────────────────────────────
+
+async def test_country_isolation(client, headers):
+    tg_users = (await client.get(f"{API}/users", headers=await headers("admin"), params={"size": 500})).json()["items"]
+    ne_users = (await client.get(f"{API}/users", headers=await headers("admin_ne"), params={"size": 500})).json()["items"]
+    assert all(u["phone"] is None or u["phone"].startswith("+228") for u in tg_users)
+    assert all(u["phone"] is None or u["phone"].startswith("+227") for u in ne_users)
+    # Un identifiant togolais n'existe pas dans la base du Niger, même en le demandant directement.
+    r = await client.get(f"{API}/users/{tg_users[0]['id']}", headers=await headers("admin_ne"))
+    assert r.status_code == 404
+
+
+async def test_country_admin_cannot_grant_central_admin(client, headers):
+    r = await client.post(f"{API}/users", headers=await headers("admin"), json={
+        "identifier": "escalade.tg", "fullName": "Escalade", "roles": ["admin_central"], "password": "Motdepasse-1234"})
+    assert r.status_code == 403
+
+
+# ── Connexion : blocage, jetons tournants, double authentification ─────────────────────
+
+async def test_lockout_after_repeated_failures(client, headers):
+    await _create_user(client, await headers("admin"), "blocage.tg", ["agent"], phone="+22891000001")
+    for _ in range(4):
+        r = await client.post(f"{API}/auth/login", json={"phone": "+22891000001", "password": "faux"})
+        assert r.status_code == 401
+    r = await client.post(f"{API}/auth/login", json={"phone": "+22891000001", "password": "faux"})
+    assert r.status_code == 423
+    r = await client.post(f"{API}/auth/login", json={"phone": "+22891000001", "password": "Motdepasse-1234"})
+    assert r.status_code == 423  # même le bon mot de passe est refusé pendant le blocage
+
+
+async def test_refresh_rotation_and_reuse_detection(client):
+    tokens = await login(client, "comptable")
+    first = tokens["refreshToken"]
+    r = await client.post(f"{API}/auth/refresh", json={"refreshToken": first})
+    assert r.status_code == 200
+    second = r.json()["refreshToken"]
+    assert second != first
+    # Rejouer l'ancien jeton = vol probable : toute la famille est révoquée, y compris le nouveau.
+    assert (await client.post(f"{API}/auth/refresh", json={"refreshToken": first})).status_code == 401
+    assert (await client.post(f"{API}/auth/refresh", json={"refreshToken": second})).status_code == 401
+
+
+async def test_two_factor_flow(client, headers):
+    await _create_user(client, await headers("admin"), "deuxfa.tg", ["comptable"], phone="+22891000002",
+                       twoFactorEnabled=True)
+    r = await client.post(f"{API}/auth/login", json={"phone": "+22891000002", "password": "Motdepasse-1234"})
+    body = r.json()
+    assert r.status_code == 200 and body["twoFactorRequired"] is True and "accessToken" not in body
+    bad = await client.post(f"{API}/auth/2fa/verify", json={"challengeId": body["challengeId"], "country": "TG",
+                                                            "code": "000000" if body["devCode"] != "000000" else "111111"})
+    assert bad.status_code == 401
+    ok = await client.post(f"{API}/auth/2fa/verify", json={"challengeId": body["challengeId"], "country": "TG",
+                                                           "code": body["devCode"]})
+    assert ok.status_code == 200 and ok.json()["user"]["role"] == "comptable"
+
+
+async def test_login_with_phone_without_country_finds_the_right_database(client):
+    tokens = await login(client, PHONES["agent_ml"])
+    assert tokens["user"]["country"] == "ML"
+
+
+# ── Appareils ──────────────────────────────────────────────────────────────────────────
+
+async def test_wiped_device_is_refused_at_next_sync(client, headers):
+    agent = await headers("agent")
+    fingerprint = "tablette-test-0001"
+    r = await client.post(f"{API}/devices/register", headers=agent, json={"fingerprint": fingerprint, "label": "Tablette"})
+    assert r.status_code == 201
+    device_id = r.json()["id"]
+    admin = await headers("admin")
+    assert (await client.post(f"{API}/devices/{device_id}/wipe", headers=admin, json={"reason": ""})).status_code == 422
+    r = await client.post(f"{API}/devices/{device_id}/wipe", headers=admin, json={"reason": "Tablette volée"})
+    assert r.status_code == 200 and r.json()["status"] == "wiped"
+    r = await client.get(f"{API}/bootstrap", headers={**agent, "X-Device-Id": fingerprint})
+    assert r.status_code == 423 and r.json()["code"] == "appareil_bloque"
+    # Sans cet appareil, le compte reste utilisable (autre appareil)
+    assert (await client.get(f"{API}/bootstrap", headers=agent)).status_code == 200
+
+
+# ── Audit infalsifiable ────────────────────────────────────────────────────────────────
+
+async def test_audit_rows_cannot_be_updated(client, headers):
+    await login(client, "admin_ne")  # crée au moins une ligne d'audit au Niger
+    async with databases.session("NE") as s:
+        with pytest.raises(Exception, match="ajout seul"):
+            await s.execute(text("UPDATE audit_log SET reason = 'falsifié' WHERE seq = (SELECT min(seq) FROM audit_log)"))
+        await s.rollback()
+
+
+async def test_tampering_with_audit_is_detected(client):
+    await login(client, "admin_ne")
+    async with databases.session("NE") as s:
+        assert (await verify_chain(s)).ok
+        await s.commit()
+        seq = (await s.execute(text("SELECT min(seq) FROM audit_log"))).scalar_one()
+        original = (await s.execute(text("SELECT reason FROM audit_log WHERE seq = :s"), {"s": seq})).scalar_one()
+        # Falsification par un administrateur de base qui contourne le déclencheur…
+        await s.execute(text("ALTER TABLE audit_log DISABLE TRIGGER audit_log_no_change"))
+        await s.execute(text("UPDATE audit_log SET reason = 'falsifié' WHERE seq = :s"), {"s": seq})
+        await s.commit()
+        report = await verify_chain(s)
+        assert not report.ok and report.broken_at == seq
+        await s.commit()
+        # …remise en état pour les autres tests
+        await s.execute(text("UPDATE audit_log SET reason = :r WHERE seq = :s"), {"r": original, "s": seq})
+        await s.execute(text("ALTER TABLE audit_log ENABLE TRIGGER audit_log_no_change"))
+        await s.commit()
+        assert (await verify_chain(s)).ok
+
+
+async def test_sensitive_changes_require_a_reason(client, headers):
+    admin = await headers("admin")
+    user = await _create_user(client, admin, "motif.tg", ["agent"])
+    r = await client.patch(f"{API}/users/{user['id']}", headers=admin, json={"roles": ["magasinier"]})
+    assert r.status_code == 422 and r.json()["code"] == "motif_obligatoire"
+    r = await client.patch(f"{API}/users/{user['id']}", headers=admin,
+                           json={"roles": ["magasinier"], "reason": "Changement de poste"})
+    assert r.status_code == 200 and r.json()["roles"] == ["magasinier"]
+    audit = (await client.get(f"{API}/audit", headers=admin, params={"objectId": user["id"]})).json()["items"]
+    assert audit[0]["action"] == "user.update" and audit[0]["reason"] == "Changement de poste"
+
+
+async def test_recycle_bin_restores_a_deleted_user(client, headers):
+    admin = await headers("admin")
+    user = await _create_user(client, admin, "corbeille.tg", ["agent"])
+    r = await client.request("DELETE", f"{API}/users/{user['id']}", headers=admin, json={"reason": "Départ"})
+    assert r.status_code == 204
+    assert (await client.get(f"{API}/users/{user['id']}", headers=admin)).status_code == 404
+    item = next(i for i in (await client.get(f"{API}/recycle-bin", headers=admin)).json()["items"]
+                if i["objectId"] == user["id"])
+    assert (await client.post(f"{API}/recycle-bin/{item['id']}/restore", headers=admin)).status_code == 200
+    assert (await client.get(f"{API}/users/{user['id']}", headers=admin)).status_code == 200

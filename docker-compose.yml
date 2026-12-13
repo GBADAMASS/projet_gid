@@ -1,0 +1,88 @@
+# GID PGI — socle backend (FastAPI + PostgreSQL 16 + Redis + Celery)
+#
+#   docker compose up -d --build          # bases, migrations + données de démo, API, worker, planificateur
+#   http://localhost:8000/docs            # documentation OpenAPI de l'API /api/v1
+#   docker compose run --rm api pytest    # tests (bases gidtest_* créées à la volée)
+#   cd gid-frontend && npm run dev        # front React (Vite relaie /api vers l'API)
+#
+# Bases PostgreSQL : gid_central (configuration seulement) + gid_togo, gid_niger, gid_mali (données opérationnelles).
+
+x-api: &api
+  build: ./gid-api
+  environment: &api-env
+    APP_ENV: development
+    DB_HOST: postgres
+    DB_PORT: "5432"
+    DB_USER: gid
+    DB_PASSWORD: gid
+    DB_PREFIX: gid
+    COUNTRIES: TG:togo,NE:niger,ML:mali
+    REDIS_URL: redis://redis:6379/0
+    JWT_SECRET: ${JWT_SECRET:-change-me-dev-only-jwt-secret-32-chars-min}
+    CONFIG_SIGNING_KEY: ${CONFIG_SIGNING_KEY:-change-me-dev-only-config-signing-key}
+    ENFORCE_2FA: ${ENFORCE_2FA:-false}
+    NOTIFY_DRIVER: log
+    CORS_ORIGINS: http://localhost:5173,http://127.0.0.1:5173
+    BACKUP_DIR: /srv/backups
+  volumes:
+    - ./gid-api:/srv            # code monté : rechargement à chaud en développement
+    - backups:/srv/backups
+  depends_on:
+    postgres: { condition: service_healthy }
+    redis: { condition: service_started }
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: gid
+      POSTGRES_PASSWORD: gid
+      POSTGRES_DB: postgres
+    ports: ["${PG_PORT:-5433}:5432"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./gid-api/docker/postgres-init.sh:/docker-entrypoint-initdb.d/10-bases.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gid -d gid_mali"]
+      interval: 5s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    ports: ["${REDIS_PORT:-6380}:6379"]
+    volumes: [redisdata:/data]
+
+  # Migrations de la base centrale puis de chaque base pays, puis données de démonstration (idempotent).
+  migrate:
+    <<: *api
+    restart: "no"
+    command: ["sh", "-c", "python -m app.cli migrate && python -m app.cli seed"]
+
+  api:
+    <<: *api
+    restart: unless-stopped
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload", "--proxy-headers"]
+    ports: ["${API_PORT:-8000}:8000"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_started }
+      migrate: { condition: service_completed_successfully }
+
+  worker:
+    <<: *api
+    restart: unless-stopped
+    command: ["celery", "-A", "app.worker", "worker", "--loglevel=INFO", "--concurrency=2"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  beat:
+    <<: *api
+    restart: unless-stopped
+    command: ["celery", "-A", "app.worker", "beat", "--loglevel=INFO", "--schedule=/tmp/celerybeat-schedule"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+volumes:
+  pgdata:
+  redisdata:
+  backups:
