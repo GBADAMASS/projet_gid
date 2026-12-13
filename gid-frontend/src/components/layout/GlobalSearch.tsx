@@ -63,11 +63,11 @@ export function GlobalSearch() {
   const go = (to: string) => { nav(to); setQ(''); setOpen(false); };
 
   return (
-    <div ref={boxRef} className="relative hidden max-w-sm flex-1 md:block"
+    <div ref={boxRef} className="relative hidden max-w-md flex-1 md:block"
       onBlur={(e) => { if (!boxRef.current?.contains(e.relatedTarget as Node)) setOpen(false); }}>
       <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-subtle" />
       <input
-        className="input h-9 pl-9"
+        className="input h-9 pl-9 xl:pr-36"
         placeholder="Rechercher client, reçu, agent, page…"
         value={q}
         onChange={(e) => { setQ(e.target.value); setOpen(true); setSel(0); }}

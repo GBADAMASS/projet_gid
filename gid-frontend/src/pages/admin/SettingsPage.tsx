@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { CheckCircle2 } from 'lucide-react';
 import { Badge, Button, Card, CardBody, CardHeader, Field, Flag, Input, Notice, PageHeader, Select } from '@/components/ui';
 import { COUNTRIES } from '@/data/store';
+import { AppearanceSettings } from './AppearanceSettings';
 
 const LS_KEY = 'gid.settings';
 
@@ -51,6 +52,7 @@ export default function SettingsPage() {
       <PageHeader title="Paramètres opérationnels"
         actions={<Button onClick={() => setSaved(true)}>Enregistrer</Button>} />
       {saved && <Notice tone="success" className="mb-4" icon={<CheckCircle2 size={16} />}>Paramètres enregistrés sur cet appareil.</Notice>}
+      <AppearanceSettings />
       <div className="grid gap-5 xl:grid-cols-2">
         <Card>
           <CardHeader title="Pays actifs" />

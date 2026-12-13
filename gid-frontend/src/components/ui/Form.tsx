@@ -33,11 +33,11 @@ export function Textarea({ className, ...rest }: TextareaHTMLAttributes<HTMLText
 }
 
 /** Champ téléphone avec indicatif pays verrouillé. */
-export const PhoneInput = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement> & { dialCode: string }>(
-  ({ dialCode, className, ...rest }, ref) => (
+export const PhoneInput = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement> & { dialCode: string; invalid?: boolean }>(
+  ({ dialCode, className, invalid, ...rest }, ref) => (
     <div className="flex">
       <span className="inline-flex h-11 items-center rounded-l-lg border border-r-0 border-line-strong bg-surface-muted px-3 text-sm font-medium text-ink-muted num">{dialCode}</span>
-      <input ref={ref} type="tel" inputMode="tel" className={cn('input rounded-l-none num', className)} {...rest} />
+      <input ref={ref} type="tel" inputMode="tel" className={cn('input rounded-l-none num', invalid && 'border-danger focus:border-danger focus:ring-danger/20', className)} {...rest} />
     </div>
   ),
 );

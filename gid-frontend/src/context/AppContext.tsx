@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { CountryCode, CountryScope, Role, User } from '@/types/domain';
-import { api, setUnauthorizedHandler, tokenStore } from '@/lib/api';
+import { api, setUnauthorizedHandler, tokenStore, TwoFactorChallenge } from '@/lib/api';
 import { OPERATIONS, clearPrivate, hydrate, hydrateCatalog, type Bootstrap, type Catalog } from '@/data/store';
 import { flushOutbox, localOperations } from '@/data/outbox';
 
@@ -161,7 +161,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [online, user, refresh]);
 
   const login = useCallback(async (phone: string, password: string) => {
-    const { token, user: u } = await api<{ token: string; user: User }>('/auth/login', { body: { phone, password } });
+    const res = await api<{ token?: string; user?: User; twoFactorRequired?: boolean; challengeId?: string;
+      country?: string; channel?: string; devCode?: string | null }>('/auth/login', { body: { phone, password } });
+    if (res.twoFactorRequired) {
+      throw new TwoFactorChallenge(res.challengeId!, res.country!, res.channel ?? 'sms', res.devCode ?? undefined);
+    }
+    const { token, user: u } = res as { token: string; user: User };
     tokenStore.set(token);
     await startSession(u);
     return u;

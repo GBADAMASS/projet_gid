@@ -11,10 +11,10 @@ import type {
 import type { CountryCode } from '@/types/domain';
 
 /**
- * Client HTTP de l'API Laravel (gid-backend).
- * Jeton Sanctum conservé dans sessionStorage (plus sécurisé que localStorage) ; l'URL de base vient de VITE_API_URL.
+ * Client HTTP de l'API GID PGI (gid-api, FastAPI, routes /api/v1).
+ * Jeton d'accès conservé dans sessionStorage ; l'URL de base vient de VITE_API_URL (Vite relaie /api vers l'API).
  */
-const BASE = (import.meta.env.VITE_API_URL ?? 'http://localhost:8000/api').replace(/\/$/, '');
+const BASE = (import.meta.env.VITE_API_URL ?? '/api/v1').replace(/\/$/, '');
 const TOKEN_KEY = 'gid.token';
 
 export const tokenStore = {
@@ -31,8 +31,23 @@ export class ApiError extends Error {
   field(name: string) { return this.errors[name]?.[0]; }
 }
 
+/** La connexion demande un code à usage unique (double authentification des rôles sensibles). */
+export class TwoFactorChallenge extends Error {
+  constructor(public challengeId: string, public country: string, public channel: string, public devCode?: string) {
+    super('Code de vérification requis.');
+  }
+}
+
 /** Appelé quand le serveur répond 401 (jeton expiré ou révoqué). */
 let onUnauthorized: () => void = () => {};
+
+/** Session fermée par le serveur (jeton expiré) : l'écran de connexion l'indique une fois. */
+const SESSION_EXPIRED_KEY = 'gid.sessionExpired';
+export function consumeSessionExpired(): boolean {
+  const expired = sessionStorage.getItem(SESSION_EXPIRED_KEY) === '1';
+  sessionStorage.removeItem(SESSION_EXPIRED_KEY);
+  return expired;
+}
 export const setUnauthorizedHandler = (fn: () => void) => { onUnauthorized = fn; };
 
 export function apiErrorMessage(error: unknown): string {
@@ -41,6 +56,12 @@ export function apiErrorMessage(error: unknown): string {
     return validationMessage ?? error.message;
   }
   return 'Une erreur inattendue a empêché la requête.';
+}
+
+/** Erreurs par champ : format de l'API (`fields`: {champ: message}) ou ancien format (`errors`: {champ: [messages]}). */
+function fieldErrors(data: { fields?: Record<string, string>; errors?: Record<string, string[]> }): Record<string, string[]> {
+  if (data.errors) return data.errors;
+  return Object.fromEntries(Object.entries(data.fields ?? {}).map(([k, v]) => [k, [v]]));
 }
 
 export async function api<T>(path: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
@@ -62,8 +83,8 @@ export async function api<T>(path: string, init: { method?: string; body?: unkno
   if (res.status === 204) return undefined as T;
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    if (res.status === 401 && token) { tokenStore.clear(); onUnauthorized(); }
-    throw new ApiError(res.status, data.message ?? `Erreur ${res.status}`, data.errors ?? {});
+    if (res.status === 401 && token) { tokenStore.clear(); sessionStorage.setItem(SESSION_EXPIRED_KEY, '1'); onUnauthorized(); }
+    throw new ApiError(res.status, data.detail ?? data.message ?? `Erreur ${res.status}`, fieldErrors(data));
   }
   return data as T;
 }

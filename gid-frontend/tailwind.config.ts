@@ -1,5 +1,8 @@
 import type { Config } from 'tailwindcss';
 
+/** Couleur lue dans une variable CSS, compatible avec les opacités Tailwind (bg-brand/10…). */
+const themed = (name: string) => `rgb(var(--${name}) / <alpha-value>)`;
+
 /**
  * Design system GID — tokens issus des maquettes retenues
  * (jeux « Camara », « Onboarding » et « Fintech » qui partagent la même base).
@@ -9,8 +12,11 @@ export default {
   theme: {
     extend: {
       colors: {
-        brand: { DEFAULT: '#1B365D', 700: '#27497A', 50: '#ECF0FF' },
-        action: { DEFAULT: '#2563EB', hover: '#1D4ED8', soft: '#EFF6FF', border: '#BFDBFE' },
+        // Couleurs de marque pilotées par le thème (src/lib/theme.ts → variables CSS « R G B »).
+        brand: { DEFAULT: themed('brand'), 700: themed('brand-700'), 50: themed('brand-50') },
+        action: { DEFAULT: themed('action'), hover: themed('action-hover'), soft: themed('action-soft'), border: themed('action-border') },
+        accent: { DEFAULT: themed('accent'), soft: themed('accent-soft'), ink: themed('accent-ink') },
+        signal: { DEFAULT: themed('signal'), soft: themed('signal-soft') },
         surface: { DEFAULT: '#F7F9FC', card: '#FFFFFF', muted: '#F1F5F9' },
         ink: { DEFAULT: '#0F172A', muted: '#475569', subtle: '#64748B' },
         line: { DEFAULT: '#E2E8F0', strong: '#CBD5E1' },

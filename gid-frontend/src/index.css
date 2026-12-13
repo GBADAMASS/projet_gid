@@ -3,6 +3,21 @@
 @tailwind utilities;
 
 @layer base {
+  /* Thème GID par défaut (bleu, jaune, rouge) ; remplacé au démarrage par src/lib/theme.ts. */
+  :root {
+    --brand: 20 51 107;
+    --brand-700: 53 81 129;
+    --brand-50: 234 237 243;
+    --action: 29 78 216;
+    --action-hover: 25 66 184;
+    --action-soft: 238 242 252;
+    --action-border: 187 202 243;
+    --accent: 245 183 0;
+    --accent-soft: 254 244 217;
+    --accent-ink: 15 23 42;
+    --signal: 213 43 30;
+    --signal-soft: 251 234 232;
+  }
   html { @apply bg-surface text-ink antialiased; }
   body { @apply font-sans text-sm; }
   .num { font-variant-numeric: tabular-nums; }

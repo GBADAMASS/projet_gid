@@ -5,6 +5,9 @@ import '@fontsource-variable/inter';
 import './index.css';
 import App from './App';
 import { AppProvider } from './context/AppContext';
+import { applyTheme, loadTheme } from './lib/theme';
+
+applyTheme(loadTheme());
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
