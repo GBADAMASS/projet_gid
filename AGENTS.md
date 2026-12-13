@@ -70,14 +70,14 @@ Règles : statut = icône + texte · montants `tabular-nums` · cibles ≥44px m
 ## Routes API principales (`/api/v1`)
 
 `POST /auth/{login,2fa/verify,refresh,logout,password}` · `GET /auth/me` · `/users` · `/roles` · `/permissions` · `/devices`
-`/audit` (+ export, verify) · `/recycle-bin` · `/admin/backups` · `/central/*` (configuration, plans de paiement, seuils…)
+`/agencies` · `/settings/appearance` (public en lecture) · `/audit` (+ export, verify) · `/recycle-bin` · `/admin/backups` · `/central/*` (configuration, plans de paiement, seuils…)
 `/consolidated/kpis` · `/integrations/{clients,events,webhooks,deliveries}` · `/notifications` · `/ops/{health,errors}`
 
 ## Reste à faire (backlog officiel)
 
 **Backend** : modules 4 à 15 du document de prompts (catalogue, clients, ventes, versements, stock, livraison, SAV, comptabilité…) · inscription client par OTP à reporter depuis l'ancien Laravel · vrais pilotes SMS / WhatsApp / e-mail · reste du socle listé dans `gid-api/README.md`.
 
-**Frontend** : écrans utilisateurs / rôles / audit / sauvegardes du socle · thème à persister via l'API · file hors-ligne agent `localStorage`→IndexedDB+**PWA** · `react-hook-form`+`zod` · photos produits/reçus.
+**Frontend** : écrans édition des rôles / appareils / audit / sauvegardes du socle · file hors-ligne agent `localStorage`→IndexedDB+**PWA** · `react-hook-form`+`zod` · photos produits/reçus.
 
 ## Choix de tâche en cours
 

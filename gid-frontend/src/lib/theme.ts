@@ -4,8 +4,11 @@
  * Les couleurs de marque sont des variables CSS au format « R G B » (voir index.css et
  * tailwind.config.ts) : changer le thème met à jour toute l'interface sans rechargement.
  * Quatre couleurs suffisent, les nuances (survol, fonds clairs, bordures) en sont dérivées.
- * Enregistré sur l'appareil en attendant l'API Paramètres du backend Python.
+ * Le thème publié est celui du pays (GET/PUT /api/v1/settings/appearance) ; une copie locale l'applique
+ * dès le chargement, avant la réponse du serveur. Les changements faits dans Paramètres restent un aperçu
+ * sur cet appareil tant qu'ils ne sont pas enregistrés pour le pays.
  */
+import { api } from './api';
 
 export interface ThemeColors {
   /** Couleur institutionnelle : barre latérale active, titres, bandeau de connexion. */
@@ -121,4 +124,31 @@ export function onThemeChange(listener: () => void): () => void {
 
 export function presetOf(colors: ThemeColors): ThemePreset | undefined {
   return THEME_PRESETS.find((p) => (Object.keys(colors) as (keyof ThemeColors)[]).every((k) => p.colors[k].toUpperCase() === colors[k].toUpperCase()));
+}
+
+const same = (a: ThemeColors, b: ThemeColors) =>
+  (Object.keys(a) as (keyof ThemeColors)[]).every((k) => a[k].toUpperCase() === b[k].toUpperCase());
+
+/** Couleurs publiées pour le pays (null : couleurs GID par défaut). */
+let published: ThemeColors | null = null;
+
+export function publishedTheme(): ThemeColors { return published ?? DEFAULT_THEME; }
+
+/** Vrai si l'aperçu local diffère des couleurs enregistrées pour le pays. */
+export function hasUnpublishedTheme(): boolean { return !same(current, publishedTheme()); }
+
+/** Charge les couleurs du pays depuis l'API et les applique (silencieux si le serveur est injoignable). */
+export async function syncTheme(country: string): Promise<void> {
+  try {
+    const r = await api<{ colors: ThemeColors | null }>(`/settings/appearance?country=${encodeURIComponent(country)}`);
+    published = r.colors ? sanitizeTheme(r.colors) : null;
+    if (published) saveTheme(published); else resetTheme();
+  } catch { /* hors ligne : on garde la copie locale */ }
+}
+
+/** Enregistre les couleurs pour tout le pays (droit « Paramètres d'apparence › modifier »). */
+export async function publishTheme(colors: ThemeColors): Promise<void> {
+  const r = await api<{ colors: ThemeColors }>('/settings/appearance', { method: 'PUT', body: sanitizeTheme(colors) });
+  published = sanitizeTheme(r.colors);
+  saveTheme(published);
 }

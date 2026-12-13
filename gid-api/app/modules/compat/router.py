@@ -5,8 +5,10 @@ Chaque assistant qui livre un module (catalogue, clients, versements…) remplit
 puis le front passe progressivement aux routes /api/v1 du module. À supprimer quand tout est porté.
 """
 from fastapi import APIRouter
+from sqlalchemy import select
 
 from app.core.deps import CurrentCtx
+from app.modules.security.models import Agency, Role, User
 
 router = APIRouter(tags=["Pont front (temporaire)"])
 
@@ -18,10 +20,22 @@ async def catalog() -> dict:
     return {"categories": [], "products": []}
 
 
-@router.get("/bootstrap", summary="Collections du front — vides tant que les modules 4 à 12 ne sont pas livrés")
+@router.get("/bootstrap", summary="Collections du front — agences et agents réels, le reste vide jusqu'aux modules 4 à 12")
 async def bootstrap(ctx: CurrentCtx) -> dict:
+    p = ctx.principal
+    agency_rows = (await ctx.session.execute(
+        select(Agency).where(Agency.active, p.agency_filter(Agency.id)).order_by(Agency.name))).scalars().all()
+    agent_rows = (await ctx.session.execute(
+        select(User).where(User.deleted_at.is_(None), User.roles.any(Role.code == "agent"),
+                           p.agency_filter(User.agency_id)).order_by(User.full_name))).scalars().all()
+    agencies = [{"id": str(a.id), "name": a.name, "city": a.city, "country": p.country, "managerName": ""}
+                for a in agency_rows]
+    agents = [{"id": str(u.id), "fullName": u.full_name, "phone": u.phone or "", "agencyId": str(u.agency_id or ""),
+               "country": p.country, "active": u.status == "active",
+               "lastSeen": u.last_login_at.isoformat() if u.last_login_at else "", "online": False}
+              for u in agent_rows]
     return {
-        "categories": [], "products": [], "agencies": [], "agents": [], "clients": [], "operations": [],
+        "categories": [], "products": [], "agencies": agencies, "agents": agents, "clients": [], "operations": [],
         "visits": [], "alerts": [], "audit": [], "notifications": [], "monthlyRevenue": [],
         "cashSummary": {"TG": EMPTY_CASH, "NE": EMPTY_CASH, "ML": EMPTY_CASH},
         "country": ctx.principal.country,

@@ -1,9 +1,12 @@
 import { useEffect, useState } from 'react';
-import { Check, Palette, RotateCcw } from 'lucide-react';
-import { Badge, Button, Card, CardBody, CardHeader } from '@/components/ui';
+import { Check, Palette, RotateCcw, Save, Undo2 } from 'lucide-react';
+import { Badge, Button, Card, CardBody, CardHeader, Notice } from '@/components/ui';
+import { useApp } from '@/context/AppContext';
+import { ApiError } from '@/lib/api';
 import { cn } from '@/lib/cn';
 import {
-  DEFAULT_THEME, THEME_PRESETS, loadTheme, onThemeChange, presetOf, resetTheme, saveTheme, type ThemeColors,
+  DEFAULT_THEME, THEME_PRESETS, hasUnpublishedTheme, loadTheme, onThemeChange, presetOf, publishTheme, publishedTheme,
+  resetTheme, saveTheme, type ThemeColors,
 } from '@/lib/theme';
 
 const FIELDS: { key: keyof ThemeColors; label: string; hint: string }[] = [
@@ -23,12 +26,24 @@ function Swatches({ colors, className }: { colors: ThemeColors; className?: stri
   );
 }
 
-/** Paramètres › Apparence : palettes prêtes à l'emploi ou couleurs libres, appliquées immédiatement. */
+/** Paramètres › Apparence : palettes ou couleurs libres, en aperçu immédiat, puis enregistrées pour le pays. */
 export function AppearanceSettings() {
+  const { country } = useApp();
   const [theme, setTheme] = useState<ThemeColors>(loadTheme);
   const [drafts, setDrafts] = useState<Partial<Record<keyof ThemeColors, string>>>({});
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<{ tone: 'success' | 'danger'; text: string }>();
   useEffect(() => onThemeChange(() => setTheme(loadTheme())), []);
   const active = presetOf(theme);
+  const dirty = hasUnpublishedTheme();
+
+  const publish = async () => {
+    setBusy(true); setMsg(undefined);
+    try { await publishTheme(theme); setDrafts({}); setMsg({ tone: 'success', text: 'Couleurs enregistrées pour tous les utilisateurs du pays.' }); }
+    catch (e) { setMsg({ tone: 'danger', text: e instanceof ApiError ? e.message : 'Enregistrement impossible.' }); }
+    finally { setBusy(false); }
+  };
+  const revert = () => { setDrafts({}); setMsg(undefined); saveTheme(publishedTheme()); };
 
   const setColor = (key: keyof ThemeColors, value: string) => {
     setDrafts((d) => ({ ...d, [key]: value }));
@@ -98,8 +113,14 @@ export function AppearanceSettings() {
             </div>
           </div>
           <p className="mt-2 text-xs text-ink-subtle">
-            Appliqué tout de suite et enregistré sur cet appareil. Thème par défaut : {THEME_PRESETS.find((p) => p.colors === DEFAULT_THEME)?.name}.
+            {dirty ? 'Aperçu sur cet appareil : enregistrez pour l\'appliquer à tout le pays.' : `Couleurs en vigueur pour le pays (${country}).`}
+            {' '}Thème par défaut : {THEME_PRESETS.find((p) => p.colors === DEFAULT_THEME)?.name}.
           </p>
+          {msg && <Notice tone={msg.tone} className="mt-3">{msg.text}</Notice>}
+          <div className="mt-3 flex flex-wrap gap-2">
+            <Button size="sm" icon={<Save size={14} />} disabled={!dirty || busy} onClick={publish}>{busy ? 'Enregistrement…' : 'Enregistrer pour le pays'}</Button>
+            {dirty && <Button size="sm" variant="ghost" icon={<Undo2 size={14} />} onClick={revert}>Annuler</Button>}
+          </div>
         </div>
       </CardBody>
     </Card>

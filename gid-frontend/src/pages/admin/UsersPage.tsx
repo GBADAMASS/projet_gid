@@ -1,97 +1,160 @@
-import { useCallback, useEffect, useState } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
 import { Check, KeyRound, Minus, UserPlus } from 'lucide-react';
 import { Badge, Button, Card, CardBody, CardHeader, DataTable, Field, Flag, Input, Notice, PageHeader, PhoneInput, Select } from '@/components/ui';
-import { ROLE_LABEL } from '@/components/layout/navigation';
 import { useApp } from '@/context/AppContext';
-import { AGENCIES, COUNTRIES, countryOf } from '@/data/store';
+import { AGENCIES, countryOf } from '@/data/store';
 import { agencyById } from '@/data/selectors';
 import { ApiError, api } from '@/lib/api';
-import type { CountryCode, Role, User } from '@/types/domain';
+import type { CountryCode } from '@/types/domain';
 
-type Staff = User & { active: boolean; locked: boolean };
+/** Formats renvoyés par /api/v1 (module 2 · sécurité). */
+type Staff = {
+  id: string; identifier: string; phone: string | null; fullName: string; status: 'active' | 'suspended' | 'deleted';
+  role: string; roles: string[]; country: CountryCode; agencyId: string | null; twoFactorEnabled: boolean; locked: boolean;
+  lastLoginAt: string | null;
+};
+type RoleOut = { id: number; code: string; label: string; sensitive: boolean; system: boolean; permissions: string[] };
+type PermissionOut = { code: string; module: string; screen: string; action: string; label: string };
 
-const MATRIX: { perm: string; roles: Role[] }[] = [
-  { perm: 'Enregistrer clients et paiements', roles: ['agent'] },
-  { perm: 'Prospection et visites commerciales', roles: ['commercial'] },
-  { perm: 'Valider / rejeter une opération', roles: ['comptable'] },
-  { perm: 'Suivre agents et visites', roles: ['superviseur', 'direction', 'admin'] },
-  { perm: 'Vue consolidée 3 pays', roles: ['direction', 'admin'] },
-  { perm: 'Modifier catalogue et prix', roles: ['admin'] },
-  { perm: 'Gérer les comptes', roles: ['admin'] },
-  { perm: 'Exporter les rapports', roles: ['comptable', 'direction', 'admin'] },
+const ACTIONS: { code: string; short: string; label: string }[] = [
+  { code: 'view', short: 'L', label: 'Lire' }, { code: 'create', short: 'C', label: 'Créer' },
+  { code: 'update', short: 'M', label: 'Modifier' }, { code: 'validate', short: 'V', label: 'Valider' },
+  { code: 'export', short: 'E', label: 'Exporter' },
 ];
-const COLS: Role[] = ['agent', 'commercial', 'comptable', 'superviseur', 'direction', 'admin'];
+// Rôles affichés dans la matrice (les autres restent attribuables).
+const MODULE_LABEL: Record<string, string> = {
+  central: 'Configuration centrale', security: 'Utilisateurs et sécurité', integrations: 'Intégrations et exploitation',
+};
+const MATRIX_ROLES = ['admin', 'direction', 'comptable', 'superviseur', 'auditeur', 'agent', 'magasinier'];
 
-/** Écran 44 — Utilisateurs, rôles et niveaux d'accès (sections I, J). Source : Camara configuration_administration (matrice) + AZO admin_03 ; ALY 10c écarté. */
+/** Écran 44 — Utilisateurs, rôles et niveaux d'accès. Les droits sont appliqués côté serveur (écran × action). */
 export default function UsersPage() {
-  const { user: me, refresh } = useApp();
+  const { user: me, country, refresh } = useApp();
   const [staff, setStaff] = useState<Staff[]>([]);
-  const [form, setForm] = useState({ fullName: '', phone: '', country: 'TG' as CountryCode, role: 'agent' as Role, agencyId: '' });
+  const [roles, setRoles] = useState<RoleOut[]>([]);
+  const [perms, setPerms] = useState<PermissionOut[]>([]);
+  const [form, setForm] = useState({ fullName: '', phone: '', role: 'agent', agencyId: '' });
   const [msg, setMsg] = useState<{ tone: 'success' | 'danger'; text: string }>();
   const [busy, setBusy] = useState(false);
-  const load = useCallback(() => api<{ data: Staff[] }>('/admin/users').then((r) => setStaff(r.data)).catch(() => {}), []);
-  useEffect(() => { load(); }, [load]);
 
-  const agencies = AGENCIES.filter((a) => a.country === form.country);
-  const fail = (e: unknown) => setMsg({ tone: 'danger', text: e instanceof ApiError ? (Object.values(e.errors)[0]?.[0] ?? e.message) : 'Erreur inattendue' });
+  const load = useCallback(() => api<{ items: Staff[] }>('/users?size=200').then((r) => setStaff(r.items)).catch(() => {}), []);
+  useEffect(() => {
+    load();
+    api<RoleOut[]>('/roles').then(setRoles).catch(() => {});
+    api<PermissionOut[]>('/permissions').then(setPerms).catch(() => {});
+  }, [load]);
 
-  const update = async (u: Staff, body: { active?: boolean; unlock?: boolean }) => {
+  const roleLabel = (code: string) => roles.find((r) => r.code === code)?.label ?? code;
+  const dial = countryOf(me.country ?? country).dialCode;
+  const agencies = AGENCIES;
+  const fail = (e: unknown) => setMsg({ tone: 'danger', text: e instanceof ApiError ? e.message : 'Erreur inattendue' });
+
+  const update = async (u: Staff, body: { status?: 'active' | 'suspended'; unlock?: boolean }) => {
     setMsg(undefined);
-    try { await api(`/admin/users/${u.id}`, { method: 'PATCH', body }); await load(); await refresh(); } catch (e) { fail(e); }
+    let reason: string | undefined;
+    if (body.status) {
+      reason = window.prompt(`Motif (obligatoire) pour ${body.status === 'active' ? 'réactiver' : 'suspendre'} le compte de ${u.fullName} :`)?.trim();
+      if (!reason) return;
+    }
+    try {
+      await api(`/users/${u.id}`, { method: 'PATCH', body: { ...body, reason } });
+      setMsg({ tone: 'success', text: body.unlock ? `Compte de ${u.fullName} débloqué.` : `Compte de ${u.fullName} ${body.status === 'active' ? 'réactivé' : 'suspendu'}.` });
+      await load(); await refresh();
+    } catch (e) { fail(e); }
   };
 
   const create = async () => {
     setBusy(true); setMsg(undefined);
     try {
-      const dial = countryOf(form.country).dialCode;
-      const r = await api<{ data: Staff; message: string }>('/admin/users', { body: { ...form, phone: `${dial}${form.phone.replace(/\D/g, '')}`, agencyId: form.agencyId || null } });
-      setMsg({ tone: 'success', text: r.message || `Compte créé pour ${r.data.fullName}.` });
+      const phone = `${dial}${form.phone.replace(/\D/g, '')}`;
+      const r = await api<{ user: Staff; temporaryPassword: string | null }>('/users', {
+        body: { identifier: phone, phone, fullName: form.fullName, roles: [form.role], agencyId: form.agencyId || null },
+      });
+      setMsg({ tone: 'success', text: r.temporaryPassword
+        ? `Compte créé pour ${r.user.fullName}. Mot de passe provisoire (affiché une seule fois) : ${r.temporaryPassword}`
+        : `Compte créé pour ${r.user.fullName}.` });
       setForm({ ...form, fullName: '', phone: '' });
       await load(); await refresh();
     } catch (e) { fail(e); } finally { setBusy(false); }
   };
 
+  // Matrice lue sur le serveur : un écran par ligne, les actions accordées par rôle.
+  const screens = useMemo(() => {
+    const map = new Map<string, { screen: string; module: string; label: string }>();
+    perms.forEach((p) => { if (!map.has(p.screen)) map.set(p.screen, { screen: p.screen, module: p.module, label: p.label.split(' — ')[0] }); });
+    return [...map.values()];
+  }, [perms]);
+  const matrixRoles = roles.filter((r) => MATRIX_ROLES.includes(r.code));
+
   return (
     <>
-      <PageHeader title="Utilisateurs & accès" subtitle="Comptes, rôles et périmètre pays" />
+      <PageHeader title="Utilisateurs & accès" subtitle="Comptes, rôles et périmètre du pays" />
       <div className="grid gap-5 xl:grid-cols-[1fr_360px]">
         <Card>
-          <DataTable rows={staff} rowKey={(u) => u.id} columns={[
-            { key: 'n', header: 'Nom', render: (u) => <div><p className="font-medium">{u.fullName}</p><p className="text-xs text-ink-subtle num">{u.phone}</p></div> },
-            { key: 'r', header: 'Rôle', render: (u) => <Badge tone="info">{ROLE_LABEL[u.role]}</Badge> },
+          <DataTable rows={staff} rowKey={(u) => u.id} empty="Aucun compte." columns={[
+            { key: 'n', header: 'Nom', render: (u) => <div><p className="font-medium">{u.fullName}</p><p className="text-xs text-ink-subtle num">{u.phone ?? u.identifier}</p></div> },
+            { key: 'r', header: 'Rôles', render: (u) => <div className="flex flex-wrap gap-1">{u.roles.map((r) => <Badge key={r} tone="info">{roleLabel(r)}</Badge>)}</div> },
             { key: 'p', header: 'Pays', render: (u) => <span className="flex items-center gap-1.5"><Flag code={u.country} className="h-3 w-[18px]" />{u.country}</span> },
             { key: 'a', header: 'Agence', render: (u) => (u.agencyId && agencyById(u.agencyId)?.name) || '—' },
-            { key: 's', header: 'Statut', render: (u) => u.locked ? <Badge tone="danger">Bloqué</Badge> : u.active ? <Badge tone="success">Actif</Badge> : <Badge>Désactivé</Badge> },
+            { key: 's', header: 'Statut', render: (u) => u.locked ? <Badge tone="danger">Bloqué</Badge> : u.status === 'active' ? <Badge tone="success">Actif</Badge> : <Badge>Suspendu</Badge> },
             { key: 'x', header: '', align: 'right', render: (u) => u.id === me.id ? <span className="text-xs text-ink-subtle">Vous</span> : (
               <div className="flex justify-end gap-1">
                 {u.locked && <Button size="sm" variant="ghost" icon={<KeyRound size={14} />} onClick={() => update(u, { unlock: true })}>Débloquer</Button>}
-                <Button size="sm" variant="ghost" className={u.active ? 'text-danger' : ''} onClick={() => update(u, { active: !u.active })}>{u.active ? 'Désactiver' : 'Réactiver'}</Button>
+                <Button size="sm" variant="ghost" className={u.status === 'active' ? 'text-danger' : ''}
+                  onClick={() => update(u, { status: u.status === 'active' ? 'suspended' : 'active' })}>
+                  {u.status === 'active' ? 'Suspendre' : 'Réactiver'}
+                </Button>
               </div>) },
           ]} />
         </Card>
         <Card className="h-fit">
-          <CardHeader title="Créer un compte" subtitle="Un mot de passe provisoire est généré" />
+          <CardHeader title="Créer un compte" subtitle="Un mot de passe provisoire est généré ; il devra être changé à la première connexion" />
           <CardBody className="space-y-4">
             <Field label="Nom complet" required><Input value={form.fullName} onChange={(e) => setForm({ ...form, fullName: e.target.value })} /></Field>
-            <Field label="Téléphone" required><PhoneInput dialCode={countryOf(form.country).dialCode} value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} /></Field>
-            <div className="grid grid-cols-2 gap-3">
-              <Field label="Pays" required><Select value={form.country} onChange={(e) => setForm({ ...form, country: e.target.value as CountryCode, agencyId: '' })}>{COUNTRIES.map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}</Select></Field>
-              <Field label="Rôle" required><Select value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value as Role })}>{COLS.map((r) => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}</Select></Field>
-            </div>
-            <Field label="Agence" hint="Obligatoire pour un agent ou un superviseur"><Select value={form.agencyId} onChange={(e) => setForm({ ...form, agencyId: e.target.value })}><option value="">Aucune</option>{agencies.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}</Select></Field>
+            <Field label="Téléphone" required><PhoneInput dialCode={dial} value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} /></Field>
+            <Field label="Rôle" required>
+              <Select value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })}>
+                {roles.filter((r) => r.code !== 'client').map((r) => <option key={r.code} value={r.code}>{r.label}</option>)}
+              </Select>
+            </Field>
+            <Field label="Agence" hint="Obligatoire pour un agent ou un superviseur">
+              <Select value={form.agencyId} onChange={(e) => setForm({ ...form, agencyId: e.target.value })}>
+                <option value="">Aucune</option>{agencies.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
+              </Select>
+            </Field>
             {msg && <Notice tone={msg.tone}>{msg.text}</Notice>}
             <Button block icon={<UserPlus size={16} />} disabled={busy || !form.fullName || !form.phone} onClick={create}>{busy ? 'Création…' : 'Créer le compte'}</Button>
           </CardBody>
         </Card>
       </div>
       <Card className="mt-6">
-        <CardHeader title="Matrice des permissions" subtitle="Toutes les permissions sont en plus limitées au pays du compte, sauf vue consolidée" />
+        <CardHeader title="Matrice des droits"
+          subtitle={`Appliquée par le serveur, limitée au pays du compte. ${ACTIONS.map((a) => `${a.short} = ${a.label}`).join(' · ')}`} />
         <div className="overflow-x-auto">
           <table className="w-full">
-            <thead className="border-b border-line bg-surface"><tr><th className="th">Permission</th>{COLS.map((r) => <th key={r} className="th text-center">{ROLE_LABEL[r]}</th>)}</tr></thead>
+            <thead className="border-b border-line bg-surface">
+              <tr><th className="th">Écran</th>{matrixRoles.map((r) => <th key={r.code} className="th text-center">{r.label}</th>)}</tr>
+            </thead>
             <tbody className="divide-y divide-line">
-              {MATRIX.map((m) => (
-                <tr key={m.perm}><td className="td">{m.perm}</td>{COLS.map((r) => <td key={r} className="td text-center">{m.roles.includes(r) ? <Check size={16} className="mx-auto text-success" /> : <Minus size={16} className="mx-auto text-line-strong" />}</td>)}</tr>
+              {screens.map((s, i) => (
+                <Fragment key={s.screen}>
+                  {(i === 0 || screens[i - 1].module !== s.module) && (
+                    <tr className="bg-surface/60"><td colSpan={matrixRoles.length + 1} className="td text-xs font-semibold uppercase tracking-wide text-ink-subtle">{MODULE_LABEL[s.module] ?? s.module}</td></tr>
+                  )}
+                  <tr>
+                    <td className="td">{s.label}</td>
+                    {matrixRoles.map((r) => {
+                      const granted = ACTIONS.filter((a) => r.permissions.includes(`${s.screen}:${a.code}`));
+                      return (
+                        <td key={r.code} className="td text-center">
+                          {granted.length === ACTIONS.length ? <Check size={16} className="mx-auto text-success" aria-label="Tous les droits" />
+                            : granted.length ? <span className="num text-xs font-semibold text-ink" title={granted.map((a) => a.label).join(', ')}>{granted.map((a) => a.short).join(' ')}</span>
+                              : <Minus size={16} className="mx-auto text-line-strong" aria-label="Aucun droit" />}
+                        </td>
+                      );
+                    })}
+                  </tr>
+                </Fragment>
               ))}
             </tbody>
           </table>

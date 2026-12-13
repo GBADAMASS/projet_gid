@@ -10,13 +10,15 @@ from fastapi.responses import StreamingResponse
 from sqlalchemy import or_, select
 
 from app.core import audit
+from app.core.errors import NotFound
 from app.core.deps import Ctx, CurrentCtx, DeviceHeader, require
 from app.core.pagination import Page, PageParams, page_of, page_params, paginate
 from app.core.schemas import Reason
+from app.db.session import databases
 from app.db.shared_models import AuditLog
 from app.modules.security import auth_service, service
-from app.modules.security.models import Device, Permission, RecycleBinItem, Role, User
-from app.modules.security.schemas import (AuditOut, BackupOut, ChainOut, DeviceOut, DeviceRegister, LoginIn,
+from app.modules.security.models import Agency, AppSetting, Device, Permission, RecycleBinItem, Role, User
+from app.modules.security.schemas import (AgencyOut, AppearanceColors, AppearanceOut, AuditOut, BackupOut, ChainOut, DeviceOut, DeviceRegister, LoginIn,
                                           LogoutIn, MeOut, PasswordChangeIn, PermissionOut, RecycleOut, RefreshIn,
                                           RoleCreate, RoleOut, RolePermissionsIn, TokenOut, TwoFactorIn,
                                           TwoFactorRequired, UserCreate, UserCreated, UserListItem, UserUpdate)
@@ -297,5 +299,52 @@ async def start_backup(ctx: Annotated[Ctx, Depends(require("security.backups", "
     return {"detail": "Sauvegarde lancée. Le résultat apparaîtra dans la liste."}
 
 
-for sub in (auth, users, roles, devices, audit_router, bin_router, backups_router):
+# ── Agences (référentiel du pays, lu par les formulaires) ───────────────────────────────
+
+agencies = APIRouter(prefix="/agencies", tags=["Agences"])
+
+
+@agencies.get("", response_model=list[AgencyOut], summary="Agences du pays (filtrées par le périmètre)")
+async def list_agencies(ctx: CurrentCtx) -> list[dict]:
+    stmt = select(Agency).where(ctx.principal.agency_filter(Agency.id)).order_by(Agency.name)
+    return [{"id": a.id, "code": a.code, "name": a.name, "city": a.city, "country": ctx.principal.country,
+             "active": a.active} for a in (await ctx.session.execute(stmt)).scalars()]
+
+
+# ── Paramètres d'apparence (couleurs de l'interface, par pays) ───────────────────────────
+
+settings_router = APIRouter(prefix="/settings", tags=["Paramètres"])
+
+
+@settings_router.get("/appearance", response_model=AppearanceOut,
+                     summary="Couleurs de l'interface du pays — public, lu avant la connexion")
+async def get_appearance(country: Annotated[str, Query(min_length=2, max_length=2)]) -> dict:
+    code = country.upper()
+    if code not in databases.countries():
+        raise NotFound("Pays inconnu.")
+    async with databases.session(code) as session:
+        row = await session.get(AppSetting, "appearance")
+    return {"country": code, "colors": row.value if row else None, "updated_at": row.updated_at if row else None}
+
+
+@settings_router.put("/appearance", response_model=AppearanceOut, summary="Enregistrer les couleurs du pays")
+async def put_appearance(body: AppearanceColors,
+                         ctx: Annotated[Ctx, Depends(require("security.settings", "update"))]) -> dict:
+    row = await ctx.session.get(AppSetting, "appearance")
+    before = row.value if row else None
+    value = body.model_dump()
+    if row is None:
+        row = AppSetting(key="appearance", value=value, updated_by=ctx.principal.user_id)
+        ctx.session.add(row)
+    else:
+        row.value, row.updated_by = value, ctx.principal.user_id
+    await ctx.session.flush()
+    await audit.record(ctx.session, ctx.principal.actor, "settings.appearance", "app_setting", None,
+                       before=before, after=value)
+    await ctx.session.commit()
+    await ctx.session.refresh(row)
+    return {"country": ctx.principal.country, "colors": row.value, "updated_at": row.updated_at}
+
+
+for sub in (auth, users, roles, devices, agencies, settings_router, audit_router, bin_router, backups_router):
     router.include_router(sub)

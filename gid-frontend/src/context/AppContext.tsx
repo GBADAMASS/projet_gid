@@ -1,3 +1,4 @@
+import { syncTheme } from '@/lib/theme';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { CountryCode, CountryScope, Role, User } from '@/types/domain';
 import { api, setUnauthorizedHandler, tokenStore, TwoFactorChallenge } from '@/lib/api';
@@ -80,6 +81,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   userRef.current = user;
 
   useEffect(() => { localStorage.setItem('gid.country', country); }, [country]);
+  // Couleurs de l'interface publiées pour le pays (Paramètres › Apparence).
+  useEffect(() => { void syncTheme(country); }, [country]);
 
   useEffect(() => {
     const on = () => setOnline(true);

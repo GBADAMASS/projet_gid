@@ -74,6 +74,31 @@ async def test_lockout_after_repeated_failures(client, headers):
     assert r.status_code == 423  # même le bon mot de passe est refusé pendant le blocage
 
 
+async def test_admin_unlocks_locked_account(client, headers):
+    admin = await headers("admin")
+    created = await _create_user(client, admin, "deblocage.tg", ["agent"], phone="+22891000009")
+    user_id = created["id"]
+    for _ in range(5):
+        await client.post(f"{API}/auth/login", json={"phone": "+22891000009", "password": "faux"})
+    item = (await client.get(f"{API}/users/{user_id}", headers=admin)).json()
+    assert item["locked"] is True and item["role"] == "agent" and item["country"] == "TG"
+    r = await client.patch(f"{API}/users/{user_id}", headers=admin, json={"unlock": True})
+    assert r.status_code == 200 and r.json()["locked"] is False
+    r = await client.post(f"{API}/auth/login", json={"phone": "+22891000009", "password": "Motdepasse-1234"})
+    assert r.status_code == 200
+
+
+async def test_agencies_and_bootstrap_follow_scope(client, headers):
+    admin = await headers("admin")
+    all_tg = (await client.get(f"{API}/agencies", headers=admin)).json()
+    assert len(all_tg) >= 2 and all(a["country"] == "TG" for a in all_tg)
+    boot = (await client.get(f"{API}/bootstrap", headers=admin)).json()
+    assert {a["id"] for a in boot["agencies"]} == {a["id"] for a in all_tg if a["active"]}
+    assert any(a["fullName"] for a in boot["agents"])
+    agent = await headers("agent")  # un agent ne voit que son agence
+    assert len((await client.get(f"{API}/agencies", headers=agent)).json()) == 1
+
+
 async def test_refresh_rotation_and_reuse_detection(client):
     tokens = await login(client, "comptable")
     first = tokens["refreshToken"]
@@ -176,3 +201,19 @@ async def test_recycle_bin_restores_a_deleted_user(client, headers):
                 if i["objectId"] == user["id"])
     assert (await client.post(f"{API}/recycle-bin/{item['id']}/restore", headers=admin)).status_code == 200
     assert (await client.get(f"{API}/users/{user['id']}", headers=admin)).status_code == 200
+
+
+# ── Paramètres d'apparence ─────────────────────────────────────────────────────────────
+
+async def test_appearance_is_public_per_country_and_admin_only(client, headers):
+    colors = {"brand": "#0B5D3B", "action": "#0B6B43", "accent": "#F2C200", "signal": "#C8102E"}
+    r = await client.put(f"{API}/settings/appearance", headers=await headers("comptable"), json=colors)
+    assert r.status_code == 403
+    r = await client.put(f"{API}/settings/appearance", headers=await headers("admin"), json={**colors, "brand": "rouge"})
+    assert r.status_code == 422
+    r = await client.put(f"{API}/settings/appearance", headers=await headers("admin"), json=colors)
+    assert r.status_code == 200 and r.json()["colors"] == colors
+    # Lecture sans jeton (écran de connexion), isolée par pays.
+    assert (await client.get(f"{API}/settings/appearance", params={"country": "TG"})).json()["colors"] == colors
+    assert (await client.get(f"{API}/settings/appearance", params={"country": "NE"})).json()["colors"] is None
+    assert (await client.get(f"{API}/settings/appearance", params={"country": "ZZ"})).status_code == 404

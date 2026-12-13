@@ -93,10 +93,22 @@ class UserListItem(Schema):
     phone: str | None
     full_name: str
     status: str
+    role: str = Field(description="Rôle principal au format du front")
     roles: list[str]
+    country: str
     agency_id: UUID | None
     two_factor_enabled: bool
+    locked: bool = Field(description="Verrouillé après trop d'échecs de connexion")
     last_login_at: datetime | None
+
+
+class AgencyOut(Schema):
+    id: UUID
+    code: str
+    name: str
+    city: str
+    country: str
+    active: bool
 
 
 class UserCreate(Schema):
@@ -125,6 +137,7 @@ class UserUpdate(Schema):
     agency_ids: list[UUID] | None = None
     status: Literal["active", "suspended"] | None = None
     two_factor_enabled: bool | None = None
+    unlock: bool = Field(False, description="Lever le verrouillage dû aux échecs de connexion")
     reason: str | None = Field(None, description="Obligatoire pour un changement de rôles ou de statut")
 
 
@@ -222,3 +235,21 @@ class BackupOut(Schema):
     restore_tested: bool
     restore_ok: bool | None
     message: str | None
+
+
+# ── Paramètres d'apparence ─────────────────────────────────────────────────────────────
+
+HEX_COLOR = r"^#[0-9A-Fa-f]{6}$"
+
+
+class AppearanceColors(Schema):
+    brand: str = Field(pattern=HEX_COLOR, description="Couleur institutionnelle")
+    action: str = Field(pattern=HEX_COLOR, description="Boutons et liens")
+    accent: str = Field(pattern=HEX_COLOR, description="Mises en valeur")
+    signal: str = Field(pattern=HEX_COLOR, description="Pastilles et rappels de marque")
+
+
+class AppearanceOut(Schema):
+    country: str
+    colors: AppearanceColors | None = Field(None, description="Vide : couleurs GID par défaut")
+    updated_at: datetime | None = None

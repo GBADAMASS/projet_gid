@@ -167,3 +167,13 @@ class BackupRun(CountryBase):
     restore_tested: Mapped[bool] = mapped_column(Boolean, default=False)
     restore_ok: Mapped[bool | None] = mapped_column(Boolean)
     message: Mapped[str | None] = mapped_column(Text)
+
+
+class AppSetting(CountryBase):
+    """Paramètre d'application du pays (clé → valeur JSON), ex. « appearance » : couleurs de l'interface."""
+    __tablename__ = "app_setting"
+
+    key: Mapped[str] = mapped_column(String(60), primary_key=True)
+    value: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+    updated_by: Mapped[UUID | None] = mapped_column()

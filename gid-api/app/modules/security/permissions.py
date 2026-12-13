@@ -7,4 +7,5 @@ register("security", {
     "security.audit": "Journal d'audit",
     "security.recycle_bin": "Corbeille",
     "security.backups": "Sauvegardes",
+    "security.settings": "Paramètres d'apparence",
 })

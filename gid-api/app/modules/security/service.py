@@ -12,6 +12,7 @@ from app.core.deps import Principal
 from app.core.errors import BusinessRule, Conflict, Forbidden, NotFound
 from app.core.security import hash_password, random_token
 from app.modules.security.models import Agency, Device, Permission, RecycleBinItem, Role, User, UserScope
+from app.modules.security.roles import front_role
 from app.modules.security.schemas import RoleCreate, UserCreate, UserUpdate
 
 USER_AUDIT_FIELDS = ["identifier", "phone", "full_name", "status", "agency_id", "two_factor_enabled"]
@@ -25,9 +26,12 @@ def user_snapshot(user: User) -> dict[str, Any]:
 
 
 def user_item(user: User) -> dict[str, Any]:
+    codes = [r.code for r in user.roles]
+    locked = user.locked_until is not None and user.locked_until > datetime.now(UTC)
     return {"id": user.id, "identifier": user.identifier, "phone": user.phone, "full_name": user.full_name,
-            "status": user.status, "roles": [r.code for r in user.roles], "agency_id": user.agency_id,
-            "two_factor_enabled": user.two_factor_enabled, "last_login_at": user.last_login_at}
+            "status": user.status, "role": front_role(codes), "roles": codes, "country": user.country_code,
+            "agency_id": user.agency_id, "two_factor_enabled": user.two_factor_enabled, "locked": locked,
+            "last_login_at": user.last_login_at}
 
 
 async def _roles(session: AsyncSession, codes: list[str]) -> list[Role]:
@@ -103,6 +107,8 @@ async def update_user(session: AsyncSession, principal: Principal, user_id: UUID
         value = getattr(data, attr)
         if value is not None:
             setattr(user, attr, value)
+    if data.unlock:
+        user.failed_attempts, user.locked_until = 0, None
     if "agency_id" in data.model_fields_set:
         await _check_agencies(session, [data.agency_id] if data.agency_id else [])
         user.agency_id = data.agency_id

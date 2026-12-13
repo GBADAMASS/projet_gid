@@ -8,7 +8,7 @@ Ce dossier remplace l'ancien backend Laravel (supprimé). Il livre le **socle** 
 | Module | Contenu livré |
 |---|---|
 | 1 · Configuration centrale | pays, devises, sociétés, activation des modules, types d'article, plans de paiement versionnés (couverture, simulation), seuils, modèles de documents, circuits de validation, instantané de configuration signé, KPI consolidés |
-| 2 · Utilisateurs, rôles, sécurité | connexion JWT + jeton de rafraîchissement tournant, verrouillage après 5 échecs, double authentification (OTP), rôles et droits écran × action, appareils, journal d'audit chaîné infalsifiable, corbeille, sauvegardes / test de restauration |
+| 2 · Utilisateurs, rôles, sécurité | connexion JWT + jeton de rafraîchissement tournant, verrouillage après 5 échecs, double authentification (OTP), rôles et droits écran × action, appareils, journal d'audit chaîné infalsifiable, corbeille, sauvegardes / test de restauration, agences, couleurs de l'interface par pays |
 | 3 · Intégrations, notifications, exploitation | clients d'API (clés à portée pays/module/action, quotas Redis), événements et webhooks signés HMAC avec relances, notifications (repli WhatsApp → SMS → e-mail), santé et erreurs |
 
 ## Démarrer
@@ -110,9 +110,8 @@ Principes à respecter (rappel du prompt commun) :
 - Vrais pilotes SMS, WhatsApp et e-mail : seul le pilote `log` existe.
 - Chiffrer au repos les secrets des webhooks.
 - Contrôle des appareils autorisés par utilisateur : l'enregistrement existe, le blocage n'est pas encore appliqué.
-- Écrans front pour les utilisateurs, les rôles, les appareils, l'audit et les sauvegardes.
-- Thème (couleurs) : stocké pour l'instant dans le `localStorage` du navigateur ; à persister via l'API de
-  configuration.
+- Écrans front pour l'édition des rôles, les appareils, l'audit et les sauvegardes. Les utilisateurs sont déjà
+  branchés sur `/users`, `/roles` et `/permissions`, et le thème sur `/settings/appearance`.
 - Tâche d'envoi des KPI pays vers la base centrale (les KPI consolidés lisent pour l'instant chaque pays).
 - Production : `ENFORCE_2FA=true`, de vraies clés `JWT_SECRET` et `CONFIG_SIGNING_KEY`, une politique de
   rétention des sauvegardes, et le retrait de `--reload` du service api.
