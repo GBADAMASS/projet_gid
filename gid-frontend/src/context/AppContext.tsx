@@ -22,7 +22,7 @@ const DEMO_USERS: Record<Role, User> = {
   agent_recouvrement: { id: 'demo-recouvrement', fullName: 'Recouvrement Démo', phone: '+22890006697', role: 'agent_recouvrement', country: 'TG' },
 };
 
-/** Comptes de démonstration créés par le seeder Laravel (mot de passe : « password » - DEV ONLY). */
+/** Comptes de démonstration créés par le seed de gid-api (mot de passe : « password » - développement uniquement). */
 export const DEMO_PHONES: Record<Role, string> = {
   client: '+22890123456',
   agent: '+22890112233',

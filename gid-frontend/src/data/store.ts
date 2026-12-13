@@ -1,5 +1,5 @@
 /**
- * Données de l'application, chargées depuis l'API Laravel (GET /api/bootstrap).
+ * Données de l'application, chargées depuis l'API gid-api (GET /api/v1/bootstrap).
  *
  * Les collections gardent la même forme (et les mêmes noms) que les anciennes données fictives :
  * les écrans les lisent directement. `hydrate()` remplace leur contenu à chaque chargement ;
