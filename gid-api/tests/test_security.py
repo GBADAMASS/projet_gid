@@ -251,3 +251,36 @@ async def test_device_list_shows_owner_name(client, headers):
     items = (await client.get(f"{API}/devices", headers=await headers("admin"), params={"size": 500})).json()["items"]
     mine = next(d for d in items if d["fingerprint"] == "tel-liste-001")
     assert mine["userLabel"]
+
+
+# ── Connexion par e-mail ───────────────────────────────────────────────────────────────
+
+async def test_login_with_email_any_case(client, headers):
+    r = await client.post(f"{API}/auth/login", json={"identifier": "Admin.TG@gid.demo", "password": "password"})
+    assert r.status_code == 200, r.text
+    assert r.json()["user"]["email"] == "admin.tg@gid.demo" and r.json()["user"]["country"] == "TG"
+    # Compte du Niger trouvé sans préciser le pays.
+    r = await client.post(f"{API}/auth/login", json={"identifier": "admin.ne@gid.demo", "password": "password"})
+    assert r.status_code == 200 and r.json()["user"]["country"] == "NE"
+    r = await client.post(f"{API}/auth/login", json={"identifier": "admin.tg@gid.demo", "password": "faux"})
+    assert r.status_code == 401 and "identifier" in r.json()["fields"]
+
+
+async def test_admin_sets_email_and_duplicates_are_refused(client, headers):
+    admin = await headers("admin")
+    user = await _create_user(client, admin, "courriel.tg", ["agent"], email="Agent.Courriel@exemple.tg")
+    assert user["email"] == "agent.courriel@exemple.tg"
+    r = await client.post(f"{API}/auth/login", json={"identifier": "agent.courriel@exemple.tg", "password": "Motdepasse-1234"})
+    assert r.status_code == 200
+    r = await client.post(f"{API}/users", headers=admin, json={"identifier": "doublon.tg", "fullName": "Doublon",
+                                                               "roles": ["agent"], "email": "agent.courriel@exemple.tg"})
+    assert r.status_code == 409
+    r = await client.post(f"{API}/users", headers=admin, json={"identifier": "mauvais.tg", "fullName": "Mauvais",
+                                                               "roles": ["agent"], "email": "pas-un-email"})
+    assert r.status_code == 422
+
+
+async def test_dev_admin_logs_in_by_email(client):
+    r = await client.post(f"{API}/auth/login", json={"identifier": "admin@gmail.com", "password": "password123"})
+    assert r.status_code == 200, r.text
+    assert r.json()["user"]["roles"] == ["admin_central"]

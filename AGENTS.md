@@ -31,7 +31,7 @@ npm run build                           # vérif TS + build prod
 | Direction | +228 90 00 55 66 |
 | Admin | +228 90 00 77 88 |
 
-Admin central : `+228 90 00 99 00`. Niger / Mali : voir `gid-api/README.md`.
+Admin central : `+228 90 00 99 00`. Par e-mail : `admin@gmail.com` / `password123` (admin central), ou `<identifiant>@gid.demo` / `password` (ex. `admin.tg@gid.demo`). Niger / Mali : voir `gid-api/README.md`.
 Saisir le numéro sans indicatif. OTP / 2FA en dev : `NOTIFY_DRIVER=log`, code renvoyé (`devCode`) et pré-rempli.
 
 ## Git — règle du formateur

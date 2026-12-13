@@ -71,6 +71,7 @@ class User(UUIDPk, Timestamps, CountryBase):
 
     identifier: Mapped[str] = mapped_column(String(120), unique=True, doc="E-mail ou identifiant remis")
     phone: Mapped[str | None] = mapped_column(String(20), unique=True, doc="Format E.164 : +22890123456")
+    email: Mapped[str | None] = mapped_column(String(160), unique=True, doc="En minuscules ; sert aussi à se connecter")
     full_name: Mapped[str] = mapped_column(String(160))
     password_hash: Mapped[str] = mapped_column(String(200))
     must_change_password: Mapped[bool] = mapped_column(Boolean, default=False)

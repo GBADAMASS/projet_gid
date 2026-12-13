@@ -38,14 +38,16 @@ def country_from_phone(phone: str) -> str | None:
 
 def user_out(user: User) -> dict:
     codes = [r.code for r in user.roles]
-    return {"id": user.id, "full_name": user.full_name, "phone": user.phone, "identifier": user.identifier,
+    return {"id": user.id, "full_name": user.full_name, "phone": user.phone, "email": user.email,
+            "identifier": user.identifier,
             "role": front_role(codes), "roles": codes, "country": user.country_code, "agency_id": user.agency_id,
             "must_change_password": user.must_change_password}
 
 
 async def _find_user(session: AsyncSession, login: str) -> User | None:
     phone = normalize_phone(login)
-    cond = User.identifier == login.lower()
+    value = login.strip().lower()
+    cond = or_(User.identifier == value, User.email == value)
     if phone:
         cond = or_(cond, User.phone == phone)
     return (await session.execute(select(User).where(cond, User.deleted_at.is_(None)))).scalar_one_or_none()
@@ -64,7 +66,7 @@ async def login(login_value: str, password: str, *, country: str | None, device_
                 ip: str | None) -> dict:
     settings = get_settings()
     if not login_value:
-        raise BusinessRule("Saisissez votre téléphone ou votre identifiant.", fields={"identifier": "Obligatoire."})
+        raise BusinessRule("Saisissez votre téléphone ou votre adresse e-mail.", fields={"identifier": "Obligatoire."})
     for code in _candidate_countries(login_value, country):
         if code not in settings.countries:
             continue
@@ -78,7 +80,7 @@ async def login(login_value: str, password: str, *, country: str | None, device_
                 raise result
             return result
     verify_password(_DUMMY_HASH, password)  # temps constant : ne révèle pas l'existence du compte
-    raise Unauthorized(BAD_CREDENTIALS, code="identifiants", fields={"phone": BAD_CREDENTIALS})
+    raise Unauthorized(BAD_CREDENTIALS, code="identifiants", fields={"identifier": BAD_CREDENTIALS})
 
 
 async def _check_and_issue(session: AsyncSession, user: User, password: str, *, device_id: str | None,
@@ -100,7 +102,7 @@ async def _check_and_issue(session: AsyncSession, user: User, password: str, *, 
             await audit.record(session, actor, "auth.lockout", "app_user", user.id,
                                after={"locked_until": user.locked_until.isoformat()})
             return Locked(f"Trop d'échecs : compte bloqué {settings.login_lock_minutes} minutes.", code="compte_bloque")
-        return Unauthorized(BAD_CREDENTIALS, code="identifiants", fields={"phone": BAD_CREDENTIALS})
+        return Unauthorized(BAD_CREDENTIALS, code="identifiants", fields={"identifier": BAD_CREDENTIALS})
 
     user.failed_attempts = 0
     user.locked_until = None

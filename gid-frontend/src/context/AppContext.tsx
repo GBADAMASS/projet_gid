@@ -48,7 +48,8 @@ interface AppState {
   authenticated: boolean;
   /** Vrai pendant la vérification du jeton au démarrage. */
   booting: boolean;
-  login: (phone: string, password: string) => Promise<User>;
+  /** Connexion par téléphone (+228…) ou par adresse e-mail. */
+  login: (identifier: string, password: string) => Promise<User>;
   /** Démo (mode dev) : ouvre le compte de démonstration d'un profil. */
   loginAs: (r: Role) => Promise<User>;
   /** Ouvre la session avec un jeton déjà obtenu (fin d'inscription, nouveau mot de passe). */
@@ -163,9 +164,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
     flushOutbox().then((r) => { if (r) refresh(); }).catch(() => {});
   }, [online, user, refresh]);
 
-  const login = useCallback(async (phone: string, password: string) => {
+  const login = useCallback(async (identifier: string, password: string) => {
     const res = await api<{ token?: string; user?: User; twoFactorRequired?: boolean; challengeId?: string;
-      country?: string; channel?: string; devCode?: string | null }>('/auth/login', { body: { phone, password } });
+      country?: string; channel?: string; devCode?: string | null }>('/auth/login', { body: { identifier, password } });
     if (res.twoFactorRequired) {
       throw new TwoFactorChallenge(res.challengeId!, res.country!, res.channel ?? 'sms', res.devCode ?? undefined);
     }

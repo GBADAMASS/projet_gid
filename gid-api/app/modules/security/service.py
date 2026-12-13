@@ -16,7 +16,7 @@ from app.modules.security.models import Agency, Device, Permission, RecycleBinIt
 from app.modules.security.roles import front_role
 from app.modules.security.schemas import RoleCreate, UserCreate, UserUpdate
 
-USER_AUDIT_FIELDS = ["identifier", "phone", "full_name", "status", "agency_id", "two_factor_enabled"]
+USER_AUDIT_FIELDS = ["identifier", "phone", "email", "full_name", "status", "agency_id", "two_factor_enabled"]
 
 
 def user_snapshot(user: User) -> dict[str, Any]:
@@ -29,7 +29,8 @@ def user_snapshot(user: User) -> dict[str, Any]:
 def user_item(user: User) -> dict[str, Any]:
     codes = [r.code for r in user.roles]
     locked = user.locked_until is not None and user.locked_until > datetime.now(UTC)
-    return {"id": user.id, "identifier": user.identifier, "phone": user.phone, "full_name": user.full_name,
+    return {"id": user.id, "identifier": user.identifier, "phone": user.phone, "email": user.email,
+            "full_name": user.full_name,
             "status": user.status, "role": front_role(codes), "roles": codes, "country": user.country_code,
             "agency_id": user.agency_id, "two_factor_enabled": user.two_factor_enabled, "locked": locked,
             "last_login_at": user.last_login_at}
@@ -70,7 +71,8 @@ async def create_user(session: AsyncSession, principal: Principal, data: UserCre
     _guard_escalation(principal, roles)
     await _check_agencies(session, [a for a in [data.agency_id, *data.agency_ids] if a])
     temporary = None if data.password else random_token(9)
-    user = User(identifier=data.identifier.strip().lower(), phone=data.phone, full_name=data.full_name.strip(),
+    user = User(identifier=data.identifier.strip().lower(), phone=data.phone,
+                email=data.email.lower() if data.email else None, full_name=data.full_name.strip(),
                 password_hash=hash_password(data.password or temporary or ""), must_change_password=temporary is not None,
                 country_code=principal.country, agency_id=data.agency_id, two_factor_enabled=data.two_factor_enabled,
                 roles=roles, scopes=[])
@@ -79,7 +81,7 @@ async def create_user(session: AsyncSession, principal: Principal, data: UserCre
     try:
         await session.flush()
     except IntegrityError as exc:
-        raise Conflict("Identifiant ou téléphone déjà utilisé.", fields={"identifier": "Déjà utilisé."}) from exc
+        raise Conflict("Identifiant, téléphone ou e-mail déjà utilisé.", fields={"identifier": "Déjà utilisé."}) from exc
     await audit.record(session, principal.actor, "user.create", "app_user", user.id, after=user_snapshot(user))
     return user, temporary
 
@@ -108,6 +110,8 @@ async def update_user(session: AsyncSession, principal: Principal, user_id: UUID
         value = getattr(data, attr)
         if value is not None:
             setattr(user, attr, value)
+    if "email" in data.model_fields_set:
+        user.email = data.email.lower() if data.email else None
     if data.unlock:
         user.failed_attempts, user.locked_until = 0, None
     if "agency_id" in data.model_fields_set:
@@ -116,7 +120,10 @@ async def update_user(session: AsyncSession, principal: Principal, user_id: UUID
     if data.all_agencies is not None or data.agency_ids is not None:
         await _check_agencies(session, data.agency_ids or [])
         _apply_scopes(user, bool(data.all_agencies), data.agency_ids or [])
-    await session.flush()
+    try:
+        await session.flush()
+    except IntegrityError as exc:
+        raise Conflict("Téléphone ou e-mail déjà utilisé par un autre compte.", fields={"email": "Déjà utilisé."}) from exc
     await audit.record(session, principal.actor, "user.update", "app_user", user.id, before=before,
                        after=user_snapshot(user), reason=data.reason)
     return user

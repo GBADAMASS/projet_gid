@@ -48,6 +48,9 @@ Comptes de démonstration, mot de passe **`password`** :
 | Administrateur pays | +228 90 00 77 88 |
 | Administrateur central | +228 90 00 99 00 |
 
+Connexion par e-mail (onglet « E-mail ») : **`admin@gmail.com` / `password123`** (administrateur central),
+ou `<identifiant>@gid.demo` / `password` pour les comptes ci-dessus (ex. `admin.tg@gid.demo`).
+
 Saisir le numéro **sans** l'indicatif : le champ affiche déjà +228. Les comptes du Niger et du Mali sont listés
 dans [gid-api/README.md](gid-api/README.md).
 

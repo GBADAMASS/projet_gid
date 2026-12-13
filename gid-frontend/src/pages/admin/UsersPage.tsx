@@ -9,7 +9,7 @@ import type { CountryCode } from '@/types/domain';
 
 /** Formats renvoyés par /api/v1 (module 2 · sécurité). */
 type Staff = {
-  id: string; identifier: string; phone: string | null; fullName: string; status: 'active' | 'suspended' | 'deleted';
+  id: string; identifier: string; phone: string | null; email: string | null; fullName: string; status: 'active' | 'suspended' | 'deleted';
   role: string; roles: string[]; country: CountryCode; agencyId: string | null; twoFactorEnabled: boolean; locked: boolean;
   lastLoginAt: string | null;
 };
@@ -33,7 +33,7 @@ export default function UsersPage() {
   const [staff, setStaff] = useState<Staff[]>([]);
   const [roles, setRoles] = useState<RoleOut[]>([]);
   const [perms, setPerms] = useState<PermissionOut[]>([]);
-  const [form, setForm] = useState({ fullName: '', phone: '', role: 'agent', agencyId: '' });
+  const [form, setForm] = useState({ fullName: '', phone: '', email: '', role: 'agent', agencyId: '' });
   const [msg, setMsg] = useState<{ tone: 'success' | 'danger'; text: string }>();
   const [busy, setBusy] = useState(false);
 
@@ -68,12 +68,13 @@ export default function UsersPage() {
     try {
       const phone = `${dial}${form.phone.replace(/\D/g, '')}`;
       const r = await api<{ user: Staff; temporaryPassword: string | null }>('/users', {
-        body: { identifier: phone, phone, fullName: form.fullName, roles: [form.role], agencyId: form.agencyId || null },
+        body: { identifier: phone, phone, email: form.email.trim().toLowerCase() || null, fullName: form.fullName,
+          roles: [form.role], agencyId: form.agencyId || null },
       });
       setMsg({ tone: 'success', text: r.temporaryPassword
         ? `Compte créé pour ${r.user.fullName}. Mot de passe provisoire (affiché une seule fois) : ${r.temporaryPassword}`
         : `Compte créé pour ${r.user.fullName}.` });
-      setForm({ ...form, fullName: '', phone: '' });
+      setForm({ ...form, fullName: '', phone: '', email: '' });
       await load(); await refresh();
     } catch (e) { fail(e); } finally { setBusy(false); }
   };
@@ -92,7 +93,7 @@ export default function UsersPage() {
       <div className="grid gap-5 xl:grid-cols-[1fr_360px]">
         <Card>
           <DataTable rows={staff} rowKey={(u) => u.id} empty="Aucun compte." columns={[
-            { key: 'n', header: 'Nom', render: (u) => <div><p className="font-medium">{u.fullName}</p><p className="text-xs text-ink-subtle num">{u.phone ?? u.identifier}</p></div> },
+            { key: 'n', header: 'Nom', render: (u) => <div><p className="font-medium">{u.fullName}</p><p className="text-xs text-ink-subtle num">{u.phone ?? u.identifier}</p>{u.email && <p className="text-xs text-ink-subtle">{u.email}</p>}</div> },
             { key: 'r', header: 'Rôles', render: (u) => <div className="flex flex-wrap gap-1">{u.roles.map((r) => <Badge key={r} tone="info">{roleLabel(r)}</Badge>)}</div> },
             { key: 'p', header: 'Pays', render: (u) => <span className="flex items-center gap-1.5"><Flag code={u.country} className="h-3 w-[18px]" />{u.country}</span> },
             { key: 'a', header: 'Agence', render: (u) => (u.agencyId && agencyById(u.agencyId)?.name) || '—' },
@@ -112,6 +113,9 @@ export default function UsersPage() {
           <CardBody className="space-y-4">
             <Field label="Nom complet" required><Input value={form.fullName} onChange={(e) => setForm({ ...form, fullName: e.target.value })} /></Field>
             <Field label="Téléphone" required><PhoneInput dialCode={dial} value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} /></Field>
+            <Field label="E-mail" hint="Facultatif : permet aussi de se connecter avec l'adresse e-mail">
+              <Input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="prenom.nom@entreprise.com" autoComplete="off" />
+            </Field>
             <Field label="Rôle" required>
               <Select value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })}>
                 {roles.filter((r) => r.code !== 'client').map((r) => <option key={r.code} value={r.code}>{r.label}</option>)}

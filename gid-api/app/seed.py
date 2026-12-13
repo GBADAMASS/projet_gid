@@ -5,7 +5,7 @@
 """
 from datetime import UTC, datetime
 
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
@@ -88,6 +88,10 @@ AGENCIES = {
 }
 
 # Comptes de démonstration (mot de passe « password ») — mêmes téléphones que l'ancien projet pour le Togo.
+# Connexion aussi par e-mail : <identifiant>@gid.demo (ex. admin.tg@gid.demo). Domaine fictif, développement seulement.
+DEMO_EMAIL_DOMAIN = "gid.demo"
+# Compte administrateur de connexion par e-mail demandé pour le développement (identifiant, e-mail, mot de passe).
+DEV_ADMIN = ("admin", "admin@gmail.com", "password123")
 DEMO_USERS = {
     "TG": [
         ("client.demo", "+22890123456", "Kofi Mensah", ["client"], "LOM-C"),
@@ -201,12 +205,24 @@ async def seed_country(s: AsyncSession, country: str, *, demo: bool) -> None:
     await s.flush()
     password = hash_password("password")
     for identifier, phone, name, role_codes, agency in DEMO_USERS.get(country, []):
-        if (await s.execute(select(User.id).where(User.identifier == identifier))).first():
+        email = f"{identifier}@{DEMO_EMAIL_DOMAIN}"
+        existing = (await s.execute(select(User).where(User.identifier == identifier))).scalar_one_or_none()
+        if existing is not None:
+            if existing.email is None:  # comptes créés avant l'ajout de l'e-mail
+                existing.email = email
             continue
-        user = User(identifier=identifier, phone=phone, full_name=name, password_hash=password, country_code=country,
+        user = User(identifier=identifier, phone=phone, email=email, full_name=name, password_hash=password,
+                    country_code=country,
                     agency_id=agencies[agency].id if agency else None, roles=[roles[r] for r in role_codes],
                     scopes=[] if agency else [UserScope(agency_id=None)])
         s.add(user)
+    if country == "TG":
+        # Administrateur central joignable par e-mail : admin@gmail.com / password123 (développement seulement).
+        identifier, email, secret = DEV_ADMIN
+        if (await s.execute(select(User.id).where(or_(User.identifier == identifier, User.email == email)))).first() is None:
+            s.add(User(identifier=identifier, email=email, phone=None, full_name="Administrateur GID",
+                       password_hash=hash_password(secret), country_code=country, agency_id=None,
+                       roles=[roles["admin_central"]], scopes=[UserScope(agency_id=None)]))
     await s.commit()
 
 

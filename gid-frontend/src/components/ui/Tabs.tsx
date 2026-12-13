@@ -6,7 +6,7 @@ export function Segmented<T extends string>({ options, value, onChange, classNam
   return (
     <div className={cn('inline-flex rounded-lg border border-line bg-surface-muted p-0.5', className)} role="tablist">
       {options.map((o) => (
-        <button key={o.value} role="tab" aria-selected={value === o.value} onClick={() => onChange(o.value)}
+        <button key={o.value} type="button" role="tab" aria-selected={value === o.value} onClick={() => onChange(o.value)}
           className={cn('flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors',
             value === o.value ? 'bg-white text-ink shadow-card' : 'text-ink-muted hover:text-ink')}>
           {o.label}

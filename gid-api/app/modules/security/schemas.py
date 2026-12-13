@@ -2,13 +2,13 @@ from datetime import datetime
 from typing import Any, Literal
 from uuid import UUID
 
-from pydantic import Field, field_validator
+from pydantic import EmailStr, Field, field_validator
 
 from app.core.schemas import Schema
 
 
 class LoginIn(Schema):
-    """Identifiant = téléphone (+228…), e-mail ou identifiant remis par l'administration.
+    """Identifiant = téléphone (+228…), adresse e-mail ou identifiant remis par l'administration.
     `phone` est accepté pour compatibilité avec le front actuel."""
     identifier: str | None = Field(None, max_length=120)
     phone: str | None = Field(None, max_length=30)
@@ -26,6 +26,7 @@ class UserOut(Schema):
     id: UUID
     full_name: str
     phone: str | None
+    email: str | None = None
     identifier: str
     role: str
     roles: list[str]
@@ -91,6 +92,7 @@ class UserListItem(Schema):
     id: UUID
     identifier: str
     phone: str | None
+    email: str | None
     full_name: str
     status: str
     role: str = Field(description="Rôle principal au format du front")
@@ -114,6 +116,7 @@ class AgencyOut(Schema):
 class UserCreate(Schema):
     identifier: str = Field(min_length=3, max_length=120)
     phone: str | None = Field(None, pattern=r"^\+[0-9]{8,15}$")
+    email: EmailStr | None = None
     full_name: str = Field(min_length=2, max_length=160)
     roles: list[str] = Field(min_length=1)
     agency_id: UUID | None = None
@@ -131,6 +134,7 @@ class UserCreated(Schema):
 class UserUpdate(Schema):
     full_name: str | None = Field(None, min_length=2, max_length=160)
     phone: str | None = Field(None, pattern=r"^\+[0-9]{8,15}$")
+    email: EmailStr | None = None
     roles: list[str] | None = None
     agency_id: UUID | None = None
     all_agencies: bool | None = None

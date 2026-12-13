@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { AlertTriangle, ArrowRight, Eye, EyeOff, Lock } from 'lucide-react';
+import { AlertTriangle, ArrowRight, Eye, EyeOff, Lock, Mail } from 'lucide-react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
-import { Field, Flag, Input, Notice, PhoneInput } from '@/components/ui';
+import { Field, Flag, Input, Notice, PhoneInput, Segmented } from '@/components/ui';
 import { AuthCardHeader, AuthLayout } from '@/components/layout/AuthLayout';
 import { ROLE_LABEL } from '@/components/layout/navigation';
 import { useApp } from '@/context/AppContext';
@@ -26,13 +26,25 @@ export const HOME: Record<Role, string> = {
   agent_recouvrement: '/compta/recouvrement',
 };
 
+type Mode = 'phone' | 'email';
+
+// Un seul schéma : la règle du champ « login » dépend du mode choisi (téléphone ou e-mail).
 const schema = z.object({
-  phone: z.string().refine((v) => v.replace(/\D/g, '').length >= 8, 'Numéro de téléphone incomplet'),
+  mode: z.enum(['phone', 'email']),
+  login: z.string(),
   password: z.string().min(1, 'Mot de passe requis'),
+}).superRefine((v, ctx) => {
+  if (v.mode === 'phone' && v.login.replace(/\D/g, '').length < 8) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['login'], message: 'Numéro de téléphone incomplet' });
+  }
+  if (v.mode === 'email' && !z.string().email().safeParse(v.login.trim()).success) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['login'], message: 'Adresse e-mail invalide' });
+  }
 });
 type FormValues = z.infer<typeof schema>;
 
 const REMEMBER_KEY = 'gid.loginPhone';
+const MODE_KEY = 'gid.loginMode';
 
 /**
  * Écran 07 — Connexion unique (tous profils ; le rôle vient du compte).
@@ -49,18 +61,24 @@ export default function LoginPage() {
   const [code, setCode] = useState('');
   const remembered = localStorage.getItem(REMEMBER_KEY) ?? '';
   const [remember, setRemember] = useState(remembered !== '');
+  const [mode, setMode] = useState<Mode>(() => (localStorage.getItem(MODE_KEY) === 'email' ? 'email' : 'phone'));
   const nav = useNavigate();
   const from = (useLocation().state as { from?: string } | null)?.from;
-  const { register, handleSubmit, formState: { errors } } = useForm<FormValues>({
-    resolver: zodResolver(schema), defaultValues: { phone: remembered, password: '' },
+  const { register, handleSubmit, setValue, clearErrors, formState: { errors } } = useForm<FormValues>({
+    resolver: zodResolver(schema), defaultValues: { mode, login: remembered, password: '' },
   });
+  const switchMode = (m: Mode) => {
+    setMode(m); setApiError(undefined); clearErrors();
+    setValue('mode', m);
+    setValue('login', m === (localStorage.getItem(MODE_KEY) ?? 'phone') ? remembered : '');
+  };
 
   const run = async (fn: () => Promise<{ role: Role }>) => {
     setBusy(true); setApiError(undefined);
     try { const u = await fn(); nav(from ?? HOME[u.role], { replace: true }); }
     catch (e) {
       if (e instanceof TwoFactorChallenge) { setChallenge(e); setCode(e.devCode ?? ''); return; }
-      setApiError(e instanceof ApiError ? (e.field('phone') ?? e.field('password') ?? e.field('code') ?? e.message) : 'Erreur inattendue');
+      setApiError(e instanceof ApiError ? (e.field('identifier') ?? e.field('phone') ?? e.field('password') ?? e.field('code') ?? e.message) : 'Erreur inattendue');
     }
     finally { setBusy(false); }
   };
@@ -71,8 +89,10 @@ export default function LoginPage() {
     return digits.length > 8 && digits.startsWith(dial) ? digits.slice(dial.length) : digits;
   };
   const submit = handleSubmit((v) => {
-    if (remember) localStorage.setItem(REMEMBER_KEY, v.phone.trim()); else localStorage.removeItem(REMEMBER_KEY);
-    return run(() => login(`${c.dialCode}${localNumber(v.phone)}`, v.password));
+    if (remember) { localStorage.setItem(REMEMBER_KEY, v.login.trim()); localStorage.setItem(MODE_KEY, mode); }
+    else { localStorage.removeItem(REMEMBER_KEY); localStorage.removeItem(MODE_KEY); }
+    const identifier = mode === 'phone' ? `${c.dialCode}${localNumber(v.login)}` : v.login.trim().toLowerCase();
+    return run(() => login(identifier, v.password));
   });
   const go = (r: Role) => run(() => loginAs(r));
   // Double authentification : le code reçu par SMS (affiché en développement) ouvre la session.
@@ -112,7 +132,7 @@ export default function LoginPage() {
   return (
     <AuthLayout>
       <AuthCardHeader title="Connexion"
-        subtitle="Saisissez votre numéro de téléphone et votre mot de passe. Clients, agents et équipes GID utilisent le même accès." />
+        subtitle="Connectez-vous avec votre numéro de téléphone ou votre adresse e-mail. Clients, agents et équipes GID utilisent le même accès." />
 
       <div className="mt-4 flex justify-center">
         <Link to="/pays" className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1.5 text-xs font-medium hover:border-action">
@@ -127,9 +147,21 @@ export default function LoginPage() {
       )}
 
       <form className="mt-5 space-y-4" onSubmit={submit}>
-        <Field label="Numéro de téléphone" required error={errors.phone?.message}>
-          <PhoneInput dialCode={c.dialCode} placeholder="90 12 34 56" autoComplete="tel" invalid={!!errors.phone} {...register('phone')} />
-        </Field>
+        <Segmented className="grid w-full grid-cols-2" value={mode} onChange={switchMode}
+          options={[{ value: 'phone', label: 'Téléphone' }, { value: 'email', label: 'E-mail' }]} />
+        {mode === 'phone' ? (
+          <Field label="Numéro de téléphone" required error={errors.login?.message}>
+            <PhoneInput key="phone" dialCode={c.dialCode} placeholder="90 12 34 56" autoComplete="tel" inputMode="tel" invalid={!!errors.login} {...register('login')} />
+          </Field>
+        ) : (
+          <Field label="Adresse e-mail" required error={errors.login?.message}>
+            <div className="relative">
+              <Mail size={17} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-subtle" />
+              <Input key="email" type="email" placeholder="prenom.nom@entreprise.com" autoComplete="username" inputMode="email"
+                invalid={!!errors.login} className="pl-10" {...register('login')} />
+            </div>
+          </Field>
+        )}
         <Field label="Mot de passe" required error={apiError ?? errors.password?.message}>
           <div className="relative">
             <Lock size={17} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-subtle" />
@@ -140,7 +172,7 @@ export default function LoginPage() {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 text-sm text-ink-muted">
             <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} className="h-4 w-4 rounded border-line-strong accent-[rgb(var(--brand))]" />
-            Se souvenir de mon numéro
+            Se souvenir de mon identifiant
           </label>
           <Link to="/mot-de-passe-oublie" className="text-sm font-semibold text-brand hover:underline">Mot de passe oublié</Link>
         </div>

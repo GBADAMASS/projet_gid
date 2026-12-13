@@ -51,6 +51,11 @@ Commandes utiles (`docker compose run --rm api python -m app.cli …`) :
 
 Le magasinier, le régisseur et le caissier du Togo sont dans [`app/seed.py`](app/seed.py).
 
+**Connexion par e-mail** : chaque compte de démonstration a aussi l'adresse `<identifiant>@gid.demo`
+(ex. `admin.tg@gid.demo`, `comptable.ne@gid.demo`), avec le mot de passe `password`.
+Compte administrateur par e-mail : **`admin@gmail.com` / `password123`** (administrateur central, Togo).
+Ces comptes ne sont créés qu'en développement (`APP_ENV=development`).
+
 La double authentification est désactivée en développement (`ENFORCE_2FA=false`). Avec `NOTIFY_DRIVER=log`,
 le code est renvoyé dans la réponse (`devCode`) et pré-rempli par l'écran de connexion.
 
