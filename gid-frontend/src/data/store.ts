@@ -82,6 +82,25 @@ export function hydrate(b: Bootstrap) {
   Object.assign(CASH_SUMMARY, b.cashSummary);
 }
 
+/** Vue consolidée : assemble les données de chaque pays (une base par pays côté serveur). */
+export function mergeBootstraps(parts: [CountryCode, Bootstrap][]): Bootstrap {
+  const all = <K extends keyof Bootstrap>(k: K) => parts.flatMap(([, b]) => (b[k] as unknown[]) ?? []) as Bootstrap[K];
+  const months = new Map<string, { month: string; TG: number; NE: number; ML: number }>();
+  parts.forEach(([code, b]) => (b.monthlyRevenue ?? []).forEach((m) => {
+    const row = months.get(m.month) ?? { month: m.month, TG: 0, NE: 0, ML: 0 };
+    row[code] = m[code];
+    months.set(m.month, row);
+  }));
+  const cash = { ...CASH_SUMMARY };
+  parts.forEach(([code, b]) => { if (b.cashSummary?.[code]) cash[code] = b.cashSummary[code]; });
+  return {
+    categories: parts[0]?.[1].categories ?? [], products: parts[0]?.[1].products ?? [],
+    agencies: all('agencies'), agents: all('agents'), clients: all('clients'), operations: all('operations'),
+    visits: all('visits'), alerts: all('alerts'), audit: all('audit'), notifications: all('notifications'),
+    monthlyRevenue: [...months.values()], cashSummary: cash,
+  };
+}
+
 /** Vide toutes les données privées (déconnexion). Le catalogue reste. */
 export function clearPrivate() {
   [AGENCIES, AGENTS, CLIENTS, OPERATIONS, VISITS, ALERTS, AUDIT, NOTIFICATIONS, MONTHLY_REVENUE].forEach((a) => a.splice(0));

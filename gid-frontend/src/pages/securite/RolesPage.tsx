@@ -1,6 +1,7 @@
 import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
 import { Lock, Plus, Save, ShieldAlert, Undo2 } from 'lucide-react';
 import { Badge, Button, Card, CardBody, CardHeader, Field, Input, Notice, PageHeader } from '@/components/ui';
+import { useApp } from '@/context/AppContext';
 import { ApiError, api } from '@/lib/api';
 import { cn } from '@/lib/cn';
 import { ACTIONS, MODULE_LABEL, type PermissionOut, type RoleOut } from '@/lib/security-api';
@@ -9,6 +10,7 @@ type Screen = { screen: string; module: string; label: string };
 
 /** Rôles et matrice de droits écran × action (SEC-01, SEC-02). Le serveur refuse toute élévation de privilèges. */
 export default function RolesPage() {
+  const { dataVersion } = useApp();
   const [roles, setRoles] = useState<RoleOut[]>([]);
   const [perms, setPerms] = useState<PermissionOut[]>([]);
   const [selectedId, setSelectedId] = useState<number>();
@@ -23,7 +25,8 @@ export default function RolesPage() {
     setRoles(r); setPerms(p);
     return r;
   }, []);
-  useEffect(() => { load().then((r) => setSelectedId((id) => id ?? r[0]?.id)).catch(() => {}); }, [load]);
+  // Rechargé au changement de pays (les rôles sont propres à chaque base pays).
+  useEffect(() => { load().then((r) => setSelectedId((id) => (r.some((x) => x.id === id) ? id : r[0]?.id))).catch(() => {}); }, [load, dataVersion]);
 
   const role = roles.find((r) => r.id === selectedId);
   useEffect(() => { setDraft(new Set(role?.permissions ?? [])); setReason(''); }, [role]);

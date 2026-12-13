@@ -77,7 +77,13 @@ export function deviceId(): string {
   return id;
 }
 
-export async function api<T>(path: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
+/** Pays dont un compte de groupe (administrateur central, direction) consulte les données (en-tête X-Country).
+ *  null : pays du compte. Le serveur refuse tout autre pays aux comptes rattachés à un seul pays. */
+let countryOverride: string | null = null;
+export function setCountryOverride(code: string | null) { countryOverride = code; }
+
+export async function api<T>(path: string, init: { method?: string; body?: unknown; country?: string } = {}): Promise<T> {
+  const targetCountry = init.country ?? countryOverride;
   const token = tokenStore.get();
   let res: Response;
   try {
@@ -86,6 +92,7 @@ export async function api<T>(path: string, init: { method?: string; body?: unkno
       headers: {
         Accept: 'application/json',
         'X-Device-Id': deviceId(),
+        ...(targetCountry ? { 'X-Country': targetCountry } : {}),
         ...(init.body ? { 'Content-Type': 'application/json' } : {}),
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
@@ -236,7 +243,8 @@ export const moduleLApi = {
 export async function apiDownload(path: string, filename: string): Promise<void> {
   const token = tokenStore.get();
   const res = await fetch(`${BASE}${path}`, {
-    headers: { 'X-Device-Id': deviceId(), ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+    headers: { 'X-Device-Id': deviceId(), ...(countryOverride ? { 'X-Country': countryOverride } : {}),
+      ...(token ? { Authorization: `Bearer ${token}` } : {}) },
   }).catch(() => { throw new ApiError(0, 'Serveur injoignable. Vérifiez votre connexion.'); });
   if (!res.ok) {
     const data = await res.json().catch(() => ({}));

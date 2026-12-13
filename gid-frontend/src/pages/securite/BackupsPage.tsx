@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { CheckCircle2, DatabaseBackup, Loader2, RefreshCw, ShieldCheck, XCircle } from 'lucide-react';
 import { Badge, Button, Card, CardHeader, DataTable, Kpi, Notice, PageHeader } from '@/components/ui';
+import { useApp } from '@/context/AppContext';
 import { ApiError, api } from '@/lib/api';
 import { dateTime } from '@/lib/format';
 import { formatBytes, type BackupOut } from '@/lib/security-api';
@@ -21,6 +22,7 @@ const duration = (b: BackupOut) => {
 
 /** Écran 48 — Sauvegardes (SEC-08) : pg_dump chaque nuit, restauration de contrôle dans une base temporaire. */
 export default function BackupsPage() {
+  const { dataVersion } = useApp();
   const [rows, setRows] = useState<BackupOut[]>([]);
   const [policy, setPolicy] = useState<Policy>();
   const [msg, setMsg] = useState<{ tone: 'success' | 'danger' | 'info'; text: string }>();
@@ -32,7 +34,7 @@ export default function BackupsPage() {
     load().catch((e) => setMsg({ tone: 'danger', text: e instanceof ApiError ? e.message : 'Chargement impossible.' }));
     api<Policy>('/admin/backups/policy').then(setPolicy).catch(() => {});
     return () => window.clearInterval(poll.current);
-  }, [load]);
+  }, [load, dataVersion]);
 
   // Tant qu'une sauvegarde tourne, on rafraîchit toutes les 3 secondes.
   const running = rows.some((b) => b.status === 'running');

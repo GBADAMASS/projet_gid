@@ -1,4 +1,4 @@
-import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Check, KeyRound, Minus, UserPlus } from 'lucide-react';
 import { Badge, Button, Card, CardBody, CardHeader, DataTable, Field, Flag, Input, Notice, PageHeader, PhoneInput, Select } from '@/components/ui';
 import { useApp } from '@/context/AppContext';
@@ -29,7 +29,7 @@ const MATRIX_ROLES = ['admin', 'direction', 'comptable', 'superviseur', 'auditeu
 
 /** Écran 44 — Utilisateurs, rôles et niveaux d'accès. Les droits sont appliqués côté serveur (écran × action). */
 export default function UsersPage() {
-  const { user: me, country, refresh } = useApp();
+  const { user: me, scope, refresh, dataVersion } = useApp();
   const [staff, setStaff] = useState<Staff[]>([]);
   const [roles, setRoles] = useState<RoleOut[]>([]);
   const [perms, setPerms] = useState<PermissionOut[]>([]);
@@ -37,15 +37,21 @@ export default function UsersPage() {
   const [msg, setMsg] = useState<{ tone: 'success' | 'danger'; text: string }>();
   const [busy, setBusy] = useState(false);
 
-  const load = useCallback(() => api<{ items: Staff[] }>('/users?size=200').then((r) => setStaff(r.items)).catch(() => {}), []);
+  // Seule la dernière réponse compte : au changement de pays, une réponse lente de l'ancien pays est ignorée.
+  const seq = useRef(0);
+  const load = useCallback(() => {
+    const n = ++seq.current;
+    return api<{ items: Staff[] }>('/users?size=200').then((r) => { if (n === seq.current) setStaff(r.items); }).catch(() => {});
+  }, []);
+  // Rechargé aussi quand l'administrateur central change de pays (dataVersion).
   useEffect(() => {
     load();
     api<RoleOut[]>('/roles').then(setRoles).catch(() => {});
     api<PermissionOut[]>('/permissions').then(setPerms).catch(() => {});
-  }, [load]);
+  }, [load, dataVersion]);
 
   const roleLabel = (code: string) => roles.find((r) => r.code === code)?.label ?? code;
-  const dial = countryOf(me.country ?? country).dialCode;
+  const dial = countryOf(scope === 'ALL' ? me.country : scope).dialCode;
   const agencies = AGENCIES;
   const fail = (e: unknown) => setMsg({ tone: 'danger', text: e instanceof ApiError ? e.message : 'Erreur inattendue' });
 

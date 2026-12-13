@@ -1,6 +1,7 @@
 import { Fragment, useCallback, useEffect, useState } from 'react';
 import { ChevronLeft, ChevronRight, Download, Lock, ShieldCheck, ShieldX } from 'lucide-react';
 import { Badge, Button, Card, Field, Input, Notice, PageHeader, Select } from '@/components/ui';
+import { useApp } from '@/context/AppContext';
 import { ApiError, api, apiDownload } from '@/lib/api';
 import { cn } from '@/lib/cn';
 import { dateTime } from '@/lib/format';
@@ -44,6 +45,7 @@ function Diff({ e }: { e: AuditOut }) {
 
 /** Écran 47 — Journal d'audit (SEC-06) : chaîné, non modifiable, vérifiable et exportable. */
 export default function AuditPage() {
+  const { dataVersion } = useApp();
   const [data, setData] = useState<Page<AuditOut>>();
   const [page, setPage] = useState(1);
   const [family, setFamily] = useState('');
@@ -65,8 +67,8 @@ export default function AuditPage() {
   useEffect(() => {
     api<Page<AuditOut>>(`/audit?${query({ page: String(page), size: String(SIZE) })}`)
       .then(setData).catch((e) => setMsg(e instanceof ApiError ? e.message : 'Chargement impossible.'));
-  }, [query, page]);
-  useEffect(() => { setPage(1); }, [family, since, until]);
+  }, [query, page, dataVersion]);
+  useEffect(() => { setPage(1); setChain(undefined); }, [family, since, until, dataVersion]);
 
   const verify = async () => {
     setBusy(true);

@@ -9,7 +9,7 @@
 Le pays vient du jeton, jamais d'un paramètre de la requête : aucun accès croisé possible.
 """
 from collections.abc import AsyncIterator, Callable, Coroutine
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
 from typing import Annotated, Any
 from uuid import UUID
@@ -20,7 +20,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.audit import Actor
 from app.core.config import get_settings
-from app.core.errors import Forbidden, Locked, Unauthorized
+from app.core.errors import Forbidden, Locked, NotFound, Unauthorized
 from app.core.security import decode_access_token
 from app.db.session import databases
 
@@ -103,12 +103,38 @@ async def load_principal(session: AsyncSession, claims: dict[str, Any], *, devic
     )
 
 
-async def get_ctx(request: Request, x_device_id: DeviceHeader = None) -> AsyncIterator[Ctx]:
+CountryHeader = Annotated[str | None, Header(alias="X-Country", min_length=2, max_length=2)]
+
+# Rôles autorisés à travailler sur la base d'un autre pays (en-tête X-Country) : groupe, pas pays.
+CROSS_COUNTRY_ROLES = {"admin_central", "direction"}
+# Routes toujours servies par la base d'origine du compte (le compte n'existe que là).
+HOME_ONLY_PREFIXES = ("/api/v1/auth", "/api/v1/devices/register")
+
+
+async def get_ctx(request: Request, x_device_id: DeviceHeader = None,
+                  x_country: CountryHeader = None) -> AsyncIterator[Ctx]:
+    """Session de la base du pays. Le pays vient du jeton ; un compte de groupe (administrateur central,
+    direction) peut viser un autre pays avec X-Country : ses droits restent ceux de son compte, son
+    périmètre devient tout le pays visé, et ses actions sont journalisées dans la base de ce pays."""
     claims = decode_access_token(_bearer(request))
-    async with databases.session(claims["cty"]) as session:
+    home = claims["cty"]
+    target = (x_country or home).upper()
+    if request.url.path.startswith(HOME_ONLY_PREFIXES):
+        target = home
+    async with databases.session(home) as session:
         principal = await load_principal(session, claims, device_id=x_device_id,
                                          ip=request.client.host if request.client else None)
-        yield Ctx(principal, session)
+        if target == home:
+            yield Ctx(principal, session)
+            return
+        if target not in databases.countries():
+            raise NotFound("Pays inconnu.", fields={"country": target})
+        if not CROSS_COUNTRY_ROLES & set(principal.roles):
+            raise Forbidden("Votre compte est limité aux données de votre pays.", code="pays_interdit")
+        await session.commit()  # dernière activité de l'appareil
+    visiting = replace(principal, country=target, agency_id=None, all_agencies=True, agency_ids=set())
+    async with databases.session(target) as session:
+        yield Ctx(visiting, session)
 
 
 def require(screen: str, action: str = "view") -> Callable[..., Coroutine[Any, Any, Ctx]]:

@@ -1,20 +1,21 @@
 import { useEffect, useRef, useState } from 'react';
 import { Check, ChevronDown, Globe2, Lock } from 'lucide-react';
 import { Flag } from '@/components/ui';
-import { CAN_CONSOLIDATE, useApp } from '@/context/AppContext';
+import { canSwitchCountry, useApp } from '@/context/AppContext';
 import { COUNTRIES } from '@/data/store';
 import { cn } from '@/lib/cn';
 import type { CountryScope } from '@/types/domain';
 
 /**
  * Sélecteur de périmètre du back-office.
- * Direction / admin : Togo, Niger, Mali ou Consolidé. Autres profils : pays verrouillé.
+ * Administrateur central / direction : Togo, Niger, Mali ou Consolidé — les données sont rechargées depuis
+ * la base du pays choisi. Autres profils (dont l'administrateur d'un pays) : pays verrouillé.
  */
 export function ScopeSwitcher() {
   const { user, scope, setScope } = useApp();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
-  const allowed = CAN_CONSOLIDATE.includes(user.role);
+  const allowed = canSwitchCountry(user);
 
   useEffect(() => {
     const h = (e: MouseEvent) => { if (!ref.current?.contains(e.target as Node)) setOpen(false); };

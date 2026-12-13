@@ -1,8 +1,8 @@
 import { syncTheme } from '@/lib/theme';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { CountryCode, CountryScope, Role, User } from '@/types/domain';
-import { api, setUnauthorizedHandler, tokenStore, TwoFactorChallenge } from '@/lib/api';
-import { OPERATIONS, clearPrivate, hydrate, hydrateCatalog, type Bootstrap, type Catalog } from '@/data/store';
+import { api, setCountryOverride, setUnauthorizedHandler, tokenStore, TwoFactorChallenge } from '@/lib/api';
+import { COUNTRIES, OPERATIONS, clearPrivate, hydrate, hydrateCatalog, mergeBootstraps, type Bootstrap, type Catalog } from '@/data/store';
 import { flushOutbox, localOperations } from '@/data/outbox';
 
 // Mode démo : données mockées pour visualisation sans backend
@@ -39,6 +39,11 @@ export const DEMO_PASSWORD = 'password';
 
 /** Seuls ces profils peuvent voir la vue consolidée et changer de pays. */
 export const CAN_CONSOLIDATE: Role[] = ['direction', 'admin'];
+
+/** Comptes de groupe (administrateur central, direction) : peuvent consulter un autre pays ou les trois.
+ *  L'administrateur d'un pays reste sur son pays (le serveur le refuse de toute façon). */
+export const canSwitchCountry = (u: User | null | undefined) =>
+  !!u && (u.roles ? u.roles.some((r) => r === 'admin_central' || r === 'direction') : u.role === 'direction');
 
 const GUEST = (country: CountryCode): User => ({ id: '', fullName: 'Invité', phone: '', role: 'client', country });
 
@@ -80,10 +85,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [online, setOnline] = useState<boolean>(typeof navigator === 'undefined' ? true : navigator.onLine);
   const userRef = useRef<User | null>(null);
   userRef.current = user;
+  const scopeRef = useRef<CountryScope>(scope);
+  scopeRef.current = scope;
 
   useEffect(() => { localStorage.setItem('gid.country', country); }, [country]);
-  // Couleurs de l'interface publiées pour le pays (Paramètres › Apparence).
-  useEffect(() => { void syncTheme(country); }, [country]);
+  // Pays affiché : celui choisi dans le sélecteur, sinon celui du compte (vue consolidée : pays du compte).
+  const viewCountry: CountryCode = scope === 'ALL' ? (user?.country ?? country) : scope;
+  // Couleurs de l'interface publiées pour le pays affiché (Paramètres › Apparence).
+  useEffect(() => { void syncTheme(viewCountry); }, [viewCountry]);
 
   useEffect(() => {
     const on = () => setOnline(true);
@@ -117,8 +126,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
       bump();
       return;
     }
-    const data = await api<Bootstrap>('/bootstrap');
-    hydrate(data);
+    const sc = scopeRef.current;
+    if (sc === 'ALL' && canSwitchCountry(u)) {
+      // Vue consolidée : une base par pays côté serveur, assemblées ici.
+      const parts = await Promise.all(COUNTRIES.map(async (c) =>
+        [c.code, await api<Bootstrap>('/bootstrap', { country: c.code })] as [CountryCode, Bootstrap]));
+      hydrate(mergeBootstraps(parts));
+    } else {
+      hydrate(await api<Bootstrap>('/bootstrap'));
+    }
     if (u.role === 'agent') OPERATIONS.unshift(...localOperations(u));
     bump();
   }, []);
@@ -134,6 +150,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const resetSession = useCallback(() => {
     tokenStore.clear();
+    setCountryOverride(null);
     userRef.current = null;
     setUser(null);
     clearPrivate();
@@ -205,8 +222,17 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   // Un profil non habilité ne peut jamais rester en vue consolidée ni sur un autre pays.
   useEffect(() => {
-    if (user && !CAN_CONSOLIDATE.includes(user.role)) setScope(user.country);
+    if (user && !canSwitchCountry(user) && scope !== user.country) setScope(user.country);
   }, [user, scope]);
+
+  // Changement de pays : toutes les requêtes visent la base du pays choisi, puis les données sont rechargées.
+  const firstScope = useRef(true);
+  useEffect(() => {
+    if (!user) { setCountryOverride(null); return; }
+    setCountryOverride(canSwitchCountry(user) && scope !== 'ALL' && scope !== user.country ? scope : null);
+    if (firstScope.current) { firstScope.current = false; return; }
+    void refresh();
+  }, [scope, user, refresh]);
 
   const value = useMemo<AppState>(() => ({
     user: user ?? GUEST(country),

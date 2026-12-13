@@ -28,7 +28,8 @@ function Swatches({ colors, className }: { colors: ThemeColors; className?: stri
 
 /** Paramètres › Apparence : palettes ou couleurs libres, en aperçu immédiat, puis enregistrées pour le pays. */
 export function AppearanceSettings() {
-  const { country } = useApp();
+  const { scope, user } = useApp();
+  const country = scope === 'ALL' ? user.country : scope;
   const [theme, setTheme] = useState<ThemeColors>(loadTheme);
   const [drafts, setDrafts] = useState<Partial<Record<keyof ThemeColors, string>>>({});
   const [busy, setBusy] = useState(false);

@@ -284,3 +284,29 @@ async def test_dev_admin_logs_in_by_email(client):
     r = await client.post(f"{API}/auth/login", json={"identifier": "admin@gmail.com", "password": "password123"})
     assert r.status_code == 200, r.text
     assert r.json()["user"]["roles"] == ["admin_central"]
+
+
+# ── Changement de pays (en-tête X-Country) ─────────────────────────────────────────────
+
+async def test_group_admin_switches_country_and_data_follow(client, headers):
+    central = await headers("admin_central")
+    ne = {**central, "X-Country": "NE"}
+    boot = (await client.get(f"{API}/bootstrap", headers=ne)).json()
+    assert boot["country"] == "NE"
+    ne_agencies = (await client.get(f"{API}/agencies", headers=ne)).json()
+    assert ne_agencies and all(a["country"] == "NE" for a in ne_agencies)
+    tg_agencies = (await client.get(f"{API}/agencies", headers=central)).json()
+    assert {a["id"] for a in ne_agencies}.isdisjoint({a["id"] for a in tg_agencies})
+    users = (await client.get(f"{API}/users", headers=ne, params={"size": 500})).json()["items"]
+    assert users and all(u["country"] == "NE" for u in users)
+    # Le compte reste celui du Togo pour /auth (il n'existe que dans sa base).
+    me = await client.get(f"{API}/auth/me", headers=ne)
+    assert me.status_code == 200 and me.json()["user"]["country"] == "TG"
+    assert (await client.get(f"{API}/agencies", headers={**central, "X-Country": "ZZ"})).status_code == 404
+
+
+async def test_country_admin_cannot_switch_country(client, headers):
+    r = await client.get(f"{API}/bootstrap", headers={**await headers("admin"), "X-Country": "NE"})
+    assert r.status_code == 403 and r.json()["code"] == "pays_interdit"
+    # Même pays que le sien : accepté.
+    assert (await client.get(f"{API}/bootstrap", headers={**await headers("admin"), "X-Country": "TG"})).status_code == 200

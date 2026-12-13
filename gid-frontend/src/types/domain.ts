@@ -19,6 +19,9 @@ export interface User {
   fullName: string;
   phone: string;
   role: Role;
+  /** Rôles détaillés du serveur (ex. admin_central), pour les droits de groupe. */
+  roles?: string[];
+  email?: string | null;
   country: CountryCode;
   agencyId?: string;
 }

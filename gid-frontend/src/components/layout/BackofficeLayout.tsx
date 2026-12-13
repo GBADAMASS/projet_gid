@@ -37,7 +37,7 @@ const longDate = () => new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 
 
 /** Portail web d'administration (comptabilité, supervision, direction, admin) — section A. */
 export function BackofficeLayout() {
-  const { user, logout, country } = useApp();
+  const { user, logout, scope } = useApp();
   const { pathname } = useLocation();
   const nav = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -78,7 +78,7 @@ export function BackofficeLayout() {
         <LogoMark className="h-11 w-11" />
         {!compact && (
           <div className="min-w-0 flex-1 leading-tight">
-            <p className="truncate text-base font-bold text-brand">GID · {countryOf(country).name}</p>
+            <p className="truncate text-base font-bold text-brand">GID · {scope === 'ALL' ? 'Consolidé' : countryOf(scope).name}</p>
             <p className="mt-0.5 flex items-center gap-1.5 truncate text-xs text-ink-muted">
               <span className="h-2 w-2 shrink-0 rounded-full bg-success" />Exercice {new Date().getFullYear()} en cours
             </p>

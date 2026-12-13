@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Eraser, Lock, LockOpen, Smartphone } from 'lucide-react';
 import { Badge, Button, Card, DataTable, Kpi, Notice, PageHeader, Segmented } from '@/components/ui';
+import { useApp } from '@/context/AppContext';
 import { ApiError, api, askReason } from '@/lib/api';
 import { dateTime } from '@/lib/format';
 import type { DeviceOut, Page } from '@/lib/security-api';
@@ -15,12 +16,13 @@ const STATUS = {
 
 /** Appareils enregistrés (SEC-05) : verrouillage et effacement à distance, avec motif journalisé. */
 export default function DevicesPage() {
+  const { dataVersion } = useApp();
   const [rows, setRows] = useState<DeviceOut[]>([]);
   const [filter, setFilter] = useState<Filter>('all');
   const [msg, setMsg] = useState<{ tone: 'success' | 'danger'; text: string }>();
 
   const load = useCallback(() => api<Page<DeviceOut>>('/devices?size=500').then((r) => setRows(r.items)).catch((e) => setMsg({ tone: 'danger', text: e instanceof ApiError ? e.message : 'Chargement impossible.' })), []);
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => { load(); }, [load, dataVersion]);
 
   const act = async (d: DeviceOut, action: 'lock' | 'unlock' | 'wipe') => {
     const verb = { lock: 'Verrouiller', unlock: 'Déverrouiller', wipe: 'Effacer à distance' }[action];
