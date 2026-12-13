@@ -135,7 +135,7 @@ export default function LoginPage() {
         subtitle="Connectez-vous avec votre numéro de téléphone ou votre adresse e-mail. Clients, agents et équipes GID utilisent le même accès." />
 
       <div className="mt-4 flex justify-center">
-        <Link to="/pays" className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1.5 text-xs font-medium hover:border-action">
+        <Link to="/pays?suite=connexion" className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1.5 text-xs font-medium hover:border-action">
           <Flag code={country} className="h-3 w-[18px]" />{c.name} · <span className="text-action">Changer de pays</span>
         </Link>
       </div>

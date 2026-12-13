@@ -64,6 +64,9 @@ interface AppState {
   refresh: () => Promise<void>;
   /** Incrémenté à chaque chargement de données. */
   dataVersion: number;
+  /** Message après connexion si le pays choisi n'est pas celui du compte. */
+  countryNotice?: string;
+  dismissCountryNotice: () => void;
   /** Pays choisi au premier lancement (client) ou pays de rattachement. */
   country: CountryCode;
   setCountry: (c: CountryCode) => void;
@@ -87,6 +90,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
   userRef.current = user;
   const scopeRef = useRef<CountryScope>(scope);
   scopeRef.current = scope;
+  const countryRef = useRef<CountryCode>(country);
+  countryRef.current = country;
+  // Message affiché après connexion quand le pays choisi n'est pas celui du compte (compte rattaché à un pays).
+  const [countryNotice, setCountryNotice] = useState<string>();
 
   useEffect(() => { localStorage.setItem('gid.country', country); }, [country]);
   // Pays affiché : celui choisi dans le sélecteur, sinon celui du compte (vue consolidée : pays du compte).
@@ -140,17 +147,28 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const startSession = useCallback(async (u: User) => {
-    // Données chargées avant d'afficher les écrans protégés.
+    // Pays choisi sur l'écran de connexion : un compte de groupe (administrateur central, direction) y entre
+    // directement ; un compte rattaché à un pays reste sur le sien, avec un message.
+    const chosen = countryRef.current;
+    const target: CountryCode = canSwitchCountry(u) ? chosen : u.country;
+    setCountryNotice(!canSwitchCountry(u) && chosen !== u.country
+      ? `Ce compte est rattaché au ${COUNTRIES.find((c) => c.code === u.country)?.name ?? u.country} : seules ses données sont accessibles. `
+        + "Pour consulter un autre pays, connectez-vous avec un compte d'administrateur central ou de direction."
+      : undefined);
+    setCountryOverride(target !== u.country ? target : null);
     userRef.current = u;
+    scopeRef.current = target;
+    // Données chargées avant d'afficher les écrans protégés.
     await refresh();
     setUser(u);
-    setCountry(u.country);
-    setScope(u.country);
+    setCountry(target);
+    setScope(target);
   }, [refresh]);
 
   const resetSession = useCallback(() => {
     tokenStore.clear();
     setCountryOverride(null);
+    setCountryNotice(undefined);
     userRef.current = null;
     setUser(null);
     clearPrivate();
@@ -238,8 +256,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     user: user ?? GUEST(country),
     authenticated: !!user,
     booting, login, loginAs, loginWithToken, logout, refresh, dataVersion,
-    country, setCountry, scope, setScope, online, setOnline,
-  }), [user, booting, login, loginAs, loginWithToken, logout, refresh, dataVersion, country, scope, online]);
+    country, setCountry, scope, setScope, online, setOnline, countryNotice, dismissCountryNotice: () => setCountryNotice(undefined),
+  }), [user, booting, login, loginAs, loginWithToken, logout, refresh, dataVersion, country, scope, online, countryNotice]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

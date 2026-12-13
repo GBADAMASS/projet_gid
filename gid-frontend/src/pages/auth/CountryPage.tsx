@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { CheckCircle2, Circle } from 'lucide-react';
 import { Button, Flag, Stepper } from '@/components/ui';
 import { AuthLayout } from '@/components/layout/AuthLayout';
@@ -10,10 +10,12 @@ import { cn } from '@/lib/cn';
 export default function CountryPage() {
   const { country, setCountry } = useApp();
   const nav = useNavigate();
+  // Venu de l'écran de connexion (« Changer de pays ») : on y retourne ; sinon, parcours d'inscription.
+  const toLogin = useSearchParams()[0].get('suite') === 'connexion';
   return (
     <AuthLayout headline="Une seule application pour le Togo, le Niger et le Mali">
-      <Stepper step={1} total={4} />
-      <p className="mt-6 text-xs font-medium uppercase tracking-wide text-action">Étape 1 · Votre pays</p>
+      {!toLogin && <Stepper step={1} total={4} />}
+      <p className="mt-6 text-xs font-medium uppercase tracking-wide text-action">{toLogin ? 'Connexion · Votre pays' : 'Étape 1 · Votre pays'}</p>
       <h1 className="mt-1 text-2xl font-semibold">Bienvenue sur GID</h1>
       <p className="mt-1 text-sm text-ink-muted">Choisissez votre pays : catalogue, prix et agences en dépendent.</p>
       <div className="mt-6 space-y-3" role="radiogroup">
@@ -33,7 +35,9 @@ export default function CountryPage() {
           );
         })}
       </div>
-      <Button size="lg" block className="mt-6" onClick={() => nav('/inscription')}>Continuer</Button>
+      <Button size="lg" block className="mt-6" onClick={() => nav(toLogin ? '/connexion' : '/inscription')}>
+        {toLogin ? 'Revenir à la connexion' : 'Continuer'}
+      </Button>
       <p className="mt-4 text-center text-xs text-ink-subtle">Vous pourrez changer de pays plus tard dans votre profil.</p>
     </AuthLayout>
   );

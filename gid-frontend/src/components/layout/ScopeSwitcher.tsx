@@ -27,7 +27,7 @@ export function ScopeSwitcher() {
 
   if (!allowed) {
     return (
-      <span className="inline-flex h-9 items-center gap-2 rounded-lg border border-line bg-white px-3 text-xs font-medium text-ink" title="Votre compte est rattaché à ce pays">
+      <span className="inline-flex h-9 items-center gap-2 rounded-lg border border-line bg-white px-3 text-xs font-medium text-ink" title="Compte rattaché à ce pays : seul un administrateur central ou la direction peut consulter les autres pays">
         {scope !== 'ALL' && <Flag code={scope} />}{label(scope)}<Lock size={12} className="text-ink-subtle" />
       </span>
     );

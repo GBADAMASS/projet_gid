@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
 import { countryOf } from '@/data/store';
+import { Notice } from '@/components/ui';
 import { cn } from '@/lib/cn';
 import { initials } from '@/lib/format';
 import { LogoMark } from './Logo';
@@ -37,7 +38,7 @@ const longDate = () => new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 
 
 /** Portail web d'administration (comptabilité, supervision, direction, admin) — section A. */
 export function BackofficeLayout() {
-  const { user, logout, scope } = useApp();
+  const { user, logout, scope, countryNotice, dismissCountryNotice } = useApp();
   const { pathname } = useLocation();
   const nav = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -192,7 +193,14 @@ export function BackofficeLayout() {
             <StockAlertsBell />
           </div>
         </header>
-        <main className="mx-auto w-full max-w-[1400px] flex-1 px-4 py-6 lg:px-8 lg:py-8"><Outlet /></main>
+        <main className="mx-auto w-full max-w-[1400px] flex-1 px-4 py-6 lg:px-8 lg:py-8">
+          {countryNotice && (
+            <Notice tone="warning" className="mb-5" action={<button type="button" onClick={dismissCountryNotice} className="text-sm font-semibold hover:underline">Compris</button>}>
+              {countryNotice}
+            </Notice>
+          )}
+          <Outlet />
+        </main>
       </div>
     </div>
   );
