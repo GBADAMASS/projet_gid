@@ -54,6 +54,9 @@ class Settings(BaseSettings):
 
     cors_origins: str = "http://localhost:5173"
     backup_dir: str = "/srv/backups"
+    # Module BLK : « mock » = réseau simulé déterministe (dev) · autre valeur = réseau privé du pays
+    blockchain_driver: str = "mock"
+    blockchain_url: str = ""
     backup_retention_days: int = 30   # au-delà, les fichiers sont supprimés…
     backup_keep_min: int = 3          # …sauf les N plus récents de chaque base, quoi qu'il arrive
 
