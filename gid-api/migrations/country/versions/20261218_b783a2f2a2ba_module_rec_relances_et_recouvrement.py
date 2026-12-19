@@ -46,7 +46,6 @@ def upgrade() -> None:
     sa.Column('updated_at', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=False),
     sa.CheckConstraint("statut IN ('ouvert', 'promesse', 'reechelonne', 'solde', 'contentieux')", name=op.f('ck_overdue_case_overdue_status')),
     sa.PrimaryKeyConstraint('id', name=op.f('pk_overdue_case')),
-    sa.UniqueConstraint('installment_id', name='overdue_case_unique'),
     sa.UniqueConstraint('installment_id', name=op.f('uq_overdue_case_installment_id'))
     )
     op.create_table('penalty',

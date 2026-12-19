@@ -51,7 +51,8 @@ def upgrade() -> None:
     sa.CheckConstraint("status IN ('declared', 'validated', 'rejected')", name=op.f('ck_payment_payment_status')),
     sa.ForeignKeyConstraint(['client_id'], ['app_user.id'], name=op.f('fk_payment_client_id_app_user')),
     sa.ForeignKeyConstraint(['commercial_id'], ['app_user.id'], name=op.f('fk_payment_commercial_id_app_user')),
-    sa.PrimaryKeyConstraint('id', name=op.f('pk_payment'))
+    sa.PrimaryKeyConstraint('id', name=op.f('pk_payment')),
+    sa.UniqueConstraint('receipt_number', name=op.f('uq_payment_receipt_number'))
     )
     op.create_table('mobile_money_txn',
     sa.Column('payment_id', sa.Uuid(), nullable=False),
@@ -90,7 +91,8 @@ def upgrade() -> None:
     sa.Column('created_at', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=False),
     sa.Column('updated_at', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=False),
     sa.ForeignKeyConstraint(['payment_id'], ['payment.id'], name=op.f('fk_receipt_payment_id_payment'), ondelete='CASCADE'),
-    sa.PrimaryKeyConstraint('id', name=op.f('pk_receipt'))
+    sa.PrimaryKeyConstraint('id', name=op.f('pk_receipt')),
+    sa.UniqueConstraint('receipt_number', name=op.f('uq_receipt_receipt_number'))
     )
     op.create_table('reconciliation_log',
     sa.Column('mobile_money_txn_id', sa.Uuid(), nullable=False),
