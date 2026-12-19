@@ -18,6 +18,7 @@ MODULES: list[tuple[str, list[str]]] = [
     ("enc", ["router"]),
     ("rec", ["router"]),
     ("cpt", ["router"]),
+    ("rh", ["router"]),
     ("compat", ["router"]),
 ]
 
