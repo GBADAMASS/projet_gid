@@ -1,15 +1,16 @@
 """Module RH — schémas Pydantic."""
-from datetime import date
+from datetime import date, datetime
 from typing import Any
 from uuid import UUID
 
-from pydantic import BaseModel, Field
+from pydantic import Field
 
-from app.schemas.common import Timestamped
+from app.core.schemas import Schema
 
 
 # === OrgUnit ===
-class OrgUnitBase(BaseModel):
+
+class OrgUnitCreate(Schema):
     code: str = Field(..., max_length=50)
     nom: str = Field(..., max_length=200)
     parent_id: UUID | None = None
@@ -17,45 +18,52 @@ class OrgUnitBase(BaseModel):
     agency_id: UUID | None = None
 
 
-class OrgUnitCreate(OrgUnitBase):
-    pass
-
-
-class OrgUnitUpdate(BaseModel):
+class OrgUnitUpdate(Schema):
     nom: str | None = Field(None, max_length=200)
     parent_id: UUID | None = None
     responsable_id: UUID | None = None
     agency_id: UUID | None = None
 
 
-class OrgUnit(OrgUnitBase, Timestamped):
+class OrgUnitOut(Schema):
     id: UUID
+    code: str
+    nom: str
+    parent_id: UUID | None
+    responsable_id: UUID | None
+    agency_id: UUID | None
+    created_at: datetime
+    updated_at: datetime
 
 
 # === Position ===
-class PositionBase(BaseModel):
+
+class PositionCreate(Schema):
     code: str = Field(..., max_length=50)
     intitule: str = Field(..., max_length=200)
     org_unit_id: UUID | None = None
     grade: str | None = Field(None, max_length=50)
 
 
-class PositionCreate(PositionBase):
-    pass
-
-
-class PositionUpdate(BaseModel):
+class PositionUpdate(Schema):
     intitule: str | None = Field(None, max_length=200)
     org_unit_id: UUID | None = None
     grade: str | None = Field(None, max_length=50)
 
 
-class Position(PositionBase, Timestamped):
+class PositionOut(Schema):
     id: UUID
+    code: str
+    intitule: str
+    org_unit_id: UUID | None
+    grade: str | None
+    created_at: datetime
+    updated_at: datetime
 
 
 # === Employee ===
-class EmployeeBase(BaseModel):
+
+class EmployeeCreate(Schema):
     matricule: str = Field(..., max_length=50)
     nom: str = Field(..., max_length=200)
     prenom: str = Field(..., max_length=200)
@@ -72,11 +80,7 @@ class EmployeeBase(BaseModel):
     moyen_paiement: dict[str, Any] | None = None
 
 
-class EmployeeCreate(EmployeeBase):
-    pass
-
-
-class EmployeeUpdate(BaseModel):
+class EmployeeUpdate(Schema):
     nom: str | None = Field(None, max_length=200)
     prenom: str | None = Field(None, max_length=200)
     telephone: str | None = Field(None, max_length=50)
@@ -90,12 +94,29 @@ class EmployeeUpdate(BaseModel):
     moyen_paiement: dict[str, Any] | None = None
 
 
-class Employee(EmployeeBase, Timestamped):
+class EmployeeOut(Schema):
     id: UUID
+    matricule: str
+    nom: str
+    prenom: str
+    naissance: date | None
+    telephone: str | None
+    email: str | None
+    adresse: str | None
+    date_embauche: date | None
+    statut: str
+    org_unit_id: UUID | None
+    position_id: UUID | None
+    agency_id: UUID | None
+    manager_id: UUID | None
+    moyen_paiement: dict[str, Any] | None
+    created_at: datetime
+    updated_at: datetime
 
 
 # === EmploymentContract ===
-class EmploymentContractBase(BaseModel):
+
+class EmploymentContractCreate(Schema):
     employee_id: UUID
     type: str = Field(..., max_length=20)
     debut: date
@@ -107,11 +128,7 @@ class EmploymentContractBase(BaseModel):
     document: str | None = None
 
 
-class EmploymentContractCreate(EmploymentContractBase):
-    pass
-
-
-class EmploymentContractUpdate(BaseModel):
+class EmploymentContractUpdate(Schema):
     fin: date | None = None
     salaire_base: int | None = None
     pay_structure_id: UUID | None = None
@@ -119,28 +136,43 @@ class EmploymentContractUpdate(BaseModel):
     document: str | None = None
 
 
-class EmploymentContract(EmploymentContractBase, Timestamped):
+class EmploymentContractOut(Schema):
     id: UUID
+    employee_id: UUID
+    type: str
+    debut: date
+    fin: date | None
+    salaire_base: int
+    devise: str
+    pay_structure_id: UUID | None
+    statut: str
+    document: str | None
+    created_at: datetime
+    updated_at: datetime
 
 
 # === CareerEvent ===
-class CareerEventBase(BaseModel):
+
+class CareerEventCreate(Schema):
     employee_id: UUID
     type: str = Field(..., max_length=20)
     date: date
     details: dict[str, Any] | None = None
 
 
-class CareerEventCreate(CareerEventBase):
-    pass
-
-
-class CareerEvent(CareerEventBase, Timestamped):
+class CareerEventOut(Schema):
     id: UUID
+    employee_id: UUID
+    type: str
+    date: date
+    details: dict[str, Any] | None
+    created_at: datetime
+    updated_at: datetime
 
 
 # === Attendance ===
-class AttendanceBase(BaseModel):
+
+class AttendanceCreate(Schema):
     employee_id: UUID
     jour: date
     source: str = Field(..., max_length=20)
@@ -149,44 +181,52 @@ class AttendanceBase(BaseModel):
     statut: str = Field(..., max_length=20)
 
 
-class AttendanceCreate(AttendanceBase):
-    pass
-
-
-class AttendanceUpdate(BaseModel):
+class AttendanceUpdate(Schema):
     work_day_id: UUID | None = None
     heures: float | None = None
     statut: str | None = Field(None, max_length=20)
 
 
-class Attendance(AttendanceBase, Timestamped):
+class AttendanceOut(Schema):
     id: UUID
+    employee_id: UUID
+    jour: date
+    source: str
+    work_day_id: UUID | None
+    heures: float | None
+    statut: str
+    created_at: datetime
+    updated_at: datetime
 
 
 # === LeaveType ===
-class LeaveTypeBase(BaseModel):
+
+class LeaveTypeCreate(Schema):
     code: str = Field(..., max_length=50)
     libelle: str = Field(..., max_length=200)
     payee: bool = True
     jours_par_an: float | None = None
 
 
-class LeaveTypeCreate(LeaveTypeBase):
-    pass
-
-
-class LeaveTypeUpdate(BaseModel):
+class LeaveTypeUpdate(Schema):
     libelle: str | None = Field(None, max_length=200)
     payee: bool | None = None
     jours_par_an: float | None = None
 
 
-class LeaveType(LeaveTypeBase, Timestamped):
+class LeaveTypeOut(Schema):
     id: UUID
+    code: str
+    libelle: str
+    payee: bool
+    jours_par_an: float | None
+    created_at: datetime
+    updated_at: datetime
 
 
 # === LeaveBalance ===
-class LeaveBalanceBase(BaseModel):
+
+class LeaveBalanceCreate(Schema):
     employee_id: UUID
     leave_type_id: UUID
     annee: int
@@ -194,21 +234,25 @@ class LeaveBalanceBase(BaseModel):
     pris: float = 0
 
 
-class LeaveBalanceCreate(LeaveBalanceBase):
-    pass
-
-
-class LeaveBalanceUpdate(BaseModel):
+class LeaveBalanceUpdate(Schema):
     acquis: float | None = None
     pris: float | None = None
 
 
-class LeaveBalance(LeaveBalanceBase, Timestamped):
+class LeaveBalanceOut(Schema):
     id: UUID
+    employee_id: UUID
+    leave_type_id: UUID
+    annee: int
+    acquis: float
+    pris: float
+    created_at: datetime
+    updated_at: datetime
 
 
 # === LeaveRequest ===
-class LeaveRequestBase(BaseModel):
+
+class LeaveRequestCreate(Schema):
     employee_id: UUID
     leave_type_id: UUID
     debut: date
@@ -218,21 +262,27 @@ class LeaveRequestBase(BaseModel):
     approuve_par: UUID | None = None
 
 
-class LeaveRequestCreate(LeaveRequestBase):
-    pass
-
-
-class LeaveRequestUpdate(BaseModel):
+class LeaveRequestUpdate(Schema):
     statut: str | None = Field(None, max_length=20)
     approuve_par: UUID | None = None
 
 
-class LeaveRequest(LeaveRequestBase, Timestamped):
+class LeaveRequestOut(Schema):
     id: UUID
+    employee_id: UUID
+    leave_type_id: UUID
+    debut: date
+    fin: date
+    jours: float
+    statut: str
+    approuve_par: UUID | None
+    created_at: datetime
+    updated_at: datetime
 
 
 # === ExpenseClaim ===
-class ExpenseClaimBase(BaseModel):
+
+class ExpenseClaimCreate(Schema):
     employee_id: UUID
     date: date
     total: int | None = None
@@ -240,44 +290,51 @@ class ExpenseClaimBase(BaseModel):
     payslip_id: UUID | None = None
 
 
-class ExpenseClaimCreate(ExpenseClaimBase):
-    pass
-
-
-class ExpenseClaimUpdate(BaseModel):
+class ExpenseClaimUpdate(Schema):
     total: int | None = None
     statut: str | None = Field(None, max_length=20)
     payslip_id: UUID | None = None
 
 
-class ExpenseClaim(ExpenseClaimBase, Timestamped):
+class ExpenseClaimOut(Schema):
     id: UUID
+    employee_id: UUID
+    date: date
+    total: int | None
+    statut: str
+    payslip_id: UUID | None
+    created_at: datetime
+    updated_at: datetime
 
 
 # === ExpenseLine ===
-class ExpenseLineBase(BaseModel):
+
+class ExpenseLineCreate(Schema):
     claim_id: UUID
     nature: str = Field(..., max_length=200)
     montant: int
     justificatif: str | None = None
 
 
-class ExpenseLineCreate(ExpenseLineBase):
-    pass
-
-
-class ExpenseLineUpdate(BaseModel):
+class ExpenseLineUpdate(Schema):
     nature: str | None = Field(None, max_length=200)
     montant: int | None = None
     justificatif: str | None = None
 
 
-class ExpenseLine(ExpenseLineBase, Timestamped):
+class ExpenseLineOut(Schema):
     id: UUID
+    claim_id: UUID
+    nature: str
+    montant: int
+    justificatif: str | None
+    created_at: datetime
+    updated_at: datetime
 
 
 # === RecruitmentCandidate ===
-class RecruitmentCandidateBase(BaseModel):
+
+class RecruitmentCandidateCreate(Schema):
     nom: str = Field(..., max_length=200)
     email: str | None = Field(None, max_length=200)
     telephone: str | None = Field(None, max_length=50)
@@ -287,11 +344,7 @@ class RecruitmentCandidateBase(BaseModel):
     employee_id: UUID | None = None
 
 
-class RecruitmentCandidateCreate(RecruitmentCandidateBase):
-    pass
-
-
-class RecruitmentCandidateUpdate(BaseModel):
+class RecruitmentCandidateUpdate(Schema):
     nom: str | None = Field(None, max_length=200)
     email: str | None = Field(None, max_length=200)
     telephone: str | None = Field(None, max_length=50)
@@ -301,28 +354,41 @@ class RecruitmentCandidateUpdate(BaseModel):
     employee_id: UUID | None = None
 
 
-class RecruitmentCandidate(RecruitmentCandidateBase, Timestamped):
+class RecruitmentCandidateOut(Schema):
     id: UUID
+    nom: str
+    email: str | None
+    telephone: str | None
+    position_id: UUID | None
+    statut: str
+    cv: str | None
+    employee_id: UUID | None
+    created_at: datetime
+    updated_at: datetime
 
 
 # === RecruitmentStage ===
-class RecruitmentStageBase(BaseModel):
+
+class RecruitmentStageCreate(Schema):
     candidate_id: UUID
     etape: str = Field(..., max_length=200)
-    date: date | None = None
+    stage_date: date | None = None
     note: str | None = None
 
 
-class RecruitmentStageCreate(RecruitmentStageBase):
-    pass
-
-
-class RecruitmentStage(RecruitmentStageBase, Timestamped):
+class RecruitmentStageOut(Schema):
     id: UUID
+    candidate_id: UUID
+    etape: str
+    stage_date: date | None
+    note: str | None
+    created_at: datetime
+    updated_at: datetime
 
 
 # === Appraisal ===
-class AppraisalBase(BaseModel):
+
+class AppraisalCreate(Schema):
     employee_id: UUID
     periode: str = Field(..., max_length=50)
     note: float | None = None
@@ -330,79 +396,89 @@ class AppraisalBase(BaseModel):
     evaluateur_id: UUID | None = None
 
 
-class AppraisalCreate(AppraisalBase):
-    pass
-
-
-class AppraisalUpdate(BaseModel):
+class AppraisalUpdate(Schema):
     note: float | None = None
     commentaire: str | None = None
     evaluateur_id: UUID | None = None
 
 
-class Appraisal(AppraisalBase, Timestamped):
+class AppraisalOut(Schema):
     id: UUID
+    employee_id: UUID
+    periode: str
+    note: float | None
+    commentaire: str | None
+    evaluateur_id: UUID | None
+    created_at: datetime
+    updated_at: datetime
 
 
 # === Training ===
-class TrainingBase(BaseModel):
+
+class TrainingCreate(Schema):
     intitule: str = Field(..., max_length=200)
     debut: date | None = None
     fin: date | None = None
     cout: int | None = None
 
 
-class TrainingCreate(TrainingBase):
-    pass
-
-
-class TrainingUpdate(BaseModel):
+class TrainingUpdate(Schema):
     intitule: str | None = Field(None, max_length=200)
     debut: date | None = None
     fin: date | None = None
     cout: int | None = None
 
 
-class Training(TrainingBase, Timestamped):
+class TrainingOut(Schema):
     id: UUID
+    intitule: str
+    debut: date | None
+    fin: date | None
+    cout: int | None
+    created_at: datetime
+    updated_at: datetime
 
 
 # === TrainingParticipant ===
-class TrainingParticipantBase(BaseModel):
+
+class TrainingParticipantCreate(Schema):
     training_id: UUID
     employee_id: UUID
 
 
-class TrainingParticipantCreate(TrainingParticipantBase):
-    pass
-
-
-class TrainingParticipant(TrainingParticipantBase, Timestamped):
+class TrainingParticipantOut(Schema):
     id: UUID
+    training_id: UUID
+    employee_id: UUID
+    created_at: datetime
+    updated_at: datetime
 
 
 # === PayStructure ===
-class PayStructureBase(BaseModel):
+
+class PayStructureCreate(Schema):
     code: str = Field(..., max_length=50)
     nom: str = Field(..., max_length=200)
     pays_code: str = Field(..., max_length=50)
 
 
-class PayStructureCreate(PayStructureBase):
-    pass
-
-
-class PayStructureUpdate(BaseModel):
+class PayStructureUpdate(Schema):
     nom: str | None = Field(None, max_length=200)
     pays_code: str | None = Field(None, max_length=50)
 
 
-class PayStructure(PayStructureBase, Timestamped):
+class PayStructureOut(Schema):
     id: UUID
+    code: str
+    nom: str
+    pays_code: str
+    created_at: datetime
+    updated_at: datetime
 
 
 # === PayStructureLine ===
-class PayStructureLineBase(BaseModel):
+
+class PayStructureLineCreate(Schema):
     structure_id: UUID
     code: str = Field(..., max_length=50)
     libelle: str = Field(..., max_length=200)
@@ -411,23 +487,28 @@ class PayStructureLineBase(BaseModel):
     ordre: int = 0
 
 
-class PayStructureLineCreate(PayStructureLineBase):
-    pass
-
-
-class PayStructureLineUpdate(BaseModel):
+class PayStructureLineUpdate(Schema):
     libelle: str | None = Field(None, max_length=200)
     type: str | None = Field(None, max_length=50)
     formule: str | None = None
     ordre: int | None = None
 
 
-class PayStructureLine(PayStructureLineBase, Timestamped):
+class PayStructureLineOut(Schema):
     id: UUID
+    structure_id: UUID
+    code: str
+    libelle: str
+    type: str
+    formule: str | None
+    ordre: int
+    created_at: datetime
+    updated_at: datetime
 
 
 # === CommissionRule ===
-class CommissionRuleBase(BaseModel):
+
+class CommissionRuleCreate(Schema):
     code: str = Field(..., max_length=50)
     nom: str = Field(..., max_length=200)
     base: str = Field(..., max_length=50)
@@ -437,23 +518,29 @@ class CommissionRuleBase(BaseModel):
     valide_au: date | None = None
 
 
-class CommissionRuleCreate(CommissionRuleBase):
-    pass
-
-
-class CommissionRuleUpdate(BaseModel):
+class CommissionRuleUpdate(Schema):
     nom: str | None = Field(None, max_length=200)
     taux_pct: float | None = None
     plafond: int | None = None
     valide_au: date | None = None
 
 
-class CommissionRule(CommissionRuleBase, Timestamped):
+class CommissionRuleOut(Schema):
     id: UUID
+    code: str
+    nom: str
+    base: str
+    taux_pct: float
+    plafond: int | None
+    valide_du: date
+    valide_au: date | None
+    created_at: datetime
+    updated_at: datetime
 
 
 # === CommissionEntry ===
-class CommissionEntryBase(BaseModel):
+
+class CommissionEntryCreate(Schema):
     employee_id: UUID
     sale_id: UUID | None = None
     rule_id: UUID
@@ -463,21 +550,27 @@ class CommissionEntryBase(BaseModel):
     payslip_id: UUID | None = None
 
 
-class CommissionEntryCreate(CommissionEntryBase):
-    pass
-
-
-class CommissionEntryUpdate(BaseModel):
+class CommissionEntryUpdate(Schema):
     statut: str | None = Field(None, max_length=20)
     payslip_id: UUID | None = None
 
 
-class CommissionEntry(CommissionEntryBase, Timestamped):
+class CommissionEntryOut(Schema):
     id: UUID
+    employee_id: UUID
+    sale_id: UUID | None
+    rule_id: UUID
+    base_montant: int | None
+    montant: int
+    statut: str
+    payslip_id: UUID | None
+    created_at: datetime
+    updated_at: datetime
 
 
 # === PayrollRuleSet ===
-class PayrollRuleSetBase(BaseModel):
+
+class PayrollRuleSetCreate(Schema):
     pays_code: str = Field(..., max_length=50)
     version: int
     valide_du: date
@@ -486,22 +579,27 @@ class PayrollRuleSetBase(BaseModel):
     statut: str = Field(default="brouillon", max_length=20)
 
 
-class PayrollRuleSetCreate(PayrollRuleSetBase):
-    pass
-
-
-class PayrollRuleSetUpdate(BaseModel):
+class PayrollRuleSetUpdate(Schema):
     valide_au: date | None = None
     source: str | None = Field(None, max_length=200)
     statut: str | None = Field(None, max_length=20)
 
 
-class PayrollRuleSet(PayrollRuleSetBase, Timestamped):
+class PayrollRuleSetOut(Schema):
     id: UUID
+    pays_code: str
+    version: int
+    valide_du: date
+    valide_au: date | None
+    source: str | None
+    statut: str
+    created_at: datetime
+    updated_at: datetime
 
 
 # === PayrollRule ===
-class PayrollRuleBase(BaseModel):
+
+class PayrollRuleCreate(Schema):
     rule_set_id: UUID
     code: str = Field(..., max_length=50)
     libelle: str | None = Field(None, max_length=200)
@@ -509,22 +607,26 @@ class PayrollRuleBase(BaseModel):
     parametres: dict[str, Any]
 
 
-class PayrollRuleCreate(PayrollRuleBase):
-    pass
-
-
-class PayrollRuleUpdate(BaseModel):
+class PayrollRuleUpdate(Schema):
     libelle: str | None = Field(None, max_length=200)
     type: str | None = Field(None, max_length=20)
     parametres: dict[str, Any] | None = None
 
 
-class PayrollRule(PayrollRuleBase, Timestamped):
+class PayrollRuleOut(Schema):
     id: UUID
+    rule_set_id: UUID
+    code: str
+    libelle: str | None
+    type: str
+    parametres: dict[str, Any]
+    created_at: datetime
+    updated_at: datetime
 
 
 # === PayrollRun ===
-class PayrollRunBase(BaseModel):
+
+class PayrollRunCreate(Schema):
     periode: date
     rule_set_id: UUID
     statut: str = Field(default="calcul", max_length=20)
@@ -532,22 +634,26 @@ class PayrollRunBase(BaseModel):
     valide_le: date | None = None
 
 
-class PayrollRunCreate(PayrollRunBase):
-    pass
-
-
-class PayrollRunUpdate(BaseModel):
+class PayrollRunUpdate(Schema):
     statut: str | None = Field(None, max_length=20)
     valide_par: UUID | None = None
     valide_le: date | None = None
 
 
-class PayrollRun(PayrollRunBase, Timestamped):
+class PayrollRunOut(Schema):
     id: UUID
+    periode: date
+    rule_set_id: UUID
+    statut: str
+    valide_par: UUID | None
+    valide_le: date | None
+    created_at: datetime
+    updated_at: datetime
 
 
 # === Payslip ===
-class PayslipBase(BaseModel):
+
+class PayslipCreate(Schema):
     run_id: UUID
     employee_id: UUID
     brut: int | None = None
@@ -560,11 +666,7 @@ class PayslipBase(BaseModel):
     fichier_pdf: str | None = None
 
 
-class PayslipCreate(PayslipBase):
-    pass
-
-
-class PayslipUpdate(BaseModel):
+class PayslipUpdate(Schema):
     brut: int | None = None
     net: int | None = None
     cotisations_salariales: int | None = None
@@ -574,63 +676,66 @@ class PayslipUpdate(BaseModel):
     fichier_pdf: str | None = None
 
 
-class Payslip(PayslipBase, Timestamped):
+class PayslipOut(Schema):
     id: UUID
+    run_id: UUID
+    employee_id: UUID
+    brut: int | None
+    net: int | None
+    cotisations_salariales: int | None
+    cotisations_patronales: int | None
+    impot: int | None
+    statut: str
+    rectifie_de_id: UUID | None
+    fichier_pdf: str | None
+    created_at: datetime
+    updated_at: datetime
 
 
 # === PayslipLine ===
-class PayslipLineBase(BaseModel):
-    payslip_id: UUID
-    code: str = Field(..., max_length=50)
-    libelle: str | None = Field(None, max_length=200)
-    type: str | None = Field(None, max_length=50)
-    base: int | None = None
-    taux: float | None = None
-    montant: int
-    ordre: int = 0
 
-
-class PayslipLineCreate(PayslipLineBase):
-    pass
-
-
-class PayslipLineUpdate(BaseModel):
-    libelle: str | None = Field(None, max_length=200)
-    type: str | None = Field(None, max_length=50)
-    base: int | None = None
-    taux: float | None = None
-    montant: int | None = None
-    ordre: int | None = None
-
-
-class PayslipLine(PayslipLineBase, Timestamped):
+class PayslipLineOut(Schema):
     id: UUID
+    payslip_id: UUID
+    code: str
+    libelle: str | None
+    type: str | None
+    base: int | None
+    taux: float | None
+    montant: int
+    ordre: int
+    created_at: datetime
+    updated_at: datetime
 
 
 # === SalaryPaymentBatch ===
-class SalaryPaymentBatchBase(BaseModel):
+
+class SalaryPaymentBatchCreate(Schema):
     run_id: UUID
     batch_id: UUID | None = None
     statut: str = Field(default="prepare", max_length=20)
     total: int | None = None
 
 
-class SalaryPaymentBatchCreate(SalaryPaymentBatchBase):
-    pass
-
-
-class SalaryPaymentBatchUpdate(BaseModel):
+class SalaryPaymentBatchUpdate(Schema):
     batch_id: UUID | None = None
     statut: str | None = Field(None, max_length=20)
     total: int | None = None
 
 
-class SalaryPaymentBatch(SalaryPaymentBatchBase, Timestamped):
+class SalaryPaymentBatchOut(Schema):
     id: UUID
+    run_id: UUID
+    batch_id: UUID | None
+    statut: str
+    total: int | None
+    created_at: datetime
+    updated_at: datetime
 
 
 # === ContributionStatement ===
-class ContributionStatementBase(BaseModel):
+
+class ContributionStatementCreate(Schema):
     run_id: UUID
     organisme: str = Field(..., max_length=200)
     periode: date
@@ -639,15 +744,19 @@ class ContributionStatementBase(BaseModel):
     statut: str = Field(default="genere", max_length=20)
 
 
-class ContributionStatementCreate(ContributionStatementBase):
-    pass
-
-
-class ContributionStatementUpdate(BaseModel):
+class ContributionStatementUpdate(Schema):
     total: int | None = None
     fichier: str | None = None
     statut: str | None = Field(None, max_length=20)
 
 
-class ContributionStatement(ContributionStatementBase, Timestamped):
+class ContributionStatementOut(Schema):
     id: UUID
+    run_id: UUID
+    organisme: str
+    periode: date
+    total: int | None
+    fichier: str | None
+    statut: str
+    created_at: datetime
+    updated_at: datetime

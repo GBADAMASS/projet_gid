@@ -14,7 +14,7 @@ class AccountCreate(Schema):
     """Création d'un compte."""
     code: str = Field(max_length=20, description="Code du compte")
     libelle: str = Field(max_length=200, description="Libellé du compte")
-    type: Literal["actif", "passif", "charge", "produit", "capitaux", "tiers", "stock", "banque", "caisse"] = Field(description="Type de compte")
+    account_type: Literal["actif", "passif", "charge", "produit", "capitaux", "tiers", "stock", "banque", "caisse"] = Field(description="Type de compte")
     parent_id: UUID | None = Field(None, description="Compte parent")
     lettrable: bool = False
     devise: str | None = Field(None, max_length=3, description="Devise")
@@ -26,7 +26,7 @@ class AccountOut(Schema):
     id: UUID
     code: str
     libelle: str
-    type: str
+    account_type: str
     parent_id: UUID | None
     lettrable: bool
     devise: str | None
@@ -49,7 +49,7 @@ class JournalCreate(Schema):
     """Création d'un journal."""
     code: str = Field(max_length=20, description="Code du journal")
     nom: str = Field(max_length=200, description="Nom du journal")
-    type: Literal["vente", "achat", "caisse", "banque", "paie", "stock", "divers", "od"] = Field(description="Type de journal")
+    journal_type: Literal["vente", "achat", "caisse", "banque", "paie", "stock", "divers", "od"] = Field(description="Type de journal")
     compte_defaut_id: UUID | None = Field(None, description="Compte par défaut")
 
 
@@ -58,7 +58,7 @@ class JournalOut(Schema):
     id: UUID
     code: str
     nom: str
-    type: str
+    journal_type: str
     compte_defaut_id: UUID | None
     created_at: datetime
     updated_at: datetime
@@ -71,7 +71,7 @@ class TaxCreate(Schema):
     code: str = Field(max_length=20, description="Code de la taxe")
     nom: str = Field(max_length=200, description="Nom de la taxe")
     taux: float = Field(ge=0, description="Taux en pourcentage")
-    type: Literal["tva", "retenue", "autre"] = Field(description="Type de taxe")
+    tax_type: Literal["tva", "retenue", "autre"] = Field(description="Type de taxe")
     compte_id: UUID | None = Field(None, description="Compte de taxe")
 
 
@@ -81,7 +81,7 @@ class TaxOut(Schema):
     code: str
     nom: str
     taux: float
-    type: str
+    tax_type: str
     compte_id: UUID | None
     created_at: datetime
     updated_at: datetime
@@ -145,7 +145,7 @@ class PartnerCreate(Schema):
     """Création d'un tiers."""
     code: str = Field(max_length=20, description="Code du tiers")
     nom: str = Field(max_length=200, description="Nom du tiers")
-    type: Literal["client", "fournisseur", "salarie", "autre"] = Field(description="Type de tiers")
+    partner_type: Literal["client", "fournisseur", "salarie", "autre"] = Field(description="Type de tiers")
     client_id: UUID | None = Field(None, description="Référence vers app_user si client")
     compte_client_id: UUID | None = Field(None, description="Compte client")
     compte_fournisseur_id: UUID | None = Field(None, description="Compte fournisseur")
@@ -157,7 +157,7 @@ class PartnerOut(Schema):
     id: UUID
     code: str
     nom: str
-    type: str
+    partner_type: str
     client_id: UUID | None
     compte_client_id: UUID | None
     compte_fournisseur_id: UUID | None
@@ -251,7 +251,7 @@ class MoveLineOut(Schema):
 class InvoiceCreate(Schema):
     """Création d'une facture."""
     numero: str = Field(max_length=50, description="Numéro de facture")
-    type: Literal["client", "fournisseur", "avoir_client", "avoir_fournisseur"] = Field(description="Type de facture")
+    invoice_type: Literal["client", "fournisseur", "avoir_client", "avoir_fournisseur"] = Field(description="Type de facture")
     partner_id: UUID = Field(description="Tiers")
     sale_id: UUID | None = Field(None, description="Référence vers la vente")
     date_facture: date = Field(description="Date de facture")
@@ -266,7 +266,7 @@ class InvoiceOut(Schema):
     """Facture."""
     id: UUID
     numero: str
-    type: str
+    invoice_type: str
     partner_id: UUID
     sale_id: UUID | None
     purchase_order_id: UUID | None
@@ -279,6 +279,8 @@ class InvoiceOut(Schema):
     total_ttc: int | None
     move_id: UUID | None
     origine_id: UUID | None
+    created_at: datetime
+    updated_at: datetime
     created_at: datetime
     updated_at: datetime
 
@@ -298,8 +300,8 @@ class PaymentBatchCreate(Schema):
     """Création d'un lot de paiement."""
     numero: str = Field(max_length=50, description="Numéro du lot")
     journal_id: UUID | None = Field(None, description="Journal")
-    type: Literal["clients", "fournisseurs", "salaires"] = Field(description="Type de lot")
-    date: date = Field(description="Date du paiement")
+    batch_type: Literal["clients", "fournisseurs", "salaires"] = Field(description="Type de lot")
+    payment_date: date = Field(description="Date du paiement")
     statut: Literal["brouillon", "valide", "paye"] = "brouillon"
 
 
@@ -308,8 +310,8 @@ class PaymentBatchOut(Schema):
     id: UUID
     numero: str
     journal_id: UUID | None
-    type: str
-    date: date
+    batch_type: str
+    payment_date: date
     statut: str
     total: int | None
     created_at: datetime
@@ -407,7 +409,7 @@ class BudgetUpdate(Schema):
 class ExchangeRateCreate(Schema):
     """Création d'un taux de change."""
     devise: str = Field(max_length=3, description="Devise")
-    date: date = Field(description="Date du taux")
+    rate_date: date = Field(description="Date du taux")
     taux: float = Field(gt=0, description="Taux de change")
     source: str | None = Field(None, max_length=50, description="Source du taux")
 
@@ -416,7 +418,7 @@ class ExchangeRateOut(Schema):
     """Taux de change."""
     id: UUID
     devise: str
-    date: date
+    rate_date: date
     taux: float
     source: str | None
     created_at: datetime

@@ -40,7 +40,7 @@ class AccountService:
             id=uuid7(),
             code=data.code,
             libelle=data.libelle,
-            type=data.type,
+            type=data.account_type,
             parent_id=data.parent_id,
             lettrable=data.lettrable,
             devise=data.devise,
@@ -101,7 +101,7 @@ class JournalService:
             id=uuid7(),
             code=data.code,
             nom=data.nom,
-            type=data.type,
+            type=data.journal_type,
             compte_defaut_id=data.compte_defaut_id,
         )
         db.add(journal)
@@ -140,7 +140,7 @@ class TaxService:
             code=data.code,
             nom=data.nom,
             taux=data.taux,
-            type=data.type,
+            type=data.tax_type,
             compte_id=data.compte_id,
         )
         db.add(tax)
@@ -281,7 +281,7 @@ class PartnerService:
             id=uuid7(),
             code=data.code,
             nom=data.nom,
-            type=data.type,
+            type=data.partner_type,
             client_id=data.client_id,
             compte_client_id=data.compte_client_id,
             compte_fournisseur_id=data.compte_fournisseur_id,
@@ -390,10 +390,10 @@ class InvoiceService:
         invoice = Invoice(
             id=uuid7(),
             numero=data.numero,
-            type=data.type,
+            type=data.invoice_type,
             partner_id=data.partner_id,
             sale_id=data.sale_id,
-            date=data.date,
+            date_facture=data.date_facture,
             echeance=data.echeance,
             statut=data.statut,
             total_ht=data.total_ht,
@@ -458,8 +458,8 @@ class PaymentBatchService:
             id=uuid7(),
             numero=data.numero,
             journal_id=data.journal_id,
-            type=data.type,
-            date=data.date,
+            type=data.batch_type,
+            date=data.payment_date,
             statut=data.statut,
         )
         db.add(batch)
@@ -645,7 +645,7 @@ class ExchangeRateService:
         rate = ExchangeRate(
             id=uuid7(),
             devise=data.devise,
-            date=data.date,
+            date=data.rate_date,
             taux=data.taux,
             source=data.source,
         )

@@ -397,6 +397,9 @@ class RecruitmentCandidateService:
 class RecruitmentStageService:
     @staticmethod
     async def create(db: AsyncSession, **kwargs) -> m.RecruitmentStage:
+        # Map stage_date to date for the model
+        if "stage_date" in kwargs:
+            kwargs["date"] = kwargs.pop("stage_date")
         obj = m.RecruitmentStage(**kwargs)
         db.add(obj)
         await db.commit()
