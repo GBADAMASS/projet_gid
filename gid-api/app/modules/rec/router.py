@@ -4,6 +4,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query
 
+from app.core import audit
 from app.core.deps import Ctx, CurrentCtx, require
 from app.core.errors import NotFound
 from app.core.pagination import Page, PageParams, page_of, paginate
@@ -51,7 +52,19 @@ async def get_reminder_rule(rule_id: UUID,
 @reminder_rules.patch("/{rule_id}", response_model=ReminderRuleOut, summary="Mettre à jour une règle de relance")
 async def update_reminder_rule(rule_id: UUID, body: ReminderRuleUpdate,
                                ctx: Annotated[Ctx, Depends(require("rec.reminder_rules", "update"))]) -> ReminderRuleOut:
-    return await ReminderRuleService.update(ctx.session, rule_id, body)
+    before = await ReminderRuleService.get(ctx.session, rule_id)
+    result = await ReminderRuleService.update(ctx.session, rule_id, body)
+    await audit.record(
+        ctx.session,
+        actor=audit.Actor(user_id=ctx.principal.user_id, label=ctx.principal.full_name),
+        action="reminder_rule.update",
+        object_type="reminder_rule",
+        object_id=rule_id,
+        before=audit.snapshot(before, ["id", "nom", "decalage_jours", "canal", "actif"]),
+        after=audit.snapshot(result, ["id", "nom", "decalage_jours", "canal", "actif"]),
+        reason=body.reason if hasattr(body, "reason") else None,
+    )
+    return result
 
 
 @reminder_rules.delete("/{rule_id}", summary="Supprimer une règle de relance")

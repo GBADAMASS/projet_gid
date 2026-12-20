@@ -41,6 +41,7 @@ class AccountUpdate(Schema):
     lettrable: bool | None = None
     devise: str | None = Field(None, max_length=3)
     actif: bool | None = None
+    reason: str | None = Field(None, min_length=3, description="Motif de la modification")
 
 
 # ── Journaux ─────────────────────────────────────────────────────────────────────

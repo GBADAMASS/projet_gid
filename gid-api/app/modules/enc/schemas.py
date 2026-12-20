@@ -51,7 +51,7 @@ class PaymentValidate(Schema):
 
 class PaymentReject(Schema):
     """Rejet d'un versement (ENC-08)."""
-    rejection_reason: str = Field(min_length=3, description="Motif du rejet")
+    reason: str = Field(min_length=3, description="Motif du rejet")
 
 
 # ── Preuves de paiement ─────────────────────────────────────────────────────────────────

@@ -4,6 +4,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query
 
+from app.core import audit
 from app.core.deps import Ctx, CurrentCtx, require
 from app.core.pagination import Page, PageParams, page_of, paginate
 from app.core.schemas import Reason
@@ -58,7 +59,19 @@ async def get_account(account_id: UUID,
 @accounts.patch("/{account_id}", response_model=AccountOut, summary="Mettre à jour un compte")
 async def update_account(account_id: UUID, body: AccountUpdate,
                           ctx: Annotated[Ctx, Depends(require("cpt.accounts", "update"))]) -> AccountOut:
-    return await AccountService.update(ctx.session, account_id, body)
+    before = await AccountService.get(ctx.session, account_id)
+    result = await AccountService.update(ctx.session, account_id, body)
+    await audit.record(
+        ctx.session,
+        actor=audit.Actor(user_id=ctx.principal.user_id, label=ctx.principal.full_name),
+        action="account.update",
+        object_type="account",
+        object_id=account_id,
+        before=audit.snapshot(before, ["id", "code", "libelle", "account_type", "actif"]),
+        after=audit.snapshot(result, ["id", "code", "libelle", "account_type", "actif"]),
+        reason=body.reason if hasattr(body, "reason") else None,
+    )
+    return result
 
 
 # ── Journaux ─────────────────────────────────────────────────────────────────────

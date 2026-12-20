@@ -3,7 +3,8 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends
 
-from app.core.deps import Ctx, require
+from app.core import audit
+from app.core.deps import Ctx, CurrentCtx, require
 from app.modules.rh import schemas as s
 from app.modules.rh import service as svc
 
@@ -79,8 +80,20 @@ async def get_employee(employee_id: UUID, ctx: Ctx = Depends(require("rh.employe
 
 
 @router.patch("/employees/{employee_id}", response_model=s.EmployeeOut)
-async def update_employee(employee_id: UUID, data: s.EmployeeUpdate, ctx: Ctx = Depends(require("rh.employees", "update"))):
-    return await svc.EmployeeService.update(ctx.session, employee_id, **data.model_dump(exclude_unset=True))
+async def update_employee(employee_id: UUID, data: s.EmployeeUpdate, ctx: CurrentCtx = Depends(require("rh.employees", "update"))):
+    before = await svc.EmployeeService.get(ctx.session, employee_id)
+    result = await svc.EmployeeService.update(ctx.session, employee_id, **data.model_dump(exclude_unset=True))
+    await audit.record(
+        ctx.session,
+        actor=audit.Actor(user_id=ctx.principal.user_id, label=ctx.principal.full_name),
+        action="employee.update",
+        object_type="employee",
+        object_id=employee_id,
+        before=audit.snapshot(before, ["id", "matricule", "nom", "prenom", "statut"]),
+        after=audit.snapshot(result, ["id", "matricule", "nom", "prenom", "statut"]),
+        reason=data.reason if hasattr(data, "reason") else None,
+    )
+    return result
 
 
 # === EmploymentContract ===

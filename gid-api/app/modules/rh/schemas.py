@@ -92,6 +92,7 @@ class EmployeeUpdate(Schema):
     agency_id: UUID | None = None
     manager_id: UUID | None = None
     moyen_paiement: dict[str, Any] | None = None
+    reason: str | None = Field(None, min_length=3, description="Motif de la modification")
 
 
 class EmployeeOut(Schema):

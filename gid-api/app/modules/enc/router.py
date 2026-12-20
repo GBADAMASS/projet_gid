@@ -54,15 +54,39 @@ async def list_payments(ctx: Annotated[Ctx, Depends(require("enc.payments", "vie
 @payments.post("/{payment_id}/validate", response_model=PaymentOut, summary="Valider un versement")
 async def validate_payment(payment_id: UUID, body: PaymentValidate,
                             ctx: Annotated[Ctx, Depends(require("enc.payments", "validate"))]) -> PaymentOut:
-    # TODO: Audit après implémentation du module audit
-    return await PaymentService.validate(ctx.session, payment_id, body, ctx.principal.country)
+    before = await PaymentService.get(ctx.session, payment_id, ctx.principal.country)
+    result = await PaymentService.validate(ctx.session, payment_id, body, ctx.principal.country)
+    await audit.record(
+        ctx.session,
+        actor=audit.Actor(user_id=ctx.principal.user_id, label=ctx.principal.full_name),
+        action="payment.validate",
+        object_type="payment",
+        object_id=payment_id,
+        before=audit.snapshot(before, ["id", "amount", "mode", "status"]),
+        after=audit.snapshot(result, ["id", "amount", "mode", "status"]),
+        reason=body.reason,
+        require_reason=True,
+    )
+    return result
 
 
 @payments.post("/{payment_id}/reject", response_model=PaymentOut, summary="Rejeter un versement")
 async def reject_payment(payment_id: UUID, body: PaymentReject,
                           ctx: Annotated[Ctx, Depends(require("enc.payments", "validate"))]) -> PaymentOut:
-    # TODO: Audit après implémentation du module audit
-    return await PaymentService.reject(ctx.session, payment_id, body, ctx.principal.country)
+    before = await PaymentService.get(ctx.session, payment_id, ctx.principal.country)
+    result = await PaymentService.reject(ctx.session, payment_id, body, ctx.principal.country)
+    await audit.record(
+        ctx.session,
+        actor=audit.Actor(user_id=ctx.principal.user_id, label=ctx.principal.full_name),
+        action="payment.reject",
+        object_type="payment",
+        object_id=payment_id,
+        before=audit.snapshot(before, ["id", "amount", "mode", "status"]),
+        after=audit.snapshot(result, ["id", "amount", "mode", "status", "rejection_reason"]),
+        reason=body.reason,
+        require_reason=True,
+    )
+    return result
 
 
 # ── Preuves de paiement ─────────────────────────────────────────────────────────────
