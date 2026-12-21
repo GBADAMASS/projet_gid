@@ -107,11 +107,20 @@ const ReminderRules = p(() => import('@/pages/rec/ReminderRulesPage'));
 const OverdueCases = p(() => import('@/pages/rec/OverdueCasesPage'));
 const PaymentPromises = p(() => import('@/pages/rec/PaymentPromisesPage'));
 const Claims = p(() => import('@/pages/rec/ClaimsPage'));
+const Penalties = p(() => import('@/pages/rec/PenaltiesPage'));
 // Module CPT — Comptabilité complète (Assistant BRICE)
 const Accounts = p(() => import('@/pages/cpt/AccountsPage'));
 const Journals = p(() => import('@/pages/cpt/JournalsPage'));
 const Moves = p(() => import('@/pages/cpt/MovesPage'));
 const Invoices = p(() => import('@/pages/cpt/InvoicesPage'));
+const Taxes = p(() => import('@/pages/cpt/TaxesPage'));
+const FiscalYears = p(() => import('@/pages/cpt/FiscalYearsPage'));
+const Partners = p(() => import('@/pages/cpt/PartnersPage'));
+const PaymentBatches = p(() => import('@/pages/cpt/PaymentBatchesPage'));
+const Budgets = p(() => import('@/pages/cpt/BudgetsPage'));
+// Module RH — Ressources humaines (Assistant BRICE)
+const Contracts = p(() => import('@/pages/rh/ContractsPage'));
+const PayrollRuns = p(() => import('@/pages/rh/PayrollRunsPage'));
 
 const g = (roles: Role[], el: ReactNode) => <RequireRole roles={roles}>{el}</RequireRole>;
 
@@ -227,11 +236,20 @@ export default function App() {
           <Route path="/rec/cas-retard" element={g(['comptable', 'superviseur', 'direction', 'admin'], <OverdueCases />)} />
           <Route path="/rec/promesses-paiement" element={g(['comptable', 'superviseur', 'direction', 'admin'], <PaymentPromises />)} />
           <Route path="/rec/reclamations" element={g(['admin', 'direction', 'comptable', 'superviseur'], <Claims />)} />
+          <Route path="/rec/penalites" element={g(['comptable', 'direction', 'admin'], <Penalties />)} />
           {/* Module CPT — Comptabilité complète */}
           <Route path="/cpt/comptes" element={g(['comptable', 'direction', 'admin'], <Accounts />)} />
           <Route path="/cpt/journaux" element={g(['comptable', 'direction', 'admin'], <Journals />)} />
           <Route path="/cpt/ecritures" element={g(['comptable', 'direction', 'admin'], <Moves />)} />
           <Route path="/cpt/factures" element={g(['comptable', 'direction', 'admin'], <Invoices />)} />
+          <Route path="/cpt/taxes" element={g(['comptable', 'direction', 'admin'], <Taxes />)} />
+          <Route path="/cpt/exercices" element={g(['comptable', 'direction', 'admin'], <FiscalYears />)} />
+          <Route path="/cpt/tiers" element={g(['comptable', 'direction', 'admin'], <Partners />)} />
+          <Route path="/cpt/lots-paiement" element={g(['comptable', 'direction', 'admin'], <PaymentBatches />)} />
+          <Route path="/cpt/budgets" element={g(['comptable', 'direction', 'admin'], <Budgets />)} />
+          {/* Module RH — Ressources humaines */}
+          <Route path="/rh/contrats" element={g(['admin', 'direction'], <Contracts />)} />
+          <Route path="/rh/executions-paie" element={g(['admin', 'direction'], <PayrollRuns />)} />
         </Route>
 
         {PROSPECTION_ROUTES}
