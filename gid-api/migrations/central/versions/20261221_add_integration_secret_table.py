@@ -27,13 +27,14 @@ def upgrade() -> None:
     sa.Column('id', sa.Uuid(), nullable=False),
     sa.Column('created_at', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=False),
     sa.Column('updated_at', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=False),
-    sa.ForeignKeyConstraint(['country_code'], 'country', ),
     sa.PrimaryKeyConstraint('id', name=op.f('pk_integration_secret')),
     sa.UniqueConstraint('country_code', 'provider', 'secret_key', name=op.f('uq_integration_secret_country_provider_key'))
     )
+    op.create_foreign_key(op.f('fk_integration_secret_country_code_country'), 'integration_secret', 'country', ['country_code'], ['code'])
     op.create_index(op.f('ix_integration_secret_country_code'), 'integration_secret', ['country_code'], unique=False)
 
 
 def downgrade() -> None:
     op.drop_index(op.f('ix_integration_secret_country_code'), table_name='integration_secret')
+    op.drop_constraint(op.f('fk_integration_secret_country_code_country'), 'integration_secret', type_='foreignkey')
     op.drop_table('integration_secret')

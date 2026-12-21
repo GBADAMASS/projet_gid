@@ -1,7 +1,7 @@
 """Dépendances FastAPI : utilisateur courant, base de SON pays, contrôle des droits.
 
     @router.post("/stock/receipts")
-    async def create_receipt(body: ReceiptIn, ctx: Ctx = Depends(require("stock.receipts", "create"))):
+    async def create_receipt(body: ReceiptIn, ctx: CurrentCtx = Depends(require("stock.receipts", "create"))):
         ... ctx.session  # session sur la base du pays de l'utilisateur, et seulement celle-là
         ... ctx.principal.actor  # pour l'audit
         ... ctx.principal.agency_filter(Model.agency_id)  # périmètre par agence
@@ -140,7 +140,7 @@ async def get_ctx(request: Request, x_device_id: DeviceHeader = None,
 def require(screen: str, action: str = "view") -> Callable[..., Coroutine[Any, Any, Ctx]]:
     """Contrôle de droit côté serveur : écran × action. Refus = 403 en français."""
 
-    async def dependency(ctx: Annotated[Ctx, Depends(get_ctx)]) -> Ctx:
+    async def dependency(ctx: CurrentCtx) -> Ctx:
         if not ctx.principal.can(screen, action):
             raise Forbidden("Vous n'avez pas le droit d'effectuer cette action.", code="droit_manquant",
                             fields={"permission": f"{screen}:{action}"})

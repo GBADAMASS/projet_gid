@@ -8,6 +8,7 @@ Un module désactivé dans le pays de l'utilisateur renvoie 403 sur toutes ses r
 La configuration est lue dans l'instantané signé (cache mémoire 60 s, puis base pays si le centre est injoignable).
 """
 import time
+from app.core.deps import CurrentCtx
 from collections.abc import Callable, Coroutine
 from typing import Annotated, Any
 
@@ -35,7 +36,7 @@ def clear_cache() -> None:
 
 
 def module_enabled(module: str) -> Callable[..., Coroutine[Any, Any, Ctx]]:
-    async def dependency(ctx: Annotated[Ctx, Depends(get_ctx)]) -> Ctx:
+    async def dependency(ctx: CurrentCtx) -> Ctx:
         if not (await active_modules(ctx.principal.country)).get(module, False):
             raise Forbidden("Ce module n'est pas activé dans votre pays.", code="module_inactif",
                             fields={"module": module})

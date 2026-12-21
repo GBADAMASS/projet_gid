@@ -4,7 +4,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends
 
 from app.core import audit
-from app.core.deps import Ctx, CurrentCtx, require
+from app.core.deps import Ctx, require
 from app.modules.rh import schemas as s
 from app.modules.rh import service as svc
 
@@ -80,7 +80,7 @@ async def get_employee(employee_id: UUID, ctx: Ctx = Depends(require("rh.employe
 
 
 @router.patch("/employees/{employee_id}", response_model=s.EmployeeOut)
-async def update_employee(employee_id: UUID, data: s.EmployeeUpdate, ctx: CurrentCtx = Depends(require("rh.employees", "update"))):
+async def update_employee(employee_id: UUID, data: s.EmployeeUpdate, ctx: Ctx = Depends(require("rh.employees", "update"))):
     before = await svc.EmployeeService.get(ctx.session, employee_id)
     result = await svc.EmployeeService.update(ctx.session, employee_id, **data.model_dump(exclude_unset=True))
     await audit.record(

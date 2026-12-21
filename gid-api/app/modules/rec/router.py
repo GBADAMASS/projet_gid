@@ -5,7 +5,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, Query
 
 from app.core import audit
-from app.core.deps import Ctx, CurrentCtx, require
+from app.core.deps import Ctx, require
 from app.core.errors import NotFound
 from app.core.pagination import Page, PageParams, page_of, paginate
 from app.core.schemas import Reason
@@ -79,7 +79,7 @@ overdue_cases = APIRouter(prefix="/overdue-cases", tags=["Cas de retard"])
 
 
 @overdue_cases.post("", response_model=OverdueCaseOut, status_code=201, summary="Créer un cas de retard")
-async def create_overdue_case(body: OverdueCaseCreate, ctx: CurrentCtx) -> OverdueCaseOut:
+async def create_overdue_case(body: OverdueCaseCreate, ctx: Ctx = Depends(require("rec.overdue_cases", "create"))) -> OverdueCaseOut:
     return await OverdueCaseService.create(ctx.session, body)
 
 
@@ -96,7 +96,7 @@ async def list_overdue_cases(ctx: Annotated[Ctx, Depends(require("rec.overdue_ca
 
 
 @overdue_cases.get("/{case_id}", response_model=OverdueCaseOut, summary="Récupérer un cas de retard")
-async def get_overdue_case(case_id: UUID, ctx: CurrentCtx) -> OverdueCaseOut:
+async def get_overdue_case(case_id: UUID, ctx: Ctx = Depends(require("rec.overdue_cases", "view"))) -> OverdueCaseOut:
     return await OverdueCaseService.get(ctx.session, case_id)
 
 
@@ -112,12 +112,12 @@ payment_promises = APIRouter(prefix="/payment-promises", tags=["Promesses de pai
 
 
 @payment_promises.post("", response_model=PaymentPromiseOut, status_code=201, summary="Créer une promesse de paiement")
-async def create_payment_promise(body: PaymentPromiseCreate, ctx: CurrentCtx) -> PaymentPromiseOut:
+async def create_payment_promise(body: PaymentPromiseCreate, ctx: Ctx = Depends(require("rec.payment_promises", "create"))) -> PaymentPromiseOut:
     return await PaymentPromiseService.create(ctx.session, body)
 
 
 @payment_promises.get("/{promise_id}", response_model=PaymentPromiseOut, summary="Récupérer une promesse de paiement")
-async def get_payment_promise(promise_id: UUID, ctx: CurrentCtx) -> PaymentPromiseOut:
+async def get_payment_promise(promise_id: UUID, ctx: Ctx = Depends(require("rec.payment_promises", "view"))) -> PaymentPromiseOut:
     return await PaymentPromiseService.get(ctx.session, promise_id)
 
 
@@ -162,7 +162,7 @@ claims = APIRouter(prefix="/claims", tags=["Réclamations"])
 
 
 @claims.post("", response_model=ClaimOut, status_code=201, summary="Créer une réclamation")
-async def create_claim(body: ClaimCreate, ctx: CurrentCtx) -> ClaimOut:
+async def create_claim(body: ClaimCreate, ctx: Ctx = Depends(require("rec.claims", "create"))) -> ClaimOut:
     return await ClaimService.create(ctx.session, body)
 
 
@@ -179,7 +179,7 @@ async def list_claims(ctx: Annotated[Ctx, Depends(require("rec.claims", "view"))
 
 
 @claims.get("/{claim_id}", response_model=ClaimOut, summary="Récupérer une réclamation")
-async def get_claim(claim_id: UUID, ctx: CurrentCtx) -> ClaimOut:
+async def get_claim(claim_id: UUID, ctx: Ctx = Depends(require("rec.claims", "view"))) -> ClaimOut:
     return await ClaimService.get(ctx.session, claim_id)
 
 
@@ -195,12 +195,12 @@ claim_events = APIRouter(prefix="/claim-events", tags=["Événements de réclama
 
 
 @claim_events.post("", response_model=ClaimEventOut, status_code=201, summary="Créer un événement sur une réclamation")
-async def create_claim_event(body: ClaimEventCreate, ctx: CurrentCtx) -> ClaimEventOut:
+async def create_claim_event(body: ClaimEventCreate, ctx: Ctx = Depends(require("rec.claims", "update"))) -> ClaimEventOut:
     return await ClaimEventService.create(ctx.session, body)
 
 
 @claim_events.get("", response_model=list[ClaimEventOut], summary="Lister les événements d'une réclamation")
-async def list_claim_events(claim_id: Annotated[UUID, Query(alias="claimId")], ctx: CurrentCtx) -> list[ClaimEventOut]:
+async def list_claim_events(claim_id: Annotated[UUID, Query(alias="claimId")], ctx: Ctx = Depends(require("rec.claims", "view"))) -> list[ClaimEventOut]:
     return await ClaimEventService.list_by_claim(ctx.session, claim_id)
 
 
