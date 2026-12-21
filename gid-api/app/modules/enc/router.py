@@ -1,8 +1,11 @@
 """Routes du module 8 : /payments, /payment-proofs, /mobile-money, /receipts, /commercial-qr."""
+import hashlib
+import hmac
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Header, Query, Request, HTTPException
+from sqlalchemy import select
 
 from app.core import audit
 from app.core.deps import Ctx, CurrentCtx, require
@@ -14,6 +17,7 @@ from app.modules.enc.schemas import (
     PaymentCreate, PaymentOut, PaymentValidate, PaymentReject,
     PaymentProofCreate, PaymentProofOut,
     MobileMoneyTransactionCreate, MobileMoneyTransactionOut,
+    MobileMoneyWebhookPayload, MobileMoneyWebhookResponse,
     ReceiptCreate, ReceiptOut,
     CommercialQRCreate, CommercialQROut,
 )
@@ -110,10 +114,90 @@ async def initiate_mobile_money(body: MobileMoneyTransactionCreate, ctx: Current
     return await MobileMoneyService.create_transaction(ctx.session, body, ctx.principal.country)
 
 
-@mobile_money.post("/webhook", summary="Webhook de callback Mobile Money (signé, idempotent)")
-async def mobile_money_webhook():
-    # TODO: Implémenter le webhook avec signature HMAC et idempotence
-    pass
+@mobile_money.post("/webhook", response_model=MobileMoneyWebhookResponse,
+                   summary="Webhook de callback Mobile Money (signé, idempotent)")
+async def mobile_money_webhook(
+    payload: MobileMoneyWebhookPayload,
+    request: Request,
+    x_webhook_signature: Annotated[str, Header(alias="X-Webhook-Signature")],
+    ctx: CurrentCtx
+) -> MobileMoneyWebhookResponse:
+    """
+    Webhook de callback Mobile Money avec signature HMAC et idempotence.
+
+    Processus :
+    1. Vérifier la signature HMAC
+    2. Vérifier l'idempotence (référence unique)
+    3. Mettre à jour le statut de la transaction
+    4. Valider automatiquement le paiement si succès
+    """
+    # TODO: Récupérer le secret webhook depuis la configuration centrale
+    # Pour l'instant, utiliser un placeholder (à configurer par pays)
+    webhook_secret = "YOUR_WEBHOOK_SECRET_CHANGE_ME"
+
+    # Vérification de la signature HMAC
+    body_bytes = await request.body()
+    expected_signature = hmac.new(
+        webhook_secret.encode(),
+        body_bytes,
+        hashlib.sha256
+    ).hexdigest()
+
+    if not hmac.compare_digest(expected_signature, x_webhook_signature):
+        raise HTTPException(status_code=401, detail="Signature invalide")
+
+    # Vérification de l'idempotence (référence déjà traitée ?)
+    existing_txn = await ctx.session.execute(
+        select(MobileMoneyTransaction).where(
+            MobileMoneyTransaction.reference == payload.reference
+        )
+    )
+    existing_txn = existing_txn.scalar_one_or_none()
+
+    if existing_txn and existing_txn.status in ("success", "failed"):
+        # Déjà traité, retourner success pour idempotence
+        return MobileMoneyWebhookResponse(
+            status="already_processed",
+            message="Transaction déjà traitée"
+        )
+
+    # Mise à jour de la transaction
+    if existing_txn:
+        existing_txn.status = payload.status
+        existing_txn.raw_payload = payload.model_dump()
+        await ctx.session.flush()
+    else:
+        # Cas rare : webhook reçu avant création de transaction locale
+        # Créer une transaction fantôme pour traçabilité
+        await MobileMoneyService.create_transaction(
+            ctx.session,
+            MobileMoneyTransactionCreate(
+                payment_id=None,  # À lier ultérieurement
+                operator=payload.operator,
+                reference=payload.reference,
+                amount=payload.amount,
+                raw_payload=payload.model_dump()
+            ),
+            ctx.principal.country
+        )
+
+    # Si le paiement est réussi, valider automatiquement le paiement associé
+    if payload.status == "success" and existing_txn and existing_txn.payment_id:
+        try:
+            await PaymentService.validate(
+                ctx.session,
+                existing_txn.payment_id,
+                PaymentValidate(reason=f"Validation automatique Mobile Money : {payload.reference}"),
+                ctx.principal.country
+            )
+        except Exception as e:
+            # Logger l'erreur mais ne pas bloquer la réponse du webhook
+            print(f"Erreur validation automatique paiement : {e}")
+
+    return MobileMoneyWebhookResponse(
+        status="received",
+        message="Webhook traité avec succès"
+    )
 
 
 # ── Reçus ───────────────────────────────────────────────────────────────────────────

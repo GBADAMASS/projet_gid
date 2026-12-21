@@ -78,7 +78,7 @@ class PaymentProofOut(Schema):
 
 class MobileMoneyTransactionCreate(Schema):
     """Création d'une transaction Mobile Money (ENC-06)."""
-    payment_id: UUID
+    payment_id: UUID | None = Field(None, description="Référence vers le paiement (None si webhook reçu avant création)")
     operator: str = Field(max_length=30, description="T-Money, Flooz, Orange Money, Moov Money")
     reference: str = Field(max_length=100, description="Référence de transaction unique")
     amount: int = Field(gt=0, description="Montant en FCFA")
@@ -96,6 +96,24 @@ class MobileMoneyTransactionOut(Schema):
     raw_payload: dict[str, Any] | None
     created_at: datetime
     updated_at: datetime
+
+
+class MobileMoneyWebhookPayload(Schema):
+    """Payload du webhook Mobile Money (signé par l'opérateur)."""
+    transaction_id: str = Field(description="ID de transaction de l'opérateur")
+    reference: str = Field(description="Référence de transaction unique")
+    status: Literal["success", "failed"] = Field(description="Statut de la transaction")
+    amount: int = Field(description="Montant en FCFA")
+    operator: str = Field(description="Opérateur : T-Money, Flooz, Orange Money, Moov Money")
+    phone: str = Field(description="Numéro de téléphone du client")
+    timestamp: datetime = Field(description="Horodatage de la transaction")
+    signature: str = Field(description="Signature HMAC pour vérification")
+
+
+class MobileMoneyWebhookResponse(Schema):
+    """Réponse du webhook Mobile Money."""
+    status: Literal["received", "already_processed"]
+    message: str
 
 
 # ── Reçus ───────────────────────────────────────────────────────────────────────────

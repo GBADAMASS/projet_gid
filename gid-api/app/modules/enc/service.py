@@ -176,13 +176,15 @@ class MobileMoneyService:
         Créer une transaction Mobile Money (ENC-06).
         - Référence unique de transaction
         - Payload brut de l'opérateur
+        - payment_id peut être None si webhook reçu avant création (cas rare)
         """
-        # Vérifier que le paiement existe et appartient au pays
-        payment = await db.get(Payment, data.payment_id)
-        if not payment:
-            raise NotFound("Paiement non trouvé")
-        if payment.country_code != country_code:
-            raise BusinessRule("Paiement hors de votre pays")
+        # Vérifier que le paiement existe si payment_id est fourni
+        if data.payment_id:
+            payment = await db.get(Payment, data.payment_id)
+            if not payment:
+                raise NotFound("Paiement non trouvé")
+            if payment.country_code != country_code:
+                raise BusinessRule("Paiement hors de votre pays")
 
         txn = MobileMoneyTransaction(
             id=uuid7(),
