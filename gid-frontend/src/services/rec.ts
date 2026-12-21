@@ -2,7 +2,7 @@
 
 import { api } from '@/lib/api';
 import type {
-  ReminderRule, ReminderLog, OverdueCase, PaymentPromise, Penalty, Claim, ClaimEvent,
+  ReminderRule, OverdueCase, PaymentPromise, Penalty, Claim, ClaimEvent,
   ReminderRuleCreate, ReminderRuleUpdate, OverdueCaseCreate, OverdueCaseUpdate,
   PaymentPromiseCreate, PaymentPromiseUpdate, PenaltyCreate, ClaimCreate, ClaimUpdate, ClaimEventCreate
 } from '@/types/rec';

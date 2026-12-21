@@ -122,6 +122,10 @@ const Assets = p(() => import('@/pages/cpt/AssetsPage'));
 const BankAccounts = p(() => import('@/pages/cpt/BankAccountsPage'));
 const Reconciliations = p(() => import('@/pages/cpt/ReconciliationsPage'));
 // Module RH — Ressources humaines (Assistant BRICE)
+const Employees = p(() => import('@/pages/rh/EmployeesPage'));
+const LeaveRequests = p(() => import('@/pages/rh/LeaveRequestsPage'));
+const OrgUnits = p(() => import('@/pages/rh/OrgUnitsPage'));
+const Positions = p(() => import('@/pages/rh/PositionsPage'));
 const Contracts = p(() => import('@/pages/rh/ContractsPage'));
 const PayrollRuns = p(() => import('@/pages/rh/PayrollRunsPage'));
 const CareerEvents = p(() => import('@/pages/rh/CareerEventsPage'));
@@ -234,7 +238,7 @@ export default function App() {
           <Route path="/stock/mouvements" element={g(BO, <StockMovements />)} />
           <Route path="/stock/transferts" element={g(BO, <StockTransfers />)} />
           <Route path="/stock/commandes" element={g(BO, <StockPurchaseOrders />)} />
-          <Route path="/stock/inventaires" element={g(BO, <StockInventaries />)} />
+          <Route path="/stock/inventaires" element={g(BO, <StockInventories />)} />
           {/* Module REC — Relances et recouvrement */}
           <Route path="/rec/regles-relance" element={g(['admin'], <ReminderRules />)} />
           <Route path="/rec/cas-retard" element={g(['comptable', 'superviseur', 'direction', 'admin'], <OverdueCases />)} />
@@ -255,6 +259,10 @@ export default function App() {
           <Route path="/cpt/comptes-bancaires" element={g(['comptable', 'direction', 'admin'], <BankAccounts />)} />
           <Route path="/cpt/rapprochements" element={g(['comptable', 'direction', 'admin'], <Reconciliations />)} />
           {/* Module RH — Ressources humaines */}
+          <Route path="/rh/employes" element={g(['admin', 'direction'], <Employees />)} />
+          <Route path="/rh/conges" element={g(['admin', 'direction'], <LeaveRequests />)} />
+          <Route path="/rh/unites" element={g(['admin', 'direction'], <OrgUnits />)} />
+          <Route path="/rh/postes" element={g(['admin', 'direction'], <Positions />)} />
           <Route path="/rh/contrats" element={g(['admin', 'direction'], <Contracts />)} />
           <Route path="/rh/executions-paie" element={g(['admin', 'direction'], <PayrollRuns />)} />
           <Route path="/rh/evenements-carriere" element={g(['admin', 'direction'], <CareerEvents />)} />

@@ -5,7 +5,6 @@ import { orgUnitService } from '@/services/rh';
 import type { OrgUnit } from '@/types/rh';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
-import { Badge } from '@/components/ui/Badge';
 import { Plus, Edit } from 'lucide-react';
 
 export default function OrgUnitsPage() {

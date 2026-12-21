@@ -15,7 +15,7 @@ export default function PaymentPromisesPage() {
   const loadPromises = async () => {
     try {
       // Liste des promesses (à adapter avec l'API)
-      const data = await paymentPromiseService.get('placeholder');
+      await paymentPromiseService.get('placeholder');
       // Pour l'instant, vide car l'API ne liste pas toutes les promesses
       setPromises([]);
     } catch (error) {
