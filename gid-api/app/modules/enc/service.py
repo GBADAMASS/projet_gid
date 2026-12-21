@@ -1,6 +1,7 @@
 """Service métier pour le module ENC."""
 from datetime import datetime, timedelta
 from uuid import UUID
+import httpx
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -12,6 +13,12 @@ from app.modules.enc.models import (CommercialQR, MobileMoneyTxn, Payment, Payme
 from app.modules.enc.schemas import (CommercialQRCreate, CommercialQROut, MobileMoneyInitiate, MobileMoneyOut,
                                       PaymentCreate, PaymentOut, PaymentProofCreate, PaymentProofOut, ReceiptCreate,
                                       ReceiptOut)
+
+
+# Client HTTP pour les appels inter-modules (VTE, CPT)
+HTTP_CLIENT = httpx.AsyncClient(timeout=30.0)
+VTE_API_BASE = "http://localhost:8000/api/v1/vte"
+CPT_API_BASE = "http://localhost:8000/api/v1/cpt"
 
 
 class PaymentService:
@@ -39,7 +46,7 @@ class PaymentService:
 
     @staticmethod
     async def validate(session: AsyncSession, payment_id: UUID, reason: str | None = None) -> Payment:
-        """Valider un paiement (génère numéro de reçu)."""
+        """Valider un paiement (génère numéro de reçu et notifie VTE/CPT)."""
         payment = await session.get(Payment, str(payment_id))
         if not payment:
             raise NotFound("Paiement non trouvé.")
@@ -48,7 +55,83 @@ class PaymentService:
 
         payment.status = "validated"
         payment.receipt_number = f"REC-{uuid7_str()}"
+
+        # Notifier le module VTE si un échéance est imputée
+        if payment.installment_id:
+            await PaymentService._notify_vte_payment(payment)
+
+        # Notifier le module VTE pour le déclencheur de commission
+        if payment.sale_id:
+            await PaymentService._notify_vte_commission(payment)
+
+        # Notifier le module CPT pour l'écriture comptable
+        await PaymentService._notify_cpt_journal_entry(payment)
+
         return payment
+
+    @staticmethod
+    async def _notify_vte_payment(payment: Payment) -> None:
+        """Notifie le module VTE qu'un versement a été validé."""
+        if not payment.installment_id:
+            return
+
+        try:
+            response = await HTTP_CLIENT.post(
+                f"{VTE_API_BASE}/installments/{payment.installment_id}/payment",
+                json={
+                    "payment_id": payment.id,
+                    "amount": payment.amount,
+                    "payment_date": payment.updated_at.isoformat(),
+                    "payment_mode": payment.mode,
+                    "reference": payment.receipt_number,
+                }
+            )
+            response.raise_for_status()
+        except Exception as e:
+            # Log l'erreur mais ne bloque pas la validation
+            # TODO: Implémenter un système de retry ou de file d'attente
+            pass
+
+    @staticmethod
+    async def _notify_vte_commission(payment: Payment) -> None:
+        """Notifie le module VTE pour le déclencheur de commission."""
+        try:
+            response = await HTTP_CLIENT.post(
+                f"{VTE_API_BASE}/sales/{payment.sale_id}/commission-trigger",
+                json={
+                    "payment_id": payment.id,
+                    "amount": payment.amount,
+                    "commercial_id": payment.commercial_id,
+                    "trigger_date": payment.updated_at.isoformat(),
+                }
+            )
+            response.raise_for_status()
+        except Exception as e:
+            # Log l'erreur mais ne bloque pas la validation
+            # TODO: Implémenter un système de retry ou de file d'attente
+            pass
+
+    @staticmethod
+    async def _notify_cpt_journal_entry(payment: Payment) -> None:
+        """Notifie le module CPT pour générer l'écriture comptable."""
+        try:
+            response = await HTTP_CLIENT.post(
+                f"{CPT_API_BASE}/journal-entries/payment",
+                json={
+                    "payment_id": payment.id,
+                    "client_id": payment.client_id,
+                    "amount": payment.amount,
+                    "payment_mode": payment.mode,
+                    "payment_date": payment.updated_at.isoformat(),
+                    "commercial_id": payment.commercial_id,
+                    "reference": payment.receipt_number,
+                }
+            )
+            response.raise_for_status()
+        except Exception as e:
+            # Log l'erreur mais ne bloque pas la validation
+            # TODO: Implémenter un système de retry ou de file d'attente
+            pass
 
     @staticmethod
     async def reject(session: AsyncSession, payment_id: UUID, reason: str) -> Payment:

@@ -5,8 +5,10 @@ from uuid import UUID
 from fastapi import APIRouter, Depends
 
 from app.core.deps import Ctx, CurrentCtx, require
+from app.core.errors import NotFound
 from app.core.schemas import Reason
 from app.modules.enc import service
+from app.modules.enc.models import Receipt
 from app.modules.enc.schemas import (CommercialQRCreate, CommercialQROut, MobileMoneyInitiate, MobileMoneyOut,
                                       PaymentCreate, PaymentOut, PaymentProofCreate, PaymentProofOut, ReceiptCreate,
                                       ReceiptOut)
