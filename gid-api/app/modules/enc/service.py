@@ -76,6 +76,7 @@ class PaymentService:
 
         # Intégration CPT : Créer l'écriture comptable automatique
         # Les comptes doivent être configurés dans la base de données (compte_client, compte_caisse, journal, période)
+        # Commenté pour l'instant car les comptes ne sont pas encore configurés
         # from app.modules.cpt.integration import IntegrationService
         # await IntegrationService.create_payment_move(
         #     db, payment_id, payment.amount, payment.client_id, payment.commercial_id,
@@ -83,6 +84,7 @@ class PaymentService:
         # )
 
         # Intégration REC : Résoudre le cas de retard si applicable
+        # Commenté pour l'instant car le module REC doit être actif
         # from app.modules.rec.integration import RecIntegrationService
         # await RecIntegrationService.resolve_overdue_on_payment(
         #     db, payment.installment_id, payment.amount
