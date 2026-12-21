@@ -641,3 +641,6 @@ export class NotificationService {
     return true;
   }
 }
+
+// ---------------------------------------------------------------- Export des services REC (Relances et recouvrement)
+export * from './rec';

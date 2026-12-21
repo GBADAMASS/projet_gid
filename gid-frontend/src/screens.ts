@@ -87,6 +87,11 @@ export const SCREENS: ScreenDef[] = [
   { n: 92, path: '/client/notifications', title: 'Centre de notifications', profile: 'Client', section: '06' },
   { n: 93, path: '/sav/tickets', title: 'Tickets SAV', profile: 'Administration', section: '06' },
   { n: 94, path: '/supervision/commerciaux', title: 'Traçabilité des commerciaux', profile: 'Supervision', section: 'K' },
+  // Module REC — Relances et recouvrement (Assistant BRICE)
+  { n: 100, path: '/rec/regles-relance', title: 'Règles de relance', profile: 'Administration', section: 'L' },
+  { n: 101, path: '/rec/cas-retard', title: 'Cas de retard', profile: 'Comptabilité', section: 'L' },
+  { n: 102, path: '/rec/promesses-paiement', title: 'Promesses de paiement', profile: 'Comptabilité', section: 'L' },
+  { n: 103, path: '/rec/reclamations', title: 'Réclamations clients', profile: 'Administration', section: 'L' },
   ...PROSPECTION_SCREENS.map((s) => ({ ...s, profile: 'Commercial' as Profile })),
   ...INSTALLMENT_SCREENS,
   { n: 68, path: '/client/echeances/payer', title: 'Paiement Mobile Money', profile: 'Client', section: 'L' },

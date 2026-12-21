@@ -102,6 +102,11 @@ const SavTickets = p(() => import('@/pages/sav/SavTicketsPage'));
 const SavTicketCreate = p(() => import('@/pages/sav/SavTicketCreatePage'));
 const CommercialTrace = p(() => import('@/pages/supervision/CommercialTracePage'));
 const NotificationCenter = p(() => import('@/pages/notifications/NotificationCenterPage'));
+// Module REC — Relances et recouvrement (Assistant BRICE)
+const ReminderRules = p(() => import('@/pages/rec/ReminderRulesPage'));
+const OverdueCases = p(() => import('@/pages/rec/OverdueCasesPage'));
+const PaymentPromises = p(() => import('@/pages/rec/PaymentPromisesPage'));
+const Claims = p(() => import('@/pages/rec/ClaimsPage'));
 
 const g = (roles: Role[], el: ReactNode) => <RequireRole roles={roles}>{el}</RequireRole>;
 
@@ -211,7 +216,12 @@ export default function App() {
           <Route path="/stock/mouvements" element={g(BO, <StockMovements />)} />
           <Route path="/stock/transferts" element={g(BO, <StockTransfers />)} />
           <Route path="/stock/commandes" element={g(BO, <StockPurchaseOrders />)} />
-          <Route path="/stock/inventaires" element={g(BO, <StockInventories />)} />
+          <Route path="/stock/inventaires" element={g(BO, <StockInventaries />)} />
+          {/* Module REC — Relances et recouvrement */}
+          <Route path="/rec/regles-relance" element={g(['admin'], <ReminderRules />)} />
+          <Route path="/rec/cas-retard" element={g(['comptable', 'superviseur', 'direction', 'admin'], <OverdueCases />)} />
+          <Route path="/rec/promesses-paiement" element={g(['comptable', 'superviseur', 'direction', 'admin'], <PaymentPromises />)} />
+          <Route path="/rec/reclamations" element={g(['admin', 'direction', 'comptable', 'superviseur'], <Claims />)} />
         </Route>
 
         {PROSPECTION_ROUTES}
