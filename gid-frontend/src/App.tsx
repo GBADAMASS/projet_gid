@@ -118,9 +118,13 @@ const FiscalYears = p(() => import('@/pages/cpt/FiscalYearsPage'));
 const Partners = p(() => import('@/pages/cpt/PartnersPage'));
 const PaymentBatches = p(() => import('@/pages/cpt/PaymentBatchesPage'));
 const Budgets = p(() => import('@/pages/cpt/BudgetsPage'));
+const Assets = p(() => import('@/pages/cpt/AssetsPage'));
+const BankAccounts = p(() => import('@/pages/cpt/BankAccountsPage'));
+const Reconciliations = p(() => import('@/pages/cpt/ReconciliationsPage'));
 // Module RH — Ressources humaines (Assistant BRICE)
 const Contracts = p(() => import('@/pages/rh/ContractsPage'));
 const PayrollRuns = p(() => import('@/pages/rh/PayrollRunsPage'));
+const CareerEvents = p(() => import('@/pages/rh/CareerEventsPage'));
 
 const g = (roles: Role[], el: ReactNode) => <RequireRole roles={roles}>{el}</RequireRole>;
 
@@ -247,9 +251,13 @@ export default function App() {
           <Route path="/cpt/tiers" element={g(['comptable', 'direction', 'admin'], <Partners />)} />
           <Route path="/cpt/lots-paiement" element={g(['comptable', 'direction', 'admin'], <PaymentBatches />)} />
           <Route path="/cpt/budgets" element={g(['comptable', 'direction', 'admin'], <Budgets />)} />
+          <Route path="/cpt/immobilisations" element={g(['comptable', 'direction', 'admin'], <Assets />)} />
+          <Route path="/cpt/comptes-bancaires" element={g(['comptable', 'direction', 'admin'], <BankAccounts />)} />
+          <Route path="/cpt/rapprochements" element={g(['comptable', 'direction', 'admin'], <Reconciliations />)} />
           {/* Module RH — Ressources humaines */}
           <Route path="/rh/contrats" element={g(['admin', 'direction'], <Contracts />)} />
           <Route path="/rh/executions-paie" element={g(['admin', 'direction'], <PayrollRuns />)} />
+          <Route path="/rh/evenements-carriere" element={g(['admin', 'direction'], <CareerEvents />)} />
         </Route>
 
         {PROSPECTION_ROUTES}
