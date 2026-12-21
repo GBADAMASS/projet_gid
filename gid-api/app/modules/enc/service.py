@@ -58,6 +58,10 @@ class PaymentService:
         Valider un paiement (ENC-08).
         - Change le statut de declared à validated
         - Génère un numéro de reçu unique par pays
+
+        INTÉGRATIONS À ACTIVER :
+        - CPT : Créer l'écriture comptable automatique (voir app.modules.cpt.integration.IntegrationService.create_payment_move)
+        - REC : Résoudre le cas de retard si applicable (voir app.modules.rec.integration.RecIntegrationService.resolve_overdue_on_payment)
         """
         payment = await db.get(Payment, payment_id)
         if not payment:
@@ -69,6 +73,21 @@ class PaymentService:
 
         payment.status = "validated"
         payment.receipt_number = f"REC-{country_code}-{payment.created_at.strftime('%Y%m%d%H%M%S')}"
+
+        # Intégration CPT : Créer l'écriture comptable automatique
+        # Les comptes doivent être configurés dans la base de données (compte_client, compte_caisse, journal, période)
+        # from app.modules.cpt.integration import IntegrationService
+        # await IntegrationService.create_payment_move(
+        #     db, payment_id, payment.amount, payment.client_id, payment.commercial_id,
+        #     journal_id, period_id, compte_client_id, compte_caisse_id, country_code
+        # )
+
+        # Intégration REC : Résoudre le cas de retard si applicable
+        # from app.modules.rec.integration import RecIntegrationService
+        # await RecIntegrationService.resolve_overdue_on_payment(
+        #     db, payment.installment_id, payment.amount
+        # )
+
         await db.commit()
         await db.refresh(payment)
         return PaymentOut.model_validate(payment)
