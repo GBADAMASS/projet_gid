@@ -92,6 +92,11 @@ export const SCREENS: ScreenDef[] = [
   { n: 101, path: '/rec/cas-retard', title: 'Cas de retard', profile: 'Comptabilité', section: 'L' },
   { n: 102, path: '/rec/promesses-paiement', title: 'Promesses de paiement', profile: 'Comptabilité', section: 'L' },
   { n: 103, path: '/rec/reclamations', title: 'Réclamations clients', profile: 'Administration', section: 'L' },
+  // Module CPT — Comptabilité complète (Assistant BRICE)
+  { n: 110, path: '/cpt/comptes', title: 'Plan comptable', profile: 'Comptabilité', section: 'L' },
+  { n: 111, path: '/cpt/journaux', title: 'Journaux comptables', profile: 'Comptabilité', section: 'L' },
+  { n: 112, path: '/cpt/ecritures', title: 'Écritures comptables', profile: 'Comptabilité', section: 'L' },
+  { n: 113, path: '/cpt/factures', title: 'Factures', profile: 'Comptabilité', section: 'L' },
   ...PROSPECTION_SCREENS.map((s) => ({ ...s, profile: 'Commercial' as Profile })),
   ...INSTALLMENT_SCREENS,
   { n: 68, path: '/client/echeances/payer', title: 'Paiement Mobile Money', profile: 'Client', section: 'L' },

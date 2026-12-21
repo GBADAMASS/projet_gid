@@ -107,6 +107,11 @@ const ReminderRules = p(() => import('@/pages/rec/ReminderRulesPage'));
 const OverdueCases = p(() => import('@/pages/rec/OverdueCasesPage'));
 const PaymentPromises = p(() => import('@/pages/rec/PaymentPromisesPage'));
 const Claims = p(() => import('@/pages/rec/ClaimsPage'));
+// Module CPT — Comptabilité complète (Assistant BRICE)
+const Accounts = p(() => import('@/pages/cpt/AccountsPage'));
+const Journals = p(() => import('@/pages/cpt/JournalsPage'));
+const Moves = p(() => import('@/pages/cpt/MovesPage'));
+const Invoices = p(() => import('@/pages/cpt/InvoicesPage'));
 
 const g = (roles: Role[], el: ReactNode) => <RequireRole roles={roles}>{el}</RequireRole>;
 
@@ -222,6 +227,11 @@ export default function App() {
           <Route path="/rec/cas-retard" element={g(['comptable', 'superviseur', 'direction', 'admin'], <OverdueCases />)} />
           <Route path="/rec/promesses-paiement" element={g(['comptable', 'superviseur', 'direction', 'admin'], <PaymentPromises />)} />
           <Route path="/rec/reclamations" element={g(['admin', 'direction', 'comptable', 'superviseur'], <Claims />)} />
+          {/* Module CPT — Comptabilité complète */}
+          <Route path="/cpt/comptes" element={g(['comptable', 'direction', 'admin'], <Accounts />)} />
+          <Route path="/cpt/journaux" element={g(['comptable', 'direction', 'admin'], <Journals />)} />
+          <Route path="/cpt/ecritures" element={g(['comptable', 'direction', 'admin'], <Moves />)} />
+          <Route path="/cpt/factures" element={g(['comptable', 'direction', 'admin'], <Invoices />)} />
         </Route>
 
         {PROSPECTION_ROUTES}

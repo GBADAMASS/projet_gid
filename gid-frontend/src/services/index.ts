@@ -644,3 +644,6 @@ export class NotificationService {
 
 // ---------------------------------------------------------------- Export des services REC (Relances et recouvrement)
 export * from './rec';
+
+// ---------------------------------------------------------------- Export des services CPT (Comptabilité complète)
+export * from './cpt';
