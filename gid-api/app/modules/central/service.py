@@ -18,7 +18,7 @@ from app.core.security import sha256, sign_payload
 from app.db.session import CENTRAL, databases
 from app.db.shared_models import ConfigSnapshot
 from app.modules.central.models import (ArticleType, Country, DocumentTemplate, ModuleActivation, PaymentPlan,
-                                        Threshold, ValidationCircuit, ConfigVersion)
+                                        Threshold, ValidationCircuit, ConfigVersion, IntegrationSecret)
 
 log = logging.getLogger("gid.central")
 
@@ -169,6 +169,10 @@ async def build_snapshot(session: AsyncSession, country: str) -> dict[str, Any]:
         .order_by(DocumentTemplate.code))).scalars()
     circuits = (await session.execute(select(ValidationCircuit).where(ValidationCircuit.country_code == country)
                                       .order_by(ValidationCircuit.object_type))).scalars()
+    secrets = (await session.execute(select(IntegrationSecret).where(
+        IntegrationSecret.country_code == country,
+        IntegrationSecret.active.is_(True)
+    ).order_by(IntegrationSecret.provider, IntegrationSecret.secret_key))).scalars()
     data = {
         "country": to_dict(c),
         "modules": {m.module: m.active for m in modules},
@@ -177,6 +181,7 @@ async def build_snapshot(session: AsyncSession, country: str) -> dict[str, Any]:
         "thresholds": [to_dict(t) for t in thresholds],
         "document_templates": [to_dict(t) for t in templates],
         "validation_circuits": [to_dict(v) for v in circuits],
+        "integration_secrets": {f"{s.provider}.{s.secret_key}": s.secret_value for s in secrets},
     }
     return json.loads(json.dumps(data, default=str, sort_keys=True))
 
@@ -243,3 +248,59 @@ async def consolidated(session: AsyncSession, kpi: str | None, since: Any, until
         row["by_country"][r.country_code] = r.value
         row["total"] += r.value
     return list(rows.values())
+
+
+# ── Secrets d'intégration ────────────────────────────────────────────────────────────────
+
+async def get_integration_secret(session: AsyncSession, country: str, provider: str, secret_key: str) -> str | None:
+    """Récupérer un secret d'intégration (webhook, SMS, WhatsApp, etc.)."""
+    secret = await session.execute(
+        select(IntegrationSecret).where(
+            IntegrationSecret.country_code == country,
+            IntegrationSecret.provider == provider,
+            IntegrationSecret.secret_key == secret_key,
+            IntegrationSecret.active.is_(True)
+        )
+    )
+    secret = secret.scalar_one_or_none()
+    return secret.secret_value if secret else None
+
+
+async def set_integration_secret(session: AsyncSession, actor: Actor, country: str, provider: str,
+                                 secret_key: str, secret_value: str, reason: str | None) -> IntegrationSecret:
+    """Créer ou mettre à jour un secret d'intégration."""
+    existing = await session.execute(
+        select(IntegrationSecret).where(
+            IntegrationSecret.country_code == country,
+            IntegrationSecret.provider == provider,
+            IntegrationSecret.secret_key == secret_key
+        )
+    )
+    existing = existing.scalar_one_or_none()
+
+    if existing:
+        before = to_dict(existing)
+        existing.secret_value = secret_value
+        existing.active = True
+        existing.updated_at = datetime.now(UTC)
+        after = to_dict(existing)
+        await history(session, actor, "integration_secret", existing.id, country=country,
+                      before=before, after=after, reason=reason)
+        await session.commit()
+        await session.refresh(existing)
+        return existing
+    else:
+        secret = IntegrationSecret(
+            id=uuid7(),
+            country_code=country,
+            provider=provider,
+            secret_key=secret_key,
+            secret_value=secret_value,
+            active=True
+        )
+        await save(session, secret, "Secret déjà existant.")
+        await history(session, actor, "integration_secret", secret.id, country=country,
+                      before=None, after=to_dict(secret), reason=reason)
+        await session.commit()
+        await session.refresh(secret)
+        return secret

@@ -188,3 +188,16 @@ class CountryKpi(CentralBase):
     value: Mapped[int] = mapped_column(BigInteger)
     unit: Mapped[str] = mapped_column(String(10), default="amount")
     pushed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class IntegrationSecret(UUIDPk, Timestamps, CentralBase):
+    """Secrets d'intégration par pays (webhook, SMS, WhatsApp, e-mail, API tiers)."""
+    __tablename__ = "integration_secret"
+    __table_args__ = (UniqueConstraint("country_code", "provider", "secret_key"),)
+
+    country_code: Mapped[str] = mapped_column(ForeignKey("country.code"), index=True)
+    provider: Mapped[str] = mapped_column(String(40), doc="mobile_money, sms, whatsapp, email, webhook")
+    secret_key: Mapped[str] = mapped_column(String(100), doc="Clé identifiant le secret (ex: webhook_signature)")
+    secret_value: Mapped[str] = mapped_column(Text, doc="Valeur du secret (chiffrée en prod)")
+    active: Mapped[bool] = mapped_column(Boolean, default=True)
+    notes: Mapped[str | None] = mapped_column(Text)

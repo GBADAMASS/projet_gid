@@ -8,5 +8,6 @@ register("central", {
     "central.thresholds": "Seuils et plafonds",
     "central.documents": "Modèles de documents et notifications",
     "central.circuits": "Circuits de validation",
+    "central.secrets": "Secrets d'intégration (webhook, SMS, WhatsApp, e-mail)",
     "central.consolidated": "Vue consolidée des trois pays",
 })

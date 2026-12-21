@@ -308,3 +308,24 @@ class KpiRow(Schema):
     unit: str
     by_country: dict[str, int]
     total: int
+
+
+class IntegrationSecretIn(ReasonMixin):
+    country_code: str = CountryCode
+    provider: str = Field(max_length=40, description="mobile_money, sms, whatsapp, email, webhook")
+    secret_key: str = Field(max_length=100, description="Clé identifiant le secret")
+    secret_value: str = Field(min_length=1, description="Valeur du secret")
+    active: bool = True
+    notes: str | None = None
+
+
+class IntegrationSecretOut(Schema):
+    id: UUID
+    country_code: str
+    provider: str
+    secret_key: str
+    secret_value: str
+    active: bool
+    notes: str | None
+    created_at: datetime
+    updated_at: datetime

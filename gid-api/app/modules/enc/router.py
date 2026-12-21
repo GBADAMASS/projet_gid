@@ -13,6 +13,7 @@ from app.core.errors import NotFound
 from app.core.pagination import Page, PageParams, page_of, paginate
 from app.core.schemas import Reason
 from app.modules.enc.models import Payment, PaymentProof, MobileMoneyTransaction, Receipt, CommercialQR
+from app.modules.enc.schemas import MobileMoneyTransactionCreate
 from app.modules.enc.schemas import (
     PaymentCreate, PaymentOut, PaymentValidate, PaymentReject,
     PaymentProofCreate, PaymentProofOut,
@@ -126,14 +127,27 @@ async def mobile_money_webhook(
     Webhook de callback Mobile Money avec signature HMAC et idempotence.
 
     Processus :
-    1. Vérifier la signature HMAC
-    2. Vérifier l'idempotence (référence unique)
-    3. Mettre à jour le statut de la transaction
-    4. Valider automatiquement le paiement si succès
+    1. Récupérer le secret webhook depuis la configuration centrale
+    2. Vérifier la signature HMAC
+    3. Vérifier l'idempotence (référence unique)
+    4. Mettre à jour le statut de la transaction
+    5. Valider automatiquement le paiement si succès
     """
-    # TODO: Récupérer le secret webhook depuis la configuration centrale
-    # Pour l'instant, utiliser un placeholder (à configurer par pays)
-    webhook_secret = "YOUR_WEBHOOK_SECRET_CHANGE_ME"
+    from app.db.session import CENTRAL, databases
+    from app.modules.central.service import get_integration_secret
+
+    # Récupérer le secret webhook depuis la configuration centrale
+    async with databases.session(CENTRAL) as central:
+        webhook_secret = await get_integration_secret(
+            central,
+            ctx.principal.country,
+            "mobile_money",
+            "webhook_signature"
+        )
+
+    if not webhook_secret:
+        # En dev, utiliser un placeholder si le secret n'est pas configuré
+        webhook_secret = "DEV_WEBHOOK_SECRET_CHANGE_ME"
 
     # Vérification de la signature HMAC
     body_bytes = await request.body()

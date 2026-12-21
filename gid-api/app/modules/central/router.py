@@ -10,20 +10,21 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.deps import Ctx, CurrentCtx, require
 from app.core.errors import BusinessRule, Forbidden
+from app.core.ids import uuid7
 from app.core.money import apply_rate, split_evenly
 from app.core.pagination import Page, PageParams, page_of, page_params, paginate
 from app.core.schemas import Reason
 from app.db.session import central_session
 from app.modules.central import service as svc
 from app.modules.central.models import (MODULES, ArticleField, ArticleType, Company, ConfigVersion, Country,
-                                        CountryKpi, Currency, DocumentTemplate, ModuleActivation, PaymentPlan,
-                                        Threshold, ValidationCircuit)
+                                        CountryKpi, Currency, DocumentTemplate, IntegrationSecret, ModuleActivation,
+                                        PaymentPlan, Threshold, ValidationCircuit)
 from app.modules.central.schemas import (ArticleTypeIn, ArticleTypeOut, ArticleTypePatch, CircuitIn, CircuitOut,
                                          CompanyIn, CompanyOut, ConfigVersionOut, CountryIn, CountryOut, CountryPatch,
                                          Coverage, CurrencyIO, DocumentTemplateIn, DocumentTemplateOut,
-                                         DocumentTemplatePatch, KpiIn, KpiRow, ModuleOut, ModuleToggle,
-                                         PaymentPlanIn, PaymentPlanOut, PaymentPlanPatch, PlanSaved, PreviewIn,
-                                         SimulationIn, SnapshotOut, ThresholdIn, ThresholdOut, ThresholdPatch)
+                                         DocumentTemplatePatch, IntegrationSecretIn, IntegrationSecretOut, KpiIn, KpiRow,
+                                         ModuleOut, ModuleToggle, PaymentPlanIn, PaymentPlanOut, PaymentPlanPatch, PlanSaved,
+                                         PreviewIn, SimulationIn, SnapshotOut, ThresholdIn, ThresholdOut, ThresholdPatch)
 
 router = APIRouter(prefix="/central", tags=["Centre de configuration"])
 consolidated_router = APIRouter(tags=["Vue consolidée"])
@@ -353,6 +354,63 @@ async def upsert_circuit(country: str, object_type: str, body: CircuitIn, db: Ce
     await svc.history(db, ctx.principal.actor, "validation_circuit", f"{country}:{object_type}", country=country,
                       before=before, after=svc.to_dict(obj), reason=body.reason)
     await db.commit()
+    return obj
+
+
+# ── Secrets d'intégration ─────────────────────────────────────────────────────────────
+
+@router.get("/integration-secrets", response_model=list[IntegrationSecretOut])
+async def list_integration_secrets(db: Central, country: str | None = None,
+                                  _: Ctx = can("central.secrets", "view")) -> list:
+    stmt = select(IntegrationSecret).order_by(IntegrationSecret.country_code, IntegrationSecret.provider)
+    if country:
+        stmt = stmt.where(IntegrationSecret.country_code == country)
+    return list((await db.execute(stmt)).scalars())
+
+
+@router.post("/integration-secrets", response_model=IntegrationSecretOut, status_code=201)
+async def create_integration_secret(body: IntegrationSecretIn, db: Central,
+                                   ctx: Ctx = can("central.secrets", "create")) -> IntegrationSecret:
+    await svc.get_or_404(db, Country, body.country_code, "Pays")
+    existing = await db.execute(
+        select(IntegrationSecret).where(
+            IntegrationSecret.country_code == body.country_code,
+            IntegrationSecret.provider == body.provider,
+            IntegrationSecret.secret_key == body.secret_key
+        )
+    )
+    existing = existing.scalar_one_or_none()
+    if existing:
+        raise BusinessRule("Ce secret existe déjà. Utilisez PATCH pour le mettre à jour.")
+    secret = IntegrationSecret(
+        id=uuid7(),
+        country_code=body.country_code,
+        provider=body.provider,
+        secret_key=body.secret_key,
+        secret_value=body.secret_value,
+        active=body.active,
+        notes=body.notes
+    )
+    await svc.save(db, secret, "Secret déjà existant.")
+    await svc.history(db, ctx.principal.actor, "integration_secret", secret.id, country=body.country_code,
+                      before=None, after=svc.to_dict(secret), reason=body.reason)
+    await db.commit()
+    await db.refresh(secret)
+    return secret
+
+
+@router.patch("/integration-secrets/{secret_id}", response_model=IntegrationSecretOut)
+async def update_integration_secret(secret_id: UUID, body: IntegrationSecretIn, db: Central,
+                                   ctx: Ctx = can("central.secrets", "update")) -> IntegrationSecret:
+    obj = await svc.get_or_404(db, IntegrationSecret, secret_id, "Secret d'intégration")
+    before = svc.to_dict(obj)
+    obj.secret_value = body.secret_value
+    obj.active = body.active
+    obj.notes = body.notes
+    await svc.history(db, ctx.principal.actor, "integration_secret", obj.id, country=obj.country_code,
+                      before=before, after=svc.to_dict(obj), reason=body.reason)
+    await db.commit()
+    await db.refresh(obj)
     return obj
 
 
