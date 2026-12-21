@@ -1,0 +1,131 @@
+"""Routes du module ENC : /api/v1/enc/*"""
+from typing import Annotated
+from uuid import UUID
+
+from fastapi import APIRouter, Depends
+
+from app.core.deps import Ctx, CurrentCtx, require
+from app.core.schemas import Reason
+from app.modules.enc import service
+from app.modules.enc.schemas import (CommercialQRCreate, CommercialQROut, MobileMoneyInitiate, MobileMoneyOut,
+                                      PaymentCreate, PaymentOut, PaymentProofCreate, PaymentProofOut, ReceiptCreate,
+                                      ReceiptOut)
+
+router = APIRouter(prefix="/enc", tags=["Encaissement"])
+
+# ── Paiements ───────────────────────────────────────────────────────────────────────
+
+payments = APIRouter(prefix="/payments", tags=["Paiements"])
+
+
+@payments.post("", response_model=PaymentOut, status_code=201, summary="Créer un versement")
+async def create_payment(body: PaymentCreate, ctx: CurrentCtx) -> dict:
+    payment = await service.PaymentService.create(ctx.session, body)
+    await ctx.session.commit()
+    return service.PaymentService.to_out(payment)
+
+
+@payments.get("", response_model=list[PaymentOut], summary="Lister les paiements d'un client")
+async def list_payments(ctx: Annotated[Ctx, Depends(require("enc.payments", "view"))],
+                       client_id: UUID) -> list[dict]:
+    payments = await service.PaymentService.list_by_client(ctx.session, client_id)
+    return [service.PaymentService.to_out(p) for p in payments]
+
+
+@payments.get("/{payment_id}", response_model=PaymentOut, summary="Récupérer un versement")
+async def get_payment(payment_id: UUID, ctx: CurrentCtx) -> dict:
+    payment = await service.PaymentService.get(ctx.session, payment_id)
+    return service.PaymentService.to_out(payment)
+
+
+@payments.post("/{payment_id}/validate", response_model=PaymentOut, summary="Valider un versement")
+async def validate_payment(payment_id: UUID,
+                          ctx: Annotated[Ctx, Depends(require("enc.payments", "validate"))],
+                          body: Reason | None = None) -> dict:
+    payment = await service.PaymentService.validate(ctx.session, payment_id, body.reason if body else None)
+    await ctx.session.commit()
+    return service.PaymentService.to_out(payment)
+
+
+@payments.post("/{payment_id}/reject", response_model=PaymentOut, summary="Rejeter un versement")
+async def reject_payment(payment_id: UUID, body: Reason,
+                        ctx: Annotated[Ctx, Depends(require("enc.payments", "validate"))]) -> dict:
+    payment = await service.PaymentService.reject(ctx.session, payment_id, body.reason)
+    await ctx.session.commit()
+    return service.PaymentService.to_out(payment)
+
+
+# ── Preuves de paiement ──────────────────────────────────────────────────────────────
+
+proofs = APIRouter(prefix="/payment-proofs", tags=["Preuves de paiement"])
+
+
+@proofs.post("", response_model=PaymentProofOut, status_code=201, summary="Créer une preuve de paiement")
+async def create_proof(body: PaymentProofCreate, ctx: CurrentCtx) -> dict:
+    proof = await service.PaymentProofService.create(ctx.session, body)
+    await ctx.session.commit()
+    return service.PaymentProofService.to_out(proof)
+
+
+# ── Mobile Money ─────────────────────────────────────────────────────────────────────
+
+mobile_money = APIRouter(prefix="/mobile-money", tags=["Mobile Money"])
+
+
+@mobile_money.post("/initiate", response_model=MobileMoneyOut, status_code=201, summary="Initier un paiement Mobile Money")
+async def initiate_mobile_money(body: MobileMoneyInitiate, ctx: CurrentCtx) -> dict:
+    txn = await service.MobileMoneyService.create_transaction(ctx.session, body)
+    await ctx.session.commit()
+    return service.MobileMoneyService.to_out(txn)
+
+
+@mobile_money.post("/webhook", summary="Webhook de callback (TODO)")
+async def mobile_money_webhook() -> dict:
+    # TODO: Implémenter le webhook avec signature HMAC et idempotence
+    return {"detail": "Webhook Mobile Money à implémenter"}
+
+
+# ── Reçus ──────────────────────────────────────────────────────────────────────────
+
+receipts = APIRouter(prefix="/receipts", tags=["Reçus"])
+
+
+@receipts.post("", response_model=ReceiptOut, status_code=201, summary="Créer un reçu")
+async def create_receipt(body: ReceiptCreate, ctx: CurrentCtx) -> dict:
+    receipt = await service.ReceiptService.create(ctx.session, body)
+    await ctx.session.commit()
+    return service.ReceiptService.to_out(receipt)
+
+
+@receipts.get("/{receipt_id}", response_model=ReceiptOut, summary="Récupérer un reçu")
+async def get_receipt(receipt_id: UUID, ctx: CurrentCtx) -> dict:
+    from app.core.errors import NotFound
+    from app.modules.enc.models import Receipt
+
+    receipt = await ctx.session.get(Receipt, str(receipt_id))
+    if not receipt:
+        raise NotFound("Reçu non trouvé.")
+    return service.ReceiptService.to_out(receipt)
+
+
+# ── QR commerciaux ─────────────────────────────────────────────────────────────────
+
+commercial_qr = APIRouter(prefix="/commercial-qr", tags=["QR commerciaux"])
+
+
+@commercial_qr.post("", response_model=CommercialQROut, status_code=201, summary="Générer un QR de paiement")
+async def generate_qr(body: CommercialQRCreate, ctx: CurrentCtx) -> dict:
+    qr = await service.CommercialQRService.generate(ctx.session, body)
+    await ctx.session.commit()
+    return service.CommercialQRService.to_out(qr)
+
+
+@commercial_qr.post("/{qr_id}/deactivate", response_model=CommercialQROut, summary="Désactiver un QR")
+async def deactivate_qr(qr_id: UUID, ctx: CurrentCtx) -> dict:
+    qr = await service.CommercialQRService.deactivate(ctx.session, qr_id)
+    await ctx.session.commit()
+    return service.CommercialQRService.to_out(qr)
+
+
+for sub in (payments, proofs, mobile_money, receipts, commercial_qr):
+    router.include_router(sub)

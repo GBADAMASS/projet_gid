@@ -1,0 +1,211 @@
+"""Service métier pour le module ENC."""
+from datetime import datetime, timedelta
+from uuid import UUID
+
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.core.errors import NotFound, BusinessRule
+from app.core.ids import uuid7, uuid7_str
+from app.modules.enc.models import (CommercialQR, MobileMoneyTxn, Payment, PaymentProof, Receipt,
+                                     ReconciliationLog)
+from app.modules.enc.schemas import (CommercialQRCreate, CommercialQROut, MobileMoneyInitiate, MobileMoneyOut,
+                                      PaymentCreate, PaymentOut, PaymentProofCreate, PaymentProofOut, ReceiptCreate,
+                                      ReceiptOut)
+
+
+class PaymentService:
+    """Service pour la gestion des versements."""
+
+    @staticmethod
+    async def create(session: AsyncSession, data: PaymentCreate) -> Payment:
+        """Créer un nouveau paiement (statut 'declared')."""
+        payment = Payment(
+            id=uuid7(),
+            client_id=str(data.client_id),
+            sale_id=str(data.sale_id) if data.sale_id else None,
+            installment_id=str(data.installment_id) if data.installment_id else None,
+            amount=data.amount,
+            mode=data.mode,
+            status="declared",
+            commercial_id=str(data.commercial_id),
+            device_id=str(data.device_id) if data.device_id else None,
+            gps_latitude=data.gps_latitude,
+            gps_longitude=data.gps_longitude,
+            country_code=data.country_code.upper(),
+        )
+        session.add(payment)
+        return payment
+
+    @staticmethod
+    async def validate(session: AsyncSession, payment_id: UUID, reason: str | None = None) -> Payment:
+        """Valider un paiement (génère numéro de reçu)."""
+        payment = await session.get(Payment, str(payment_id))
+        if not payment:
+            raise NotFound("Paiement non trouvé.")
+        if payment.status != "declared":
+            raise BusinessRule("Seuls les paiements déclarés peuvent être validés.")
+
+        payment.status = "validated"
+        payment.receipt_number = f"REC-{uuid7_str()}"
+        return payment
+
+    @staticmethod
+    async def reject(session: AsyncSession, payment_id: UUID, reason: str) -> Payment:
+        """Rejeter un paiement."""
+        payment = await session.get(Payment, str(payment_id))
+        if not payment:
+            raise NotFound("Paiement non trouvé.")
+        if payment.status != "declared":
+            raise BusinessRule("Seuls les paiements déclarés peuvent être rejetés.")
+        if not reason:
+            raise BusinessRule("Le motif du rejet est obligatoire.")
+
+        payment.status = "rejected"
+        payment.rejection_reason = reason
+        return payment
+
+    @staticmethod
+    async def get(session: AsyncSession, payment_id: UUID) -> Payment:
+        """Récupérer un paiement par ID."""
+        payment = await session.get(Payment, str(payment_id))
+        if not payment:
+            raise NotFound("Paiement non trouvé.")
+        return payment
+
+    @staticmethod
+    async def list_by_client(session: AsyncSession, client_id: UUID) -> list[Payment]:
+        """Lister les paiements d'un client."""
+        stmt = select(Payment).where(Payment.client_id == str(client_id)).order_by(Payment.created_at.desc())
+        result = await session.execute(stmt)
+        return list(result.scalars())
+
+    @staticmethod
+    def to_out(payment: Payment) -> PaymentOut:
+        """Convertir un modèle en schéma de sortie."""
+        return PaymentOut.model_validate(payment)
+
+
+class PaymentProofService:
+    """Service pour la gestion des preuves de paiement."""
+
+    @staticmethod
+    async def create(session: AsyncSession, data: PaymentProofCreate) -> PaymentProof:
+        """Créer une preuve de paiement (empreinte ou signature)."""
+        proof = PaymentProof(
+            id=uuid7(),
+            payment_id=str(data.payment_id),
+            proof_type=data.proof_type,
+            encrypted_file=data.encrypted_file,
+            hash=data.hash,
+        )
+        session.add(proof)
+        return proof
+
+    @staticmethod
+    def to_out(proof: PaymentProof) -> PaymentProofOut:
+        """Convertir un modèle en schéma de sortie."""
+        return PaymentProofOut.model_validate(proof)
+
+
+class MobileMoneyService:
+    """Service pour la gestion des transactions Mobile Money."""
+
+    @staticmethod
+    async def create_transaction(session: AsyncSession, data: MobileMoneyInitiate) -> MobileMoneyTxn:
+        """Créer une transaction Mobile Money."""
+        txn = MobileMoneyTxn(
+            id=uuid7(),
+            payment_id=str(data.payment_id),
+            operator=data.operator,
+            reference=f"MM-{uuid7_str()}",
+            amount=data.amount,
+            status="pending",
+        )
+        session.add(txn)
+        return txn
+
+    @staticmethod
+    async def reconcile(session: AsyncSession, txn_id: UUID, status: str, error_message: str | None = None) -> ReconciliationLog:
+        """Rapprocher une transaction avec un paiement."""
+        txn = await session.get(MobileMoneyTxn, str(txn_id))
+        if not txn:
+            raise NotFound("Transaction non trouvée.")
+
+        txn.status = status
+
+        log = ReconciliationLog(
+            id=uuid7(),
+            mobile_money_txn_id=str(txn_id),
+            payment_id=txn.payment_id,
+            status=status,
+            error_message=error_message,
+        )
+        session.add(log)
+        return log
+
+    @staticmethod
+    def to_out(txn: MobileMoneyTxn) -> MobileMoneyOut:
+        """Convertir un modèle en schéma de sortie."""
+        return MobileMoneyOut.model_validate(txn)
+
+
+class ReceiptService:
+    """Service pour la gestion des reçus."""
+
+    @staticmethod
+    async def create(session: AsyncSession, data: ReceiptCreate) -> Receipt:
+        """Créer un reçu (physique ou électronique)."""
+        receipt_number = f"RCP-{uuid7_str()}"
+        qr_code = f"QR-{uuid7_str()}"
+        receipt = Receipt(
+            id=uuid7(),
+            payment_id=str(data.payment_id),
+            receipt_number=receipt_number,
+            qr_code=qr_code,
+            is_physical=data.is_physical,
+            sent_via=data.sent_via,
+            sent_at=datetime.now() if data.sent_via else None,
+        )
+        session.add(receipt)
+        return receipt
+
+    @staticmethod
+    def to_out(receipt: Receipt) -> ReceiptOut:
+        """Convertir un modèle en schéma de sortie."""
+        return ReceiptOut.model_validate(receipt)
+
+
+class CommercialQRService:
+    """Service pour la gestion des QR de paiement commerciaux."""
+
+    @staticmethod
+    async def generate(session: AsyncSession, data: CommercialQRCreate) -> CommercialQR:
+        """Générer un QR de paiement pour un commercial."""
+        expires_at = None
+        if data.expires_hours:
+            expires_at = datetime.now() + timedelta(hours=data.expires_hours)
+
+        qr = CommercialQR(
+            id=uuid7(),
+            commercial_id=str(data.commercial_id),
+            qr_code=f"CQR-{uuid7_str()}",
+            is_active=True,
+            expires_at=expires_at,
+        )
+        session.add(qr)
+        return qr
+
+    @staticmethod
+    async def deactivate(session: AsyncSession, qr_id: UUID) -> CommercialQR:
+        """Désactiver un QR de paiement."""
+        qr = await session.get(CommercialQR, str(qr_id))
+        if not qr:
+            raise NotFound("QR non trouvé.")
+        qr.is_active = False
+        return qr
+
+    @staticmethod
+    def to_out(qr: CommercialQR) -> CommercialQROut:
+        """Convertir un modèle en schéma de sortie."""
+        return CommercialQROut.model_validate(qr)

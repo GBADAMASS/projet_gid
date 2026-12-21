@@ -13,3 +13,9 @@ def uuid7() -> UUID:
     value |= 0b10 << 62                             # variante RFC
     value |= rand & ((1 << 62) - 1)                 # rand_b (62 bits)
     return UUID(int=value)
+
+
+def uuid7_str() -> str:
+    """UUID v7 en format chaîne pour les numéros de référence."""
+    return str(uuid7())
+
