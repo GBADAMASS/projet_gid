@@ -16,6 +16,7 @@ MODULES: list[tuple[str, list[str]]] = [
     ("security", ["router"]),
     ("integrations", ["router"]),
     ("compat", ["router"]),
+    ("cli", ["router", "census_router", "ledger_router"]),
 ]
 
 

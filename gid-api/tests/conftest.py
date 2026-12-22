@@ -64,11 +64,33 @@ async def auth(client: AsyncClient, who: str) -> dict[str, str]:
 
 @pytest.fixture(scope="session")
 async def headers(client):
-    """En-têtes d'authentification par profil, mis en cache pour la session de tests."""
+    """En-têtes d'authentification par profil, mis en cache pour la session de tests.
+    
+    Accepte soit un profil prédéfini (ex: "admin", "agent"), soit un dictionnaire avec
+    user_id et role pour créer un token personnalisé.
+    """
     cache: dict[str, dict[str, str]] = {}
 
-    async def get(who: str) -> dict[str, str]:
+    async def get(who: str | dict) -> dict[str, str]:
+        if isinstance(who, dict):
+            # Utilisateur personnalisé : générer un token directement
+            from app.core.security import create_access_token
+            user_id = who.get("user_id")
+            role = who.get("role", "agent")
+            if not user_id:
+                raise ValueError("user_id requis pour un utilisateur personnalisé")
+            token = create_access_token({"sub": str(user_id), "role": role, "country": "tg"})
+            return {"Authorization": f"Bearer {token}"}
+        
         if who not in cache:
             cache[who] = await auth(client, who)
         return cache[who]
     return get
+
+
+@pytest.fixture
+async def db():
+    """Fixture pour accéder à la base de données country de test (togo)."""
+    from app.db.session import databases
+    async with databases.session("togo") as session:
+        yield session

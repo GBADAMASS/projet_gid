@@ -27,14 +27,14 @@ ROLES: list[RoleDef] = [
     RoleDef("regisseur", "Régisseur", True),
     RoleDef("caissier", "Caissier", True),
     RoleDef("rh", "Ressources humaines", True),
-    RoleDef("superviseur", "Superviseur", False, ("security.devices:view", "security.devices:update")),
+    RoleDef("superviseur", "Superviseur", False, ("security.devices:view", "security.devices:update", "cli.census:view", "cli.census:validate")),
     RoleDef("auditeur", "Auditeur", False, ("security.audit:view", "security.audit:export")),
-    RoleDef("agent", "Agent commercial"),
-    RoleDef("commercial", "Commercial"),
+    RoleDef("agent", "Agent commercial", False, ("cli.clients:create", "cli.clients:view")),
+    RoleDef("commercial", "Commercial", False, ("cli.clients:create", "cli.clients:view")),
     RoleDef("magasinier", "Magasinier"),
     RoleDef("livreur", "Livreur"),
-    RoleDef("agent_recouvrement", "Agent de recouvrement"),
-    RoleDef("client", "Client"),
+    RoleDef("agent_recouvrement", "Agent de recouvrement", False, ("cli.ledger:view",)),
+    RoleDef("client", "Client", False, ("cli.clients:view", "cli.ledger:view",)),
 ]
 
 # Ordre de priorité pour le « rôle principal » renvoyé au front (un seul rôle par écran d'accueil).

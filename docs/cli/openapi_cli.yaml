@@ -1,0 +1,1777 @@
+openapi: 3.0.3
+info:
+  title: GID PGI · Module CLI · Recensement et carnet client
+  version: 1.0.0
+  description: |
+    API du module 6 du GID PGI : recensement et carnet client.
+    
+    **Fonctionnalités** :
+    - CLI-01 : Fiche de recensement en deux étapes, hors ligne, avec GPS et photo
+    - CLI-02 : Enregistrement de l'empreinte avec consentement, ou de la signature
+    - CLI-03 : Alerte de doublon sur téléphone, pièce et empreinte
+    - CLI-04 : Doublons repérés par proximité GPS
+    - CLI-05 : Validation ou rejet de la fiche, à l'unité ou en lot, avec motif
+    - CLI-06 : Contre-visites tirées au hasard et taux de conformité
+    - CLI-07 : Objectifs journaliers de recensement et jauge du commercial
+    - CLI-08 : Carte client avec code et QR
+    - CLI-09 : Carnet numérique unique par client
+    - CLI-10 : Détail par produit : échéancier, paiements, preuves, pièces
+    - CLI-11 : Rattachement du compte du client à son dossier
+    - CLI-12 : Import Excel des clients existants et des territoires
+    - CLI-13 : Score de régularité vert, bleu, rouge
+
+servers:
+  - url: http://localhost:8000/api/v1
+    description: Serveur de développement
+
+tags:
+  - name: clients
+    description: Gestion des clients et du recensement
+  - name: census
+    description: Validation et supervision du recensement
+  - name: ledger
+    description: Carnet client et détail par produit
+
+paths:
+  /clients:
+    post:
+      tags:
+        - clients
+      summary: Créer un client (idempotent)
+      description: |
+        Crée une fiche de recensement client avec idempotence par UUID.
+        
+        **Idempotence** : utiliser l'en-tête `Idempotency-Key` avec l'UUID client_op_id.
+        Si le même UUID est envoyé, la création est ignorée sans erreur.
+        
+        **Champs obligatoires** : nom, telephone, commercial_id, agency_id
+        **Champs optionnels** : prenom, piece_type, piece_numero, naissance, adresse, territory_id, gps, photo
+        
+        **Hors ligne** : le champ `cree_hors_ligne` indique si le client a été créé sans réseau.
+      operationId: createClient
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          description: UUID v7 généré côté client pour idempotence
+          required: false
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClientCreate'
+      responses:
+        '201':
+          description: Client créé avec succès
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Client'
+        '400':
+          description: Données invalides
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Doublon détecté (téléphone, pièce ou empreinte)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DuplicateError'
+        '401':
+          description: Non authentifié
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Droits insuffisants
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    get:
+      tags:
+        - clients
+      summary: Lister les clients
+      description: Liste les clients avec filtres et pagination
+      operationId: listClients
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: statut
+          in: query
+          description: Filtrer par statut
+          schema:
+            type: string
+            enum: [local, synchronise, a_valider, actif, rejete, doublon, archive]
+        - name: commercial_id
+          in: query
+          description: Filtrer par commercial
+          schema:
+            type: string
+            format: uuid
+        - name: agency_id
+          in: query
+          description: Filtrer par agence
+          schema:
+            type: string
+            format: uuid
+        - name: search
+          in: query
+          description: Recherche approchée sur nom ou téléphone
+          schema:
+            type: string
+        - name: page
+          in: query
+          description: Numéro de page
+          schema:
+            type: integer
+            default: 1
+        - name: per_page
+          in: query
+          description: Éléments par page
+          schema:
+            type: integer
+            default: 50
+      responses:
+        '200':
+          description: Liste des clients
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClientList'
+        '401':
+          description: Non authentifié
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Droits insuffisants
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /clients/sync:
+    post:
+      tags:
+        - clients
+      summary: Synchroniser un lot d'opérations hors ligne
+      description: |
+        Synchronise un lot d'opérations clients créées hors ligne.
+        
+        Chaque opération du lot porte un UUID client_op_id pour idempotence.
+        Les opérations sont traitées séquentiellement ; une erreur sur une opération
+        n'annule pas les autres, mais est rapportée dans la réponse.
+      operationId: syncClients
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                operations:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/ClientCreate'
+              required:
+                - operations
+      responses:
+        '200':
+          description: Synchronisation terminée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SyncResult'
+        '400':
+          description: Données invalides
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Non authentifié
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Droits insuffisants
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /clients/duplicates:
+    get:
+      tags:
+        - clients
+      summary: Rechercher les doublons potentiels
+      description: |
+        Recherche les doublons potentiels par téléphone, pièce, empreinte ou proximité GPS.
+        
+        **Critères** :
+        - `telephone` : correspondance exacte sur telephone_norm
+        - `piece` : correspondance exacte sur piece_numero_norm
+        - `empreinte` : comparaison de modèles (à définir)
+        - `gps` : proximité GPS (rayon en mètres)
+      operationId: findDuplicates
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: telephone
+          in: query
+          description: Numéro de téléphone normalisé
+          schema:
+            type: string
+        - name: piece_numero
+          in: query
+          description: Numéro de pièce normalisé
+          schema:
+            type: string
+        - name: gps_lat
+          in: query
+          description: Latitude pour recherche par proximité
+          schema:
+            type: number
+            format: float
+        - name: gps_lon
+          in: query
+          description: Longitude pour recherche par proximité
+          schema:
+            type: number
+            format: float
+        - name: gps_radius
+          in: query
+          description: Rayon de recherche en mètres (défaut: 100)
+          schema:
+            type: integer
+            default: 100
+      responses:
+        '200':
+          description: Liste des doublons potentiels
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DuplicateList'
+        '400':
+          description: Paramètres invalides
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Non authentifié
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Droits insuffisants
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /clients/{id}:
+    get:
+      tags:
+        - clients
+      summary: Obtenir un client
+      description: Récupère les détails d'un client par son ID
+      operationId: getClient
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Détails du client
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Client'
+        '404':
+          description: Client non trouvé
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Non authentifié
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Droits insuffisants
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    patch:
+      tags:
+        - clients
+      summary: Modifier un client
+      description: Modifie les informations d'un client (hors statut)
+      operationId: updateClient
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClientUpdate'
+      responses:
+        '200':
+          description: Client modifié
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Client'
+        '400':
+          description: Données invalides
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Client non trouvé
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Non authentifié
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Droits insuffisants
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /clients/{id}/validate:
+    post:
+      tags:
+        - census
+      summary: Valider un client
+      description: |
+        Valide une fiche de recensement client.
+        
+        La validation crée automatiquement :
+        - Le client actif (statut passe de 'a_valider' à 'actif')
+        - La carte client (client_card)
+        - Le carnet client (client_ledger_entry, vide initialement)
+      operationId: validateClient
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                motif:
+                  type: string
+                  description: Motif de validation (optionnel)
+      responses:
+        '200':
+          description: Client validé
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Client'
+        '400':
+          description: Client déjà validé ou données invalides
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Client non trouvé
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Non authentifié
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Droits insuffisants
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /clients/{id}/reject:
+    post:
+      tags:
+        - census
+      summary: Rejeter un client
+      description: Rejette une fiche de recensement avec motif obligatoire
+      operationId: rejectClient
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - motif
+              properties:
+                motif:
+                  type: string
+                  description: Motif du rejet (obligatoire)
+      responses:
+        '200':
+          description: Client rejeté
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Client'
+        '400':
+          description: Motif manquant ou client déjà traité
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Client non trouvé
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Non authentifié
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Droits insuffisants
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /clients/validate-batch:
+    post:
+      tags:
+        - census
+      summary: Valider ou rejeter un lot de clients
+      description: |
+        Valide ou rejette plusieurs clients en une seule requête.
+        
+        Chaque item du lot peut être validé ou rejeté avec un motif.
+        Les opérations sont traitées séquentiellement ; une erreur sur une opération
+        n'annule pas les autres.
+      operationId: validateBatchClients
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - decisions
+              properties:
+                decisions:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/ValidationDecision'
+      responses:
+        '200':
+          description: Traitement du lot terminé
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BatchValidationResult'
+        '400':
+          description: Données invalides
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Non authentifié
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Droits insuffisants
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /clients/{id}/ledger:
+    get:
+      tags:
+        - ledger
+      summary: Obtenir le carnet client
+      description: Récupère le carnet numérique d'un client (toutes les opérations)
+      operationId: getClientLedger
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: type
+          in: query
+          description: Filtrer par type d'opération
+          schema:
+            type: string
+            enum: [vente, echeance, versement, penalite, remise, correction]
+        - name: date_debut
+          in: query
+          description: Date de début (format YYYY-MM-DD)
+          schema:
+            type: string
+            format: date
+        - name: date_fin
+          in: query
+          description: Date de fin (format YYYY-MM-DD)
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: Carnet client
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClientLedger'
+        '404':
+          description: Client non trouvé
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Non authentifié
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Droits insuffisants
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /clients/{id}/products/{product_id}:
+    get:
+      tags:
+        - ledger
+      summary: Détail par produit
+      description: |
+        Récupère le détail d'un produit acheté par le client :
+        échéancier, paiements, preuves, pièces.
+        
+        Note : product_id correspond à sale_id tant que le module VTE n'est pas livré.
+      operationId: getClientProductDetail
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID du client
+          schema:
+            type: string
+            format: uuid
+        - name: product_id
+          in: path
+          required: true
+          description: ID du produit (sale_id)
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Détail du produit
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductDetail'
+        '404':
+          description: Client ou produit non trouvé
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Non authentifié
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Droits insuffisants
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /clients/{id}/biometric:
+    post:
+      tags:
+        - clients
+      summary: Enregistrer l'empreinte avec consentement
+      description: |
+        Enregistre l'empreinte biométrique d'un client avec son consentement.
+        
+        Le consentement doit être signé (signature) et horodaté.
+        Si le client refuse, la signature suffit (pas d'empreinte).
+      operationId: recordBiometric
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BiometricRecord'
+      responses:
+        '201':
+          description: Empreinte enregistrée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClientBiometric'
+        '400':
+          description: Données invalides ou consentement refusé
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Client non trouvé
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Non authentifié
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Droits insuffisants
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /clients/{id}/card:
+    get:
+      tags:
+        - clients
+      summary: Obtenir la carte client
+      description: Récupère les informations de la carte client (code et QR)
+      operationId: getClientCard
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Carte client
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClientCard'
+        '404':
+          description: Client ou carte non trouvé
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Non authentifié
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Droits insuffisants
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /clients/import:
+    post:
+      tags:
+        - clients
+      summary: Importer des clients depuis Excel
+      description: |
+        Importe un fichier Excel contenant des clients existants et des territoires.
+        
+        Le fichier doit contenir les colonnes suivantes :
+        - nom, prenom, telephone, piece_type, piece_numero, adresse, ville
+        
+        Le traitement est asynchrone ; un rapport d'erreurs est généré.
+      operationId: importClients
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - fichier
+              properties:
+                fichier:
+                  type: string
+                  format: binary
+                  description: Fichier Excel (.xlsx)
+      responses:
+        '202':
+          description: Import en cours
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImportBatch'
+        '400':
+          description: Fichier invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Non authentifié
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Droits insuffisants
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /census/targets:
+    get:
+      tags:
+        - census
+      summary: Lister les objectifs de recensement
+      description: Liste les objectifs journaliers de recensement par commercial
+      operationId: listCensusTargets
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: commercial_id
+          in: query
+          description: Filtrer par commercial
+          schema:
+            type: string
+            format: uuid
+        - name: jour_debut
+          in: query
+          description: Date de début (format YYYY-MM-DD)
+          schema:
+            type: string
+            format: date
+        - name: jour_fin
+          in: query
+          description: Date de fin (format YYYY-MM-DD)
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: Liste des objectifs
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CensusTargetList'
+        '401':
+          description: Non authentifié
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Droits insuffisants
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    post:
+      tags:
+        - census
+      summary: Créer un objectif de recensement
+      description: Crée un objectif journalier de recensement pour un commercial
+      operationId: createCensusTarget
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CensusTargetCreate'
+      responses:
+        '201':
+          description: Objectif créé
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CensusTarget'
+        '400':
+          description: Données invalides
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Non authentifié
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Droits insuffisants
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /census/counter-visits/draw:
+    post:
+      tags:
+        - census
+      summary: Tirer des contre-visites au hasard
+      description: |
+        Tire un échantillon de clients pour contre-visite de contrôle qualité.
+        
+        Le nombre de clients à tirer est paramétrable.
+        Les clients tirés sont marqués dans la table counter_visit.
+      operationId: drawCounterVisits
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - count
+              properties:
+                count:
+                  type: integer
+                  description: Nombre de clients à tirer
+                  minimum: 1
+                  maximum: 100
+                date_debut:
+                  type: string
+                  format: date
+                  description: Date de début de période (optionnel)
+                date_fin:
+                  type: string
+                  format: date
+                  description: Date de fin de période (optionnel)
+      responses:
+        '200':
+          description: Contre-visites tirées
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CounterVisitList'
+        '400':
+          description: Paramètres invalides
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Non authentifié
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Droits insuffisants
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /census/counter-visits/{id}:
+    patch:
+      tags:
+        - census
+      summary: Enregistrer le résultat d'une contre-visite
+      description: Enregistre le résultat de la contre-visite (conforme ou non)
+      operationId: updateCounterVisit
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - conforme
+              properties:
+                conforme:
+                  type: boolean
+                  description: Contre-visite conforme
+                ecarts:
+                  type: object
+                  description: Écarts constatés (JSON)
+      responses:
+        '200':
+          description: Contre-visite mise à jour
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CounterVisit'
+        '404':
+          description: Contre-visite non trouvée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Non authentifié
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Droits insuffisants
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /census/conformance-rate:
+    get:
+      tags:
+        - census
+      summary: Taux de conformité des contre-visites
+      description: Récupère le taux de conformité des contre-visites sur une période
+      operationId: getConformanceRate
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: date_debut
+          in: query
+          description: Date de début (format YYYY-MM-DD)
+          schema:
+            type: string
+            format: date
+        - name: date_fin
+          in: query
+          description: Date de fin (format YYYY-MM-DD)
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: Taux de conformité
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConformanceRate'
+        '401':
+          description: Non authentifié
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Droits insuffisants
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /clients/{id}/regularity-score:
+    get:
+      tags:
+        - clients
+      summary: Score de régularité
+      description: Récupère le score de régularité d'un client (vert, bleu, rouge)
+      operationId: getRegularityScore
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Score de régularité
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegularityScore'
+        '404':
+          description: Client non trouvé
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Non authentifié
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Droits insuffisants
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    Client:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        code:
+          type: string
+        nom:
+          type: string
+        prenom:
+          type: string
+          telephone:
+          type: string
+        telephone_norm:
+          type: string
+        piece_type:
+          type: string
+        piece_numero:
+          type: string
+        piece_numero_norm:
+          type: string
+        naissance:
+          type: string
+          format: date
+        adresse:
+          type: string
+        territory_id:
+          type: string
+          format: uuid
+        gps:
+          type: object
+          properties:
+            lat:
+              type: number
+            lon:
+              type: number
+        photo:
+          type: string
+        statut:
+          type: string
+          enum: [local, synchronise, a_valider, actif, rejete, doublon, archive]
+        commercial_id:
+          type: string
+          format: uuid
+        agency_id:
+          type: string
+          format: uuid
+        doublon_de_id:
+          type: string
+          format: uuid
+        cree_hors_ligne:
+          type: boolean
+        client_op_id:
+          type: string
+          format: uuid
+        valide_le:
+          type: string
+          format: date-time
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    ClientCreate:
+      type: object
+      required:
+        - nom
+        - telephone
+        - commercial_id
+        - agency_id
+      properties:
+        nom:
+          type: string
+        prenom:
+          type: string
+        telephone:
+          type: string
+        piece_type:
+          type: string
+        piece_numero:
+          type: string
+        naissance:
+          type: string
+          format: date
+        adresse:
+          type: string
+        territory_id:
+          type: string
+          format: uuid
+        gps:
+          type: object
+          properties:
+            lat:
+              type: number
+            lon:
+              type: number
+        photo:
+          type: string
+        commercial_id:
+          type: string
+          format: uuid
+        agency_id:
+          type: string
+          format: uuid
+        cree_hors_ligne:
+          type: boolean
+          default: false
+        client_op_id:
+          type: string
+          format: uuid
+        besoins:
+          type: array
+          items:
+            $ref: '#/components/schemas/ClientNeed'
+
+    ClientUpdate:
+      type: object
+      properties:
+        nom:
+          type: string
+        prenom:
+          type: string
+        telephone:
+          type: string
+        piece_type:
+          type: string
+        piece_numero:
+          type: string
+        naissance:
+          type: string
+          format: date
+        adresse:
+          type: string
+        territory_id:
+          type: string
+          format: uuid
+        gps:
+          type: object
+          properties:
+            lat:
+              type: number
+            lon:
+              type: number
+        photo:
+          type: string
+
+    ClientNeed:
+      type: object
+      properties:
+        categorie:
+          type: string
+        article_type_code:
+          type: string
+        budget_estime:
+          type: integer
+        situation:
+          type: string
+        commentaire:
+          type: string
+
+    ClientList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Client'
+        total:
+          type: integer
+        page:
+          type: integer
+        per_page:
+          type: integer
+        total_pages:
+          type: integer
+
+    BiometricRecord:
+      type: object
+      required:
+        - modele_chiffre
+        - consent
+      properties:
+        modele_chiffre:
+          type: string
+          format: byte
+          description: Modèle biométrique chiffré (base64)
+        algo:
+          type: string
+          description: Algorithme utilisé
+        consent:
+          $ref: '#/components/schemas/Consent'
+
+    Consent:
+      type: object
+      required:
+        - type
+        - texte_version
+        - consenti
+        - consenti_le
+      properties:
+        type:
+          type: string
+          enum: [biometrie, donnees, geoloc]
+        texte_version:
+          type: string
+          description: Version du texte de consentement
+        consenti:
+          type: boolean
+        consenti_le:
+          type: string
+          format: date-time
+        signature:
+          type: string
+          description: Signature (base64 ou chemin)
+
+    ClientBiometric:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        client_id:
+          type: string
+          format: uuid
+        algo:
+          type: string
+        version:
+          type: integer
+        consent_id:
+          type: string
+          format: uuid
+        cree_le:
+          type: string
+          format: date-time
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    ClientCard:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        client_id:
+          type: string
+          format: uuid
+        code:
+          type: string
+        qr:
+          type: string
+        emise_le:
+          type: string
+          format: date
+        statut:
+          type: string
+          enum: [active, suspendue, perdue]
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    ClientLedger:
+      type: object
+      properties:
+        client_id:
+          type: string
+          format: uuid
+        entries:
+          type: array
+          items:
+            $ref: '#/components/schemas/LedgerEntry'
+        solde_global:
+          type: integer
+          description: Solde total tous produits confondus
+
+    LedgerEntry:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        client_id:
+          type: string
+          format: uuid
+        sale_id:
+          type: string
+          format: uuid
+        installment_id:
+          type: string
+          format: uuid
+        payment_id:
+          type: string
+          format: uuid
+        type:
+          type: string
+          enum: [vente, echeance, versement, penalite, remise, correction]
+        montant:
+          type: integer
+        solde_produit_apres:
+          type: integer
+        date:
+          type: string
+          format: date-time
+        created_at:
+          type: string
+          format: date-time
+
+    ProductDetail:
+      type: object
+      properties:
+        sale_id:
+          type: string
+          format: uuid
+        article:
+          type: string
+        prix_total:
+          type: integer
+        solde:
+          type: integer
+        echeancier:
+          type: array
+          items:
+            $ref: '#/components/schemas/Installment'
+        paiements:
+          type: array
+          items:
+            $ref: '#/components/schemas/Payment'
+        preuves:
+          type: array
+          items:
+            type: string
+        pieces:
+          type: array
+          items:
+            type: string
+
+    Installment:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        rang:
+          type: integer
+        date_echeance:
+          type: string
+          format: date
+        montant:
+          type: integer
+        paye:
+          type: integer
+        statut:
+          type: string
+          enum: [a_venir, due, partiel, solde, en_retard, annule]
+
+    Payment:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        montant:
+          type: integer
+        mode:
+          type: string
+          enum: [especes, mobile_money, qr, virement]
+        statut:
+          type: string
+          enum: [declare, valide, rejete]
+        horodatage:
+          type: string
+          format: date-time
+
+    ImportBatch:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        fichier:
+          type: string
+        lignes:
+          type: integer
+        erreurs:
+          type: object
+        statut:
+          type: string
+          enum: [en_cours, termine, echec]
+        importe_par:
+          type: string
+          format: uuid
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    CensusTarget:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        commercial_id:
+          type: string
+          format: uuid
+        jour:
+          type: string
+          format: date
+        objectif:
+          type: integer
+        realise:
+          type: integer
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    CensusTargetCreate:
+      type: object
+      required:
+        - commercial_id
+        - jour
+        - objectif
+      properties:
+        commercial_id:
+          type: string
+          format: uuid
+        jour:
+          type: string
+          format: date
+        objectif:
+          type: integer
+          minimum: 1
+
+    CensusTargetList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/CensusTarget'
+
+    CounterVisit:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        client_id:
+          type: string
+          format: uuid
+        superviseur_id:
+          type: string
+          format: uuid
+        tire_le:
+          type: string
+          format: date-time
+        conforme:
+          type: boolean
+        ecarts:
+          type: object
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    CounterVisitList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/CounterVisit'
+
+    ConformanceRate:
+      type: object
+      properties:
+        total:
+          type: integer
+        conformes:
+          type: integer
+        taux:
+          type: number
+          format: float
+        date_debut:
+          type: string
+          format: date
+        date_fin:
+          type: string
+          format: date
+
+    RegularityScore:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        client_id:
+          type: string
+          format: uuid
+        couleur:
+          type: string
+          enum: [vert, bleu, rouge]
+        retards_30j:
+          type: integer
+        calcule_le:
+          type: string
+          format: date-time
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    ValidationDecision:
+      type: object
+      required:
+        - client_id
+        - decision
+      properties:
+        client_id:
+          type: string
+          format: uuid
+        decision:
+          type: string
+          enum: [valide, rejete]
+        motif:
+          type: string
+
+    BatchValidationResult:
+      type: object
+      properties:
+        total:
+          type: integer
+        succes:
+          type: integer
+        echecs:
+          type: integer
+        resultats:
+          type: array
+          items:
+            type: object
+            properties:
+              client_id:
+                type: string
+                format: uuid
+              succes:
+                type: boolean
+              erreur:
+                type: string
+
+    SyncResult:
+      type: object
+      properties:
+        total:
+          type: integer
+        crees:
+          type: integer
+        ignores:
+          type: integer
+        erreurs:
+          type: integer
+        resultats:
+          type: array
+          items:
+            type: object
+            properties:
+              client_op_id:
+                type: string
+                format: uuid
+              statut:
+                type: string
+                enum: [cree, ignore, erreur]
+              erreur:
+                type: string
+
+    DuplicateList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/DuplicateAlert'
+
+    DuplicateAlert:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        client_id:
+          type: string
+          format: uuid
+        client_existant_id:
+          type: string
+          format: uuid
+        critere:
+          type: string
+          enum: [telephone, piece, empreinte, gps]
+        score:
+          type: number
+          format: float
+        statut:
+          type: string
+          enum: [ouverte, confirmee, ecartee]
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    Error:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        details:
+          type: object
+
+    DuplicateError:
+      type: object
+      properties:
+        code:
+          type: string
+          example: DUPLICATE_CLIENT
+        message:
+          type: string
+          example: Un client avec ce numéro de téléphone existe déjà
+        critere:
+          type: string
+          enum: [telephone, piece, empreinte, gps]
+        client_existant:
+          $ref: '#/components/schemas/Client'
