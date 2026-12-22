@@ -42,6 +42,10 @@ const Visits = p(() => import('@/pages/agent/VisitsPage'));
 const Closing = p(() => import('@/pages/agent/ClosingPage'));
 const CollectInstallment = p(() => import('@/pages/agent/CollectInstallmentPage'));
 const LateRound = p(() => import('@/pages/agent/LateRoundPage'));
+// Module ENC
+const PaymentValidation = p(() => import('@/pages/agent/PaymentValidationPage'));
+const CommercialQR = p(() => import('@/pages/agent/CommercialQRPage'));
+const PaymentList = p(() => import('@/pages/agent/PaymentListPage'));
 // Comptabilité
 const Centre = p(() => import('@/pages/compta/CentrePage'));
 const Decision = p(() => import('@/pages/compta/DecisionPage'));
@@ -54,6 +58,25 @@ const ScheduleDetail = p(() => import('@/pages/compta/ScheduleDetailPage'));
 const RecoveryQueue = p(() => import('@/pages/compta/RecoveryQueuePage'));
 const RecoveryCase = p(() => import('@/pages/compta/RecoveryCasePage'));
 const Commissions = p(() => import('@/pages/compta/CommissionsPage'));
+// Module REC
+const ReminderRules = p(() => import('@/pages/compta/ReminderRulesPage'));
+const OverdueCases = p(() => import('@/pages/compta/OverdueCasesPage'));
+const PaymentPromises = p(() => import('@/pages/compta/PaymentPromisesPage'));
+const Claims = p(() => import('@/pages/compta/ClaimsPage'));
+// Module CPT
+const Accounts = p(() => import('@/pages/compta/AccountsPage'));
+const Journals = p(() => import('@/pages/compta/JournalsPage'));
+const Moves = p(() => import('@/pages/compta/MovesPage'));
+const Invoices = p(() => import('@/pages/compta/InvoicesPage'));
+const Assets = p(() => import('@/pages/compta/AssetsPage'));
+const BankAccounts = p(() => import('@/pages/compta/BankAccountsPage'));
+const Reconciliations = p(() => import('@/pages/compta/ReconciliationsPage'));
+// Module RH
+const Employees = p(() => import('@/pages/rh/EmployeesPage'));
+const LeaveRequests = p(() => import('@/pages/rh/LeaveRequestsPage'));
+const OrgUnits = p(() => import('@/pages/rh/OrgUnitsPage'));
+const Positions = p(() => import('@/pages/rh/PositionsPage'));
+const CareerEvents = p(() => import('@/pages/rh/CareerEventsPage'));
 // Supervision
 const Supervision = p(() => import('@/pages/supervision/SupervisionPage'));
 const Unvisited = p(() => import('@/pages/supervision/UnvisitedPage'));
@@ -151,6 +174,9 @@ export default function App() {
           <Route path="cloture" element={<Closing />} />
           <Route path="echeances/encaisser" element={<CollectInstallment />} />
           <Route path="retards" element={<LateRound />} />
+          <Route path="versements/validation" element={<PaymentValidation />} />
+          <Route path="versements/qr" element={<CommercialQR />} />
+          <Route path="versements" element={<PaymentList />} />
         </Route>
 
         {/* Assistant 6 - Magasinier */}
@@ -179,6 +205,25 @@ export default function App() {
           <Route path="/compta/recouvrement" element={g(['comptable', 'superviseur', 'direction', 'admin'], <RecoveryQueue />)} />
           <Route path="/compta/recouvrement/:id" element={g(['comptable', 'superviseur', 'direction', 'admin'], <RecoveryCase />)} />
           <Route path="/compta/commissions" element={g(['comptable', 'superviseur', 'direction', 'admin'], <Commissions />)} />
+          {/* Module REC */}
+          <Route path="/compta/regles-relance" element={g(['comptable', 'admin'], <ReminderRules />)} />
+          <Route path="/compta/cas-retard" element={g(['comptable', 'superviseur', 'direction', 'admin'], <OverdueCases />)} />
+          <Route path="/compta/promesses-paiement" element={g(['comptable', 'superviseur', 'direction', 'admin'], <PaymentPromises />)} />
+          <Route path="/compta/reclamations" element={g(['comptable', 'superviseur', 'direction', 'admin'], <Claims />)} />
+          {/* Module CPT */}
+          <Route path="/compta/comptes" element={g(['comptable', 'admin'], <Accounts />)} />
+          <Route path="/compta/journaux" element={g(['comptable', 'admin'], <Journals />)} />
+          <Route path="/compta/ecritures" element={g(['comptable', 'admin'], <Moves />)} />
+          <Route path="/compta/factures" element={g(['comptable', 'admin'], <Invoices />)} />
+          <Route path="/compta/immobilisations" element={g(['comptable', 'admin'], <Assets />)} />
+          <Route path="/compta/comptes-bancaires" element={g(['comptable', 'admin'], <BankAccounts />)} />
+          <Route path="/compta/rapprochements" element={g(['comptable', 'admin'], <Reconciliations />)} />
+          {/* Module RH */}
+          <Route path="/rh/employes" element={g(['admin'], <Employees />)} />
+          <Route path="/rh/conges" element={g(['admin'], <LeaveRequests />)} />
+          <Route path="/rh/unites" element={g(['admin'], <OrgUnits />)} />
+          <Route path="/rh/postes" element={g(['admin'], <Positions />)} />
+          <Route path="/rh/carriere" element={g(['admin'], <CareerEvents />)} />
           <Route path="/supervision" element={g(['superviseur', 'direction', 'admin'], <Supervision />)} />
           <Route path="/supervision/non-visites" element={g(['superviseur', 'direction', 'admin'], <Unvisited />)} />
           <Route path="/supervision/activite" element={g(['superviseur', 'admin'], <Activity />)} />

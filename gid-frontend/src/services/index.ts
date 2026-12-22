@@ -641,3 +641,45 @@ export class NotificationService {
     return true;
   }
 }
+
+// ---------------------------------------------------------------- Services modules BRICE (ENC, REC, CPT, RH)
+export {
+  PaymentService,
+  PaymentProofService,
+  MobileMoneyService,
+  ReceiptService,
+  CommercialQRService,
+} from './enc';
+export {
+  ReminderRuleService,
+  OverdueCaseService,
+  PaymentPromiseService,
+  PenaltyService,
+  ClaimService,
+  ClaimEventService,
+} from './rec';
+export {
+  AccountService,
+  JournalService,
+  MoveService,
+  InvoiceService,
+  FiscalYearService,
+  TaxService,
+  BankAccountService,
+  ReconciliationService,
+  AssetService,
+  ExchangeRateService,
+} from './cpt';
+export {
+  EmployeeService,
+  OrgUnitService,
+  PositionService,
+  LeaveRequestService,
+  LeaveTypeService,
+  LeaveBalanceService,
+  CareerEventService,
+  AttendanceService,
+  PayslipService,
+  PayrollRunService,
+  CommissionService,
+} from './rh';
