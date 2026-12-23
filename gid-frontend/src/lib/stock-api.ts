@@ -122,4 +122,16 @@ export const stockApi = {
   /** Créer une campagne d'inventaire */
   createInventory: (data: { warehouse_id: string; type: 'complet' | 'tournant' }) =>
     api<InventoryCount>('/stock/inventories', { method: 'POST', body: data }),
+
+  /** Routes /api/v1/stock/* (module STK FastAPI) */
+  v1: {
+    warehouses: () => api<Array<{ id: string; code: string; name: string; kind: string; agencyId: string; capacity?: number; address?: string }>>('/stock/warehouses'),
+    locations: (warehouseId: string) => api<Array<{ id: string; code: string; kind: string; qrCode?: string }>>(`/stock/warehouses/${warehouseId}/locations`),
+    quants: (params?: { article_id?: string; warehouse_id?: string }) =>
+      api<Array<{ id: string; articleId: string; lotId: string | null; locationId: string; qtyPhysical: string; qtyReserved: string; qtyAvailable: string }>>(`/stock/quants${qs(params ?? {})}`),
+    moves: () => api<{ items: Array<{ id: string; kind: string; articleId: string; quantity: string; occurredAt: string }> }>('/stock/moves'),
+    transfers: () => api<Array<{ id: string; number: string; kind: string; status: string }>>('/stock/transfers'),
+    inventories: () => api<Array<{ id: string; warehouseId: string; kind: string; status: string }>>('/stock/inventories'),
+    valuation: () => api<Array<{ articleId: string; code: string; name: string; quantity: string; unitCost: number; totalValue: number }>>('/stock/valuation'),
+  },
 };
