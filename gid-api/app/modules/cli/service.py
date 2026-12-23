@@ -99,6 +99,14 @@ class ClientService:
         agency_id = principal_agency_id
         commercial_id = user_id if "agent" in (principal_roles or []) else data.commercial_id
 
+        # SÉCURITÉ : Si un superviseur crée un client, vérifier que le commercial_id appartient à la même agence
+        if "superviseur" in (principal_roles or []) and data.commercial_id:
+            # Vérifier que le commercial appartient à l'agence du superviseur
+            from app.modules.security.models import User
+            commercial = await db.get(User, data.commercial_id)
+            if not commercial or commercial.agency_id != principal_agency_id:
+                raise BadRequestError("Le commercial n'appartient pas à votre agence")
+
         # Snapshot avant
         before = None
 
