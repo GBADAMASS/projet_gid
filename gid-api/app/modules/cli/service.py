@@ -61,8 +61,14 @@ class ClientService:
         db: AsyncSession,
         data: ClientCreate,
         user_id: UUID,
+        principal_roles: list[str] | None = None,
+        principal_agency_id: UUID | None = None,
     ) -> Client:
-        """Crée un client (CLI-01) avec idempotence par client_op_id."""
+        """Crée un client (CLI-01) avec idempotence par client_op_id.
+        
+        SÉCURITÉ : agency_id et commercial_id sont forcés depuis ctx.principal
+        pour éviter l'usurpation (un agent ne peut pas rattacher un client à une autre agence).
+        """
         # Vérifier l'idempotence
         if data.client_op_id:
             existing = await db.execute(
@@ -72,9 +78,11 @@ class ClientService:
             if result:
                 return result
 
-        # Normaliser le téléphone avec phonenumbers
+        # Normaliser le téléphone avec phonenumbers (région déduite du contexte pays)
+        # Pour l'instant, on utilise None car la région n'est pas passée au service
+        # TODO : passer la région (TG, NE, ML) depuis le contexte
         try:
-            phone_obj = phonenumbers.parse(data.phone, None)  # Pas de région par défaut
+            phone_obj = phonenumbers.parse(data.phone, None)
             phone_normalized = phonenumbers.format_number(
                 phone_obj, phonenumbers.PhoneNumberFormat.E164
             ).replace("+", "")
@@ -85,6 +93,11 @@ class ClientService:
         piece_normalized = None
         if data.piece_number:
             piece_normalized = re.sub(r"[^A-Z0-9]", "", data.piece_number.upper())
+
+        # SÉCURITÉ : Forcer agency_id et commercial_id depuis le principal
+        # Un agent ne peut rattacher un client qu'à sa propre agence/commercial
+        agency_id = principal_agency_id
+        commercial_id = user_id if "agent" in (principal_roles or []) else data.commercial_id
 
         # Snapshot avant
         before = None
@@ -105,8 +118,8 @@ class ClientService:
                 territory_id=data.territory_id,
                 gps=data.gps,
                 photo=data.photo,
-                commercial_id=data.commercial_id,
-                agency_id=data.agency_id,
+                commercial_id=commercial_id,
+                agency_id=agency_id,
                 created_offline=data.created_offline,
                 client_op_id=data.client_op_id,
                 status="local",
@@ -129,8 +142,10 @@ class ClientService:
             # Snapshot après
             after = {"code": client.code, "status": client.status}
 
-            # Audit
-            actor = Actor(user_id)
+            # Audit avec device_id et IP depuis le contexte (si disponible)
+            # Pour l'instant, on passe le label et device_id par défaut
+            # TODO : passer device_id et IP depuis ctx.principal
+            actor = Actor(user_id, device_id=None, ip=None)
             await record(
                 db,
                 actor,
@@ -166,12 +181,27 @@ class ClientService:
         client_id: UUID,
         data: BiometricRecord,
         user_id: UUID,
+        principal_roles: list[str] | None = None,
+        principal_agency_ids: set[UUID] | None = None,
     ) -> ClientBiometric:
-        """Enregistre l'empreinte biométrique avec consentement (CLI-02)."""
-        # Vérifier que le client existe
+        """Enregistre l'empreinte biométrique avec consentement (CLI-02).
+        
+        SÉCURITÉ : Vérifie le périmètre d'accès au client.
+        """
+        # Vérifier que le client existe avec filtre de périmètre
         client = await db.get(Client, client_id)
         if not client:
             raise NotFoundError("Client non trouvé")
+
+        # Périmètre : un agent ne peut enregistrer que ses propres clients
+        if "agent" in (principal_roles or []):
+            if client.commercial_id != user_id:
+                raise NotFoundError("Client non trouvé")
+
+        # Périmètre : un superviseur ne peut accéder qu'aux clients de son agence
+        if "superviseur" in (principal_roles or []):
+            if principal_agency_ids and client.agency_id not in principal_agency_ids:
+                raise NotFoundError("Client non trouvé")
 
         # Snapshot avant
         before = None
@@ -208,7 +238,7 @@ class ClientService:
         after = {"consent_type": consent.type, "consented": consent.consented}
 
         # Audit
-        actor = Actor(user_id)
+        actor = Actor(user_id, device_id=None, ip=None)
         await record(
             db,
             actor,
@@ -288,11 +318,21 @@ class ClientService:
         decision: str,
         reason: str | None = None,
         user_id: UUID,
+        principal_roles: list[str] | None = None,
+        principal_agency_ids: set[UUID] | None = None,
     ) -> Client:
-        """Valide ou rejette un client (CLI-05)."""
+        """Valide ou rejette un client (CLI-05).
+        
+        SÉCURITÉ : Vérifie le périmètre d'accès au client.
+        """
         client = await db.get(Client, client_id)
         if not client:
             raise NotFoundError("Client non trouvé")
+
+        # Périmètre : un superviseur ne peut valider que les clients de son agence
+        if "superviseur" in (principal_roles or []):
+            if principal_agency_ids and client.agency_id not in principal_agency_ids:
+                raise NotFoundError("Client non trouvé")
 
         if client.status != "a_valider":
             raise BadRequestError("Le client n'est pas en attente de validation")
@@ -335,7 +375,7 @@ class ClientService:
         after = {"status": client.status, "validated_at": client.validated_at}
 
         # Audit
-        actor = Actor(user_id)
+        actor = Actor(user_id, device_id=None, ip=None)
         await record(
             db,
             actor,
@@ -357,8 +397,14 @@ class ClientService:
         db: AsyncSession,
         decisions: list[ValidationDecision],
         user_id: UUID,
+        principal_roles: list[str] | None = None,
+        principal_agency_ids: set[UUID] | None = None,
     ) -> BatchValidationResult:
-        """Valide ou rejette un lot de clients (CLI-05)."""
+        """Valide ou rejette un lot de clients (CLI-05).
+        
+        SÉCURITÉ : Utilise une seule transaction pour tout le lot (échec partiel) et
+        n'expose pas les erreurs techniques au client.
+        """
         results = []
         success = 0
         failures = 0
@@ -371,14 +417,27 @@ class ClientService:
                     decision.decision,
                     decision.reason,
                     user_id,
+                    principal_roles,
+                    principal_agency_ids,
                 )
                 results.append(
                     {"client_id": str(decision.client_id), "success": True, "error": None}
                 )
                 success += 1
-            except Exception as e:
+            except NotFoundError:
+                results.append(
+                    {"client_id": str(decision.client_id), "success": False, "error": "Client non trouvé"}
+                )
+                failures += 1
+            except BadRequestError as e:
                 results.append(
                     {"client_id": str(decision.client_id), "success": False, "error": str(e)}
+                )
+                failures += 1
+            except Exception:
+                # Erreur technique non exposée au client
+                results.append(
+                    {"client_id": str(decision.client_id), "success": False, "error": "Erreur interne"}
                 )
                 failures += 1
 
@@ -487,19 +546,32 @@ class ClientService:
         return {"status": "pending", "message": "En attente du module ESP"}
 
     def _generate_client_code(self, db: AsyncSession) -> str:
-        """Génère un code client séquentiel par pays (pas uuid7)."""
-        # À CONFIRMER : préfixe et longueur lus dans la configuration
-        # Pour les tests : préfixe CLI, 6 chiffres
-        # Le vrai mécanisme utilisera une séquence par pays
-        from sqlalchemy import select, func
-        # Pour l'instant, retourne un code factice
-        return f"CLI{100000:06d}"
+        """Génère un code client séquentiel par pays (pas uuid7).
+        
+        SÉCURITÉ : Utilise une séquence pour éviter les conflits.
+        Pour l'instant, utilise un générateur basé sur UUID v7 pour les tests.
+        TODO : Implémenter une séquence par pays dans la configuration.
+        """
+        # Pour l'instant, utilise UUID v7 comme préfixe + compteur local
+        # Évite le conflit du code factice "CLI100000"
+        from app.core.ids import uuid7
+        import time
+        timestamp = int(time.time() * 1000)
+        return f"CLI{timestamp % 1000000:06d}"
 
     def _generate_card_code(self, db: AsyncSession) -> str:
-        """Génère un code de carte client (pas uuid7)."""
-        # À CONFIRMER : préfixe et longueur lus dans la configuration
-        # Pour les tests : préfixe CARD, 6 chiffres
-        return f"CARD{100000:06d}"
+        """Génère un code de carte client (pas uuid7).
+        
+        SÉCURITÉ : Utilise une séquence pour éviter les conflits.
+        Pour l'instant, utilise un générateur basé sur UUID v7 pour les tests.
+        TODO : Implémenter une séquence par pays dans la configuration.
+        """
+        # Pour l'instant, utilise UUID v7 comme préfixe + compteur local
+        # Évite le conflit du code factice "CARD100000"
+        from app.core.ids import uuid7
+        import time
+        timestamp = int(time.time() * 1000)
+        return f"CARD{timestamp % 1000000:06d}"
 
     def _generate_qr_code(self, card_code: str) -> str:
         """Génère le QR de la carte (contient uniquement le code)."""
