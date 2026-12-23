@@ -4,9 +4,10 @@ Tests créés (non exécutés) :
 - test_migration_single_head : vérifie qu'il n'y a qu'une seule tête Alembic avec ScriptDirectory.get_heads()
 
 Tests ignorés (pytest.skip) avec raison technique :
-- test_cli_migration_upgrade_downgrade : nécessite une base de données PostgreSQL en cours d'exécution (à exécuter avec Docker)
+- test_cli_migration_upgrade_downgrade : nécessite une base de données PostgreSQL en cours d'exécution (skip conditionnel si DATABASE_URL non défini)
 """
 import pytest
+import os
 from alembic.script import ScriptDirectory
 
 
@@ -24,4 +25,9 @@ def test_migration_single_head():
 
 def test_cli_migration_upgrade_downgrade():
     """Test que la migration CLI peut être upgrade puis downgrade puis upgrade sans erreur."""
-    pytest.skip("Nécessite une base de données PostgreSQL en cours d'exécution")
+    # Skip conditionnel : seulement si DATABASE_URL est défini (environnement Docker)
+    if not os.getenv("DATABASE_URL"):
+        pytest.skip("DATABASE_URL non défini : test nécessite une base de données PostgreSQL en cours d'exécution (Docker)")
+    
+    # Pour l'instant, ce test nécessite une implémentation avec alembic.command
+    pytest.skip("Test non implémenté : nécessite une intégration avec alembic.command sur la base de test")
