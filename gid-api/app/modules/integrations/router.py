@@ -55,6 +55,10 @@ class WebhookIn(Schema):
     url: HttpUrl
 
 
+class WebhookPatch(Schema):
+    active: bool
+
+
 class WebhookOut(Schema):
     id: UUID
     api_client_id: UUID
@@ -66,6 +70,12 @@ class WebhookOut(Schema):
 class WebhookCreated(Schema):
     subscription: WebhookOut
     secret: str = Field(description="Secret HMAC affiché une seule fois")
+
+
+class TestDeliveryOut(Schema):
+    delivery_id: UUID
+    event: str
+    detail: str
 
 
 class DeliveryOut(Schema):
@@ -152,6 +162,56 @@ async def create_webhook(body: WebhookIn,
                        after={"event": sub.event, "url": sub.url})
     await ctx.session.commit()
     return {"subscription": sub, "secret": secret}
+
+
+@router.patch("/integrations/webhooks/{subscription_id}", response_model=WebhookOut,
+              summary="Activer ou désactiver un abonnement webhook")
+async def patch_webhook(subscription_id: UUID, body: WebhookPatch,
+                        ctx: Annotated[Ctx, Depends(require("integrations.webhooks", "update"))]) -> WebhookSubscription:
+    sub = await ctx.session.get(WebhookSubscription, subscription_id)
+    if sub is None:
+        raise NotFound("Abonnement introuvable.")
+    sub.active = body.active
+    await audit.record(ctx.session, ctx.principal.actor, "webhook.toggle", "webhook_subscription", sub.id,
+                       after={"active": sub.active})
+    await ctx.session.commit()
+    return sub
+
+
+@router.delete("/integrations/webhooks/{subscription_id}", status_code=204,
+               summary="Supprimer un abonnement (désactivation douce : l'historique des livraisons est conservé)")
+async def delete_webhook(subscription_id: UUID, body: Reason,
+                         ctx: Annotated[Ctx, Depends(require("integrations.webhooks", "update"))]) -> None:
+    sub = await ctx.session.get(WebhookSubscription, subscription_id)
+    if sub is None:
+        raise NotFound("Abonnement introuvable.")
+    sub.active = False
+    await audit.record(ctx.session, ctx.principal.actor, "webhook.delete", "webhook_subscription", sub.id,
+                       reason=body.reason, require_reason=True)
+    await ctx.session.commit()
+
+
+@router.post("/integrations/webhooks/{subscription_id}/test", response_model=TestDeliveryOut, status_code=202,
+             summary="Envoyer un événement de test à l'abonnement")
+async def test_webhook(subscription_id: UUID,
+                       ctx: Annotated[Ctx, Depends(require("integrations.webhooks", "update"))]) -> dict:
+    from app.core.ids import uuid7
+
+    sub = await ctx.session.get(WebhookSubscription, subscription_id)
+    if sub is None:
+        raise NotFound("Abonnement introuvable.")
+    event_id = uuid7()
+    delivery = WebhookDelivery(
+        subscription_id=sub.id, event="test.ping", event_id=event_id,
+        payload={"id": str(event_id), "event": "test.ping", "country": ctx.principal.country,
+                 "occurredAt": datetime.now(UTC).isoformat(),
+                 "data": {"message": "Événement de test GID", "subscription": str(sub.id)}})
+    ctx.session.add(delivery)
+    await ctx.session.flush()
+    await audit.record(ctx.session, ctx.principal.actor, "webhook.test", "webhook_delivery", delivery.id)
+    await ctx.session.commit()
+    return {"delivery_id": delivery.id, "event": "test.ping",
+            "detail": "Événement de test mis en file : livré par le worker sous ~30 s."}
 
 
 @router.get("/integrations/deliveries", response_model=Page[DeliveryOut], summary="Journal de livraison")
