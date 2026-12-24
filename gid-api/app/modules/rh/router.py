@@ -375,43 +375,43 @@ async def update_pay_structure_line(line_id: UUID, data: s.PayStructureLineUpdat
 
 # === CommissionRule ===
 @router.post("/commission-rules", response_model=s.CommissionRule)
-async def create_commission_rule(data: s.CommissionRuleCreate, ctx: Annotated[Ctx, Depends(require("rh.commissions", "create"))]):
+async def create_commission_rule(data: s.CommissionRuleCreate, ctx: Annotated[Ctx, Depends(require("rh.commission_rules", "create"))]):
     return await svc.CommissionRuleService.create(ctx.session, **data.model_dump())
 
 
 @router.get("/commission-rules", response_model=list[s.CommissionRule])
-async def list_commission_rules(ctx: Annotated[Ctx, Depends(require("rh.commissions", "view"))]):
+async def list_commission_rules(ctx: Annotated[Ctx, Depends(require("rh.commission_rules", "view"))]):
     return await svc.CommissionRuleService.list(ctx.session)
 
 
 @router.get("/commission-rules/{rule_id}", response_model=s.CommissionRule)
-async def get_commission_rule(rule_id: UUID, ctx: Annotated[Ctx, Depends(require("rh.commissions", "view"))]):
+async def get_commission_rule(rule_id: UUID, ctx: Annotated[Ctx, Depends(require("rh.commission_rules", "view"))]):
     return await svc.CommissionRuleService.get(ctx.session, rule_id)
 
 
 @router.patch("/commission-rules/{rule_id}", response_model=s.CommissionRule)
-async def update_commission_rule(rule_id: UUID, data: s.CommissionRuleUpdate, ctx: Annotated[Ctx, Depends(require("rh.commissions", "update"))]):
+async def update_commission_rule(rule_id: UUID, data: s.CommissionRuleUpdate, ctx: Annotated[Ctx, Depends(require("rh.commission_rules", "update"))]):
     return await svc.CommissionRuleService.update(ctx.session, rule_id, **data.model_dump(exclude_unset=True))
 
 
 # === CommissionEntry ===
 @router.post("/commission-entries", response_model=s.CommissionEntry)
-async def create_commission_entry(data: s.CommissionEntryCreate, ctx: Annotated[Ctx, Depends(require("rh.commissions", "create"))]):
+async def create_commission_entry(data: s.CommissionEntryCreate, ctx: Annotated[Ctx, Depends(require("rh.commission_entries", "create"))]):
     return await svc.CommissionEntryService.create(ctx.session, **data.model_dump())
 
 
 @router.get("/commission-entries/{entry_id}", response_model=s.CommissionEntry)
-async def get_commission_entry(entry_id: UUID, ctx: Annotated[Ctx, Depends(require("rh.commissions", "view"))]):
+async def get_commission_entry(entry_id: UUID, ctx: Annotated[Ctx, Depends(require("rh.commission_entries", "view"))]):
     return await svc.CommissionEntryService.get(ctx.session, entry_id)
 
 
 @router.get("/employees/{employee_id}/commission-entries", response_model=list[s.CommissionEntry])
-async def list_employee_commission_entries(employee_id: UUID, ctx: Annotated[Ctx, Depends(require("rh.commissions", "view"))]):
+async def list_employee_commission_entries(employee_id: UUID, ctx: Annotated[Ctx, Depends(require("rh.commission_entries", "view"))]):
     return await svc.CommissionEntryService.list_by_employee(ctx.session, employee_id)
 
 
 @router.patch("/commission-entries/{entry_id}", response_model=s.CommissionEntry)
-async def update_commission_entry(entry_id: UUID, data: s.CommissionEntryUpdate, ctx: Annotated[Ctx, Depends(require("rh.commissions", "update"))]):
+async def update_commission_entry(entry_id: UUID, data: s.CommissionEntryUpdate, ctx: Annotated[Ctx, Depends(require("rh.commission_entries", "update"))]):
     return await svc.CommissionEntryService.update(ctx.session, entry_id, **data.model_dump(exclude_unset=True))
 
 
@@ -454,104 +454,104 @@ async def update_payroll_rule(rule_id: UUID, data: s.PayrollRuleUpdate, ctx: Ann
 
 # === PayrollRun ===
 @router.post("/payroll-runs", response_model=s.PayrollRun)
-async def create_payroll_run(data: s.PayrollRunCreate, ctx: Annotated[Ctx, Depends(require("rh.payroll_runs", "create"))]):
+async def create_payroll_run(data: s.PayrollRunCreate, ctx: Annotated[Ctx, Depends(require("rh.payroll", "create"))]):
     return await svc.PayrollRunService.create(ctx.session, **data.model_dump())
 
 
 @router.get("/payroll-runs", response_model=list[s.PayrollRun])
-async def list_payroll_runs(ctx: Annotated[Ctx, Depends(require("rh.payroll_runs", "view"))]):
+async def list_payroll_runs(ctx: Annotated[Ctx, Depends(require("rh.payroll", "view"))]):
     return await svc.PayrollRunService.list(ctx.session)
 
 
 @router.get("/payroll-runs/{run_id}", response_model=s.PayrollRun)
-async def get_payroll_run(run_id: UUID, ctx: Annotated[Ctx, Depends(require("rh.payroll_runs", "view"))]):
+async def get_payroll_run(run_id: UUID, ctx: Annotated[Ctx, Depends(require("rh.payroll", "view"))]):
     return await svc.PayrollRunService.get(ctx.session, run_id)
 
 
 @router.patch("/payroll-runs/{run_id}", response_model=s.PayrollRun)
-async def update_payroll_run(run_id: UUID, data: s.PayrollRunUpdate, ctx: Annotated[Ctx, Depends(require("rh.payroll_runs", "update"))]):
+async def update_payroll_run(run_id: UUID, data: s.PayrollRunUpdate, ctx: Annotated[Ctx, Depends(require("rh.payroll", "update"))]):
     return await svc.PayrollRunService.update(ctx.session, run_id, **data.model_dump(exclude_unset=True))
 
 
 # === Payslip ===
 @router.post("/payslips", response_model=s.Payslip)
-async def create_payslip(data: s.PayslipCreate, ctx: Annotated[Ctx, Depends(require("rh.payslips", "create"))]):
+async def create_payslip(data: s.PayslipCreate, ctx: Annotated[Ctx, Depends(require("rh.payroll", "create"))]):
     return await svc.PayslipService.create(ctx.session, **data.model_dump())
 
 
 @router.get("/payslips/{payslip_id}", response_model=s.Payslip)
-async def get_payslip(payslip_id: UUID, ctx: Annotated[Ctx, Depends(require("rh.payslips", "view"))]):
+async def get_payslip(payslip_id: UUID, ctx: Annotated[Ctx, Depends(require("rh.payroll", "view"))]):
     return await svc.PayslipService.get(ctx.session, payslip_id)
 
 
 @router.get("/payroll-runs/{run_id}/payslips", response_model=list[s.Payslip])
-async def list_run_payslips(run_id: UUID, ctx: Annotated[Ctx, Depends(require("rh.payslips", "view"))]):
+async def list_run_payslips(run_id: UUID, ctx: Annotated[Ctx, Depends(require("rh.payroll", "view"))]):
     return await svc.PayslipService.list_by_run(ctx.session, run_id)
 
 
 @router.get("/employees/{employee_id}/payslips", response_model=list[s.Payslip])
-async def list_employee_payslips(employee_id: UUID, ctx: Annotated[Ctx, Depends(require("rh.payslips", "view"))]):
+async def list_employee_payslips(employee_id: UUID, ctx: Annotated[Ctx, Depends(require("rh.payroll", "view"))]):
     return await svc.PayslipService.list_by_employee(ctx.session, employee_id)
 
 
 @router.patch("/payslips/{payslip_id}", response_model=s.Payslip)
-async def update_payslip(payslip_id: UUID, data: s.PayslipUpdate, ctx: Annotated[Ctx, Depends(require("rh.payslips", "update"))]):
+async def update_payslip(payslip_id: UUID, data: s.PayslipUpdate, ctx: Annotated[Ctx, Depends(require("rh.payroll", "update"))]):
     return await svc.PayslipService.update(ctx.session, payslip_id, **data.model_dump(exclude_unset=True))
 
 
 # === PayslipLine ===
 @router.post("/payslip-lines", response_model=s.PayslipLine)
-async def create_payslip_line(data: s.PayslipLineCreate, ctx: Annotated[Ctx, Depends(require("rh.payslips", "create"))]):
+async def create_payslip_line(data: s.PayslipLineCreate, ctx: Annotated[Ctx, Depends(require("rh.payroll", "create"))]):
     return await svc.PayslipLineService.create(ctx.session, **data.model_dump())
 
 
 @router.get("/payslips/{payslip_id}/lines", response_model=list[s.PayslipLine])
-async def list_payslip_lines(payslip_id: UUID, ctx: Annotated[Ctx, Depends(require("rh.payslips", "view"))]):
+async def list_payslip_lines(payslip_id: UUID, ctx: Annotated[Ctx, Depends(require("rh.payroll", "view"))]):
     return await svc.PayslipLineService.list_by_payslip(ctx.session, payslip_id)
 
 
 @router.patch("/payslip-lines/{line_id}", response_model=s.PayslipLine)
-async def update_payslip_line(line_id: UUID, data: s.PayslipLineUpdate, ctx: Annotated[Ctx, Depends(require("rh.payslips", "update"))]):
+async def update_payslip_line(line_id: UUID, data: s.PayslipLineUpdate, ctx: Annotated[Ctx, Depends(require("rh.payroll", "update"))]):
     return await svc.PayslipLineService.update(ctx.session, line_id, **data.model_dump(exclude_unset=True))
 
 
 # === SalaryPaymentBatch ===
 @router.post("/salary-payment-batches", response_model=s.SalaryPaymentBatch)
-async def create_salary_payment_batch(data: s.SalaryPaymentBatchCreate, ctx: Annotated[Ctx, Depends(require("rh.contributions", "create"))]):
+async def create_salary_payment_batch(data: s.SalaryPaymentBatchCreate, ctx: Annotated[Ctx, Depends(require("rh.payroll", "create"))]):
     return await svc.SalaryPaymentBatchService.create(ctx.session, **data.model_dump())
 
 
 @router.get("/salary-payment-batches/{batch_id}", response_model=s.SalaryPaymentBatch)
-async def get_salary_payment_batch(batch_id: UUID, ctx: Annotated[Ctx, Depends(require("rh.contributions", "view"))]):
+async def get_salary_payment_batch(batch_id: UUID, ctx: Annotated[Ctx, Depends(require("rh.payroll", "view"))]):
     return await svc.SalaryPaymentBatchService.get(ctx.session, batch_id)
 
 
 @router.get("/payroll-runs/{run_id}/salary-payment-batches", response_model=list[s.SalaryPaymentBatch])
-async def list_run_salary_payment_batches(run_id: UUID, ctx: Annotated[Ctx, Depends(require("rh.contributions", "view"))]):
+async def list_run_salary_payment_batches(run_id: UUID, ctx: Annotated[Ctx, Depends(require("rh.payroll", "view"))]):
     return await svc.SalaryPaymentBatchService.list_by_run(ctx.session, run_id)
 
 
 @router.patch("/salary-payment-batches/{batch_id}", response_model=s.SalaryPaymentBatch)
-async def update_salary_payment_batch(batch_id: UUID, data: s.SalaryPaymentBatchUpdate, ctx: Annotated[Ctx, Depends(require("rh.contributions", "update"))]):
+async def update_salary_payment_batch(batch_id: UUID, data: s.SalaryPaymentBatchUpdate, ctx: Annotated[Ctx, Depends(require("rh.payroll", "update"))]):
     return await svc.SalaryPaymentBatchService.update(ctx.session, batch_id, **data.model_dump(exclude_unset=True))
 
 
 # === ContributionStatement ===
 @router.post("/contribution-statements", response_model=s.ContributionStatement)
-async def create_contribution_statement(data: s.ContributionStatementCreate, ctx: Annotated[Ctx, Depends(require("rh.contributions", "create"))]):
+async def create_contribution_statement(data: s.ContributionStatementCreate, ctx: Annotated[Ctx, Depends(require("rh.payroll", "create"))]):
     return await svc.ContributionStatementService.create(ctx.session, **data.model_dump())
 
 
 @router.get("/contribution-statements/{statement_id}", response_model=s.ContributionStatement)
-async def get_contribution_statement(statement_id: UUID, ctx: Annotated[Ctx, Depends(require("rh.contributions", "view"))]):
+async def get_contribution_statement(statement_id: UUID, ctx: Annotated[Ctx, Depends(require("rh.payroll", "view"))]):
     return await svc.ContributionStatementService.get(ctx.session, statement_id)
 
 
 @router.get("/payroll-runs/{run_id}/contribution-statements", response_model=list[s.ContributionStatement])
-async def list_run_contribution_statements(run_id: UUID, ctx: Annotated[Ctx, Depends(require("rh.contributions", "view"))]):
+async def list_run_contribution_statements(run_id: UUID, ctx: Annotated[Ctx, Depends(require("rh.payroll", "view"))]):
     return await svc.ContributionStatementService.list_by_run(ctx.session, run_id)
 
 
 @router.patch("/contribution-statements/{statement_id}", response_model=s.ContributionStatement)
-async def update_contribution_statement(statement_id: UUID, data: s.ContributionStatementUpdate, ctx: Annotated[Ctx, Depends(require("rh.contributions", "update"))]):
+async def update_contribution_statement(statement_id: UUID, data: s.ContributionStatementUpdate, ctx: Annotated[Ctx, Depends(require("rh.payroll", "update"))]):
     return await svc.ContributionStatementService.update(ctx.session, statement_id, **data.model_dump(exclude_unset=True))

@@ -1,0 +1,166 @@
+"""Tests pour le module ENC (Encaissement et preuve de paiement)."""
+import pytest
+from httpx import AsyncClient
+
+
+@pytest.mark.asyncio
+async def test_create_payment_requires_permission(client: AsyncClient, headers):
+    """Test que la création de paiement nécessite la permission enc.payments.create."""
+    # Client sans permission
+    h = await headers("client")
+    r = await client.post(
+        "/api/v1/enc/payments",
+        headers=h,
+        json={
+            "client_id": "00000000-0000-0000-0000-000000000001",
+            "amount": 5000,
+            "mode": "cash",
+            "country_code": "TG",
+        }
+    )
+    assert r.status_code == 403  # Forbidden
+
+
+@pytest.mark.asyncio
+async def test_create_payment_success(client: AsyncClient, headers):
+    """Test la création réussie d'un paiement."""
+    h = await headers("agent")
+    r = await client.post(
+        "/api/v1/enc/payments",
+        headers=h,
+        json={
+            "client_id": "00000000-0000-0000-0000-000000000001",
+            "amount": 5000,
+            "mode": "cash",
+            "country_code": "TG",
+        }
+    )
+    assert r.status_code == 201
+    data = r.json()
+    assert data["status"] == "declared"
+    assert data["amount"] == 5000
+    assert data["mode"] == "cash"
+
+
+@pytest.mark.asyncio
+async def test_list_payments_requires_permission(client: AsyncClient, headers):
+    """Test que la liste des paiements nécessite la permission enc.payments.view."""
+    h = await headers("client")
+    r = await client.get("/api/v1/enc/payments?client_id=00000000-0000-0000-0000-000000000001", headers=h)
+    assert r.status_code == 403
+
+
+@pytest.mark.asyncio
+async def test_validate_payment_requires_permission(client: AsyncClient, headers):
+    """Test que la validation nécessite la permission enc.payments.validate."""
+    h = await headers("agent")
+    # D'abord créer un paiement
+    r = await client.post(
+        "/api/v1/enc/payments",
+        headers=h,
+        json={
+            "client_id": "00000000-0000-0000-0000-000000000001",
+            "amount": 5000,
+            "mode": "cash",
+            "country_code": "TG",
+        }
+    )
+    payment_id = r.json()["id"]
+
+    # Essayer de valider avec un agent (sans permission validate)
+    r = await client.post(f"/api/v1/enc/payments/{payment_id}/validate", headers=h)
+    assert r.status_code == 403
+
+
+@pytest.mark.asyncio
+async def test_validate_payment_success(client: AsyncClient, headers):
+    """Test la validation réussie d'un paiement."""
+    h = await headers("agent")
+    # Créer un paiement
+    r = await client.post(
+        "/api/v1/enc/payments",
+        headers=h,
+        json={
+            "client_id": "00000000-0000-0000-0000-000000000001",
+            "amount": 5000,
+            "mode": "cash",
+            "country_code": "TG",
+        }
+    )
+    payment_id = r.json()["id"]
+
+    # Valider avec un superviseur (qui a la permission validate)
+    h_sup = await headers("superviseur")
+    r = await client.post(
+        f"/api/v1/enc/payments/{payment_id}/validate",
+        headers=h_sup,
+        json={"reason": "Validation après vérification"}
+    )
+    assert r.status_code == 200
+    data = r.json()
+    assert data["status"] == "validated"
+    assert data["receipt_number"] is not None
+
+
+@pytest.mark.asyncio
+async def test_reject_payment_requires_permission(client: AsyncClient, headers):
+    """Test que le rejet nécessite la permission enc.payments.validate."""
+    h = await headers("agent")
+    # Créer un paiement
+    r = await client.post(
+        "/api/v1/enc/payments",
+        headers=h,
+        json={
+            "client_id": "00000000-0000-0000-0000-000000000001",
+            "amount": 5000,
+            "mode": "cash",
+            "country_code": "TG",
+        }
+    )
+    payment_id = r.json()["id"]
+
+    # Essayer de rejeter avec un agent (sans permission validate)
+    r = await client.post(
+        f"/api/v1/enc/payments/{payment_id}/reject",
+        headers=h,
+        json={"reason": "Montant incorrect"}
+    )
+    assert r.status_code == 403
+
+
+@pytest.mark.asyncio
+async def test_reject_payment_success(client: AsyncClient, headers):
+    """Test le rejet réussi d'un paiement."""
+    h = await headers("agent")
+    # Créer un paiement
+    r = await client.post(
+        "/api/v1/enc/payments",
+        headers=h,
+        json={
+            "client_id": "00000000-0000-0000-0000-000000000001",
+            "amount": 5000,
+            "mode": "cash",
+            "country_code": "TG",
+        }
+    )
+    payment_id = r.json()["id"]
+
+    # Rejeter avec un superviseur
+    h_sup = await headers("superviseur")
+    r = await client.post(
+        f"/api/v1/enc/payments/{payment_id}/reject",
+        headers=h_sup,
+        json={"reason": "Montant incorrect"}
+    )
+    assert r.status_code == 200
+    data = r.json()
+    assert data["status"] == "rejected"
+    assert data["rejection_reason"] == "Montant incorrect"
+
+
+@pytest.mark.asyncio
+async def test_get_payment_requires_permission(client: AsyncClient, headers):
+    """Test que la lecture d'un paiement nécessite la permission enc.payments.view."""
+    h = await headers("client")
+    r = await client.get("/api/v1/enc/payments/00000000-0000-0000-0000-000000000001", headers=h)
+    assert r.status_code == 403

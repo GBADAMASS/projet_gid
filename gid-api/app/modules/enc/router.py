@@ -3,9 +3,8 @@ from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Header
-from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.deps import Ctx, CurrentCtx, require
+from app.core.deps import Ctx, require
 from app.core.errors import NotFound
 from app.core.schemas import Reason
 from app.modules.enc import service

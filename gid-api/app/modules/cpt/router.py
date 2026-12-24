@@ -4,7 +4,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query
 
-from app.core.deps import Ctx, CurrentCtx, require
+from app.core.deps import Ctx, require
 from app.core.pagination import Page, PageParams, page_of, paginate
 from app.core.schemas import Reason
 from app.modules.cpt.models import Account, Journal, Tax, FiscalYear, Period, Partner, Move, Invoice, PaymentBatch, BankAccount, Asset, Budget, ExchangeRate
