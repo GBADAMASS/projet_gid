@@ -38,6 +38,7 @@ class ReminderRuleUpdate(Schema):
     canal: Literal["sms", "whatsapp", "email"] | None = None
     template_id: UUID | None = None
     actif: bool | None = None
+    reason: str | None = Field(None, description="Motif de la modification")
 
 
 # ── Journal de relance ────────────────────────────────────────────────────────────

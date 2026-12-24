@@ -6,6 +6,7 @@ import httpx
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.audit import Actor, record, snapshot
 from app.core.errors import NotFound, BusinessRule
 from app.core.ids import uuid7, uuid7_str
 from app.modules.enc.models import (CommercialQR, MobileMoneyTxn, Payment, PaymentProof, Receipt,
@@ -45,7 +46,7 @@ class PaymentService:
         return payment
 
     @staticmethod
-    async def validate(session: AsyncSession, payment_id: UUID, reason: str | None = None) -> Payment:
+    async def validate(session: AsyncSession, payment_id: UUID, reason: str | None = None, actor: Actor | None = None) -> Payment:
         """Valider un paiement (génère numéro de reçu et notifie VTE/CPT)."""
         payment = await session.get(Payment, str(payment_id))
         if not payment:
@@ -53,8 +54,14 @@ class PaymentService:
         if payment.status != "declared":
             raise BusinessRule("Seuls les paiements déclarés peuvent être validés.")
 
+        before = snapshot(payment, ["id", "status", "amount", "mode", "client_id"])
         payment.status = "validated"
         payment.receipt_number = f"REC-{uuid7_str()}"
+        after = snapshot(payment, ["id", "status", "amount", "mode", "client_id", "receipt_number"])
+
+        # Audit obligatoire avec motif
+        await record(session, actor or SYSTEM, "payment.validate", "payment", payment.id,
+                    before=before, after=after, reason=reason, require_reason=True)
 
         # Notifier le module VTE si un échéance est imputée
         if payment.installment_id:
@@ -134,7 +141,7 @@ class PaymentService:
             pass
 
     @staticmethod
-    async def reject(session: AsyncSession, payment_id: UUID, reason: str) -> Payment:
+    async def reject(session: AsyncSession, payment_id: UUID, reason: str, actor: Actor | None = None) -> Payment:
         """Rejeter un paiement."""
         payment = await session.get(Payment, str(payment_id))
         if not payment:
@@ -144,8 +151,15 @@ class PaymentService:
         if not reason:
             raise BusinessRule("Le motif du rejet est obligatoire.")
 
+        before = snapshot(payment, ["id", "status", "amount", "mode", "client_id"])
         payment.status = "rejected"
         payment.rejection_reason = reason
+        after = snapshot(payment, ["id", "status", "amount", "mode", "client_id", "rejection_reason"])
+
+        # Audit obligatoire avec motif
+        await record(session, actor or SYSTEM, "payment.reject", "payment", payment.id,
+                    before=before, after=after, reason=reason, require_reason=True)
+
         return payment
 
     @staticmethod

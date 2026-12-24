@@ -44,7 +44,9 @@ async def get_payment(payment_id: UUID, ctx: Annotated[Ctx, Depends(require("enc
 async def validate_payment(payment_id: UUID,
                           ctx: Annotated[Ctx, Depends(require("enc.payments", "validate"))],
                           body: Reason | None = None) -> dict:
-    payment = await service.PaymentService.validate(ctx.session, payment_id, body.reason if body else None)
+    from app.core.audit import Actor
+    actor = Actor(user_id=ctx.principal.user_id, label=ctx.principal.email, device_id=ctx.principal.device_id)
+    payment = await service.PaymentService.validate(ctx.session, payment_id, body.reason if body else None, actor)
     await ctx.session.commit()
     return service.PaymentService.to_out(payment)
 
@@ -52,7 +54,9 @@ async def validate_payment(payment_id: UUID,
 @payments.post("/{payment_id}/reject", response_model=PaymentOut, summary="Rejeter un versement")
 async def reject_payment(payment_id: UUID, body: Reason,
                         ctx: Annotated[Ctx, Depends(require("enc.payments", "validate"))]) -> dict:
-    payment = await service.PaymentService.reject(ctx.session, payment_id, body.reason)
+    from app.core.audit import Actor
+    actor = Actor(user_id=ctx.principal.user_id, label=ctx.principal.email, device_id=ctx.principal.device_id)
+    payment = await service.PaymentService.reject(ctx.session, payment_id, body.reason, actor)
     await ctx.session.commit()
     return service.PaymentService.to_out(payment)
 

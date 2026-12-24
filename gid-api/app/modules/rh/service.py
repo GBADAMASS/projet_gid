@@ -5,6 +5,7 @@ from uuid import UUID
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.audit import Actor, record, snapshot, SYSTEM
 from app.modules.rh import models as m
 
 
@@ -109,11 +110,18 @@ class EmployeeService:
         return result.scalars().all()
 
     @staticmethod
-    async def update(db: AsyncSession, employee_id: UUID, **kwargs) -> m.Employee | None:
+    async def update(db: AsyncSession, employee_id: UUID, reason: str | None = None, actor: Actor | None = None, **kwargs) -> m.Employee | None:
         obj = await EmployeeService.get(db, employee_id)
         if obj:
+            before = snapshot(obj, ["id", "first_name", "last_name", "salary", "status"])
             for key, value in kwargs.items():
                 setattr(obj, key, value)
+            after = snapshot(obj, ["id", "first_name", "last_name", "salary", "status"])
+
+            # Audit avec motif optionnel
+            await record(db, actor or SYSTEM, "employee.update", "employee", employee_id,
+                        before=before, after=after, reason=reason)
+
             await db.commit()
             await db.refresh(obj)
         return obj

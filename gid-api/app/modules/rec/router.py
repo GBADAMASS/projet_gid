@@ -51,7 +51,10 @@ async def get_reminder_rule(rule_id: UUID,
 @reminder_rules.patch("/{rule_id}", response_model=ReminderRuleOut, summary="Mettre à jour une règle de relance")
 async def update_reminder_rule(rule_id: UUID, body: ReminderRuleUpdate,
                                ctx: Annotated[Ctx, Depends(require("rec.reminder_rules", "update"))]) -> ReminderRuleOut:
-    return await ReminderRuleService.update(ctx.session, rule_id, body)
+    from app.core.audit import Actor
+    actor = Actor(user_id=ctx.principal.user_id, label=ctx.principal.email, device_id=ctx.principal.device_id)
+    reason = getattr(body, 'reason', None)
+    return await ReminderRuleService.update(ctx.session, rule_id, body, reason, actor)
 
 
 @reminder_rules.delete("/{rule_id}", summary="Supprimer une règle de relance")

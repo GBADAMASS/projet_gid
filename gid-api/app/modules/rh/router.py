@@ -81,7 +81,11 @@ async def get_employee(employee_id: UUID, ctx: Annotated[Ctx, Depends(require("r
 
 @router.patch("/employees/{employee_id}", response_model=s.Employee)
 async def update_employee(employee_id: UUID, data: s.EmployeeUpdate, ctx: Annotated[Ctx, Depends(require("rh.employees", "update"))]):
-    return await svc.EmployeeService.update(ctx.session, employee_id, **data.model_dump(exclude_unset=True))
+    from app.core.audit import Actor
+    actor = Actor(user_id=ctx.principal.user_id, label=ctx.principal.email, device_id=ctx.principal.device_id)
+    reason = data.reason
+    kwargs = data.model_dump(exclude_unset=True, exclude={'reason'})
+    return await svc.EmployeeService.update(ctx.session, employee_id, reason=reason, actor=actor, **kwargs)
 
 
 # === EmploymentContract ===

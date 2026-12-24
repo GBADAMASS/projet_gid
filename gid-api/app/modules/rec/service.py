@@ -6,6 +6,7 @@ from uuid import UUID
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.audit import Actor, record, snapshot, SYSTEM
 from app.core.errors import NotFound, BusinessRule
 from app.core.ids import uuid7
 from app.modules.rec.models import (
@@ -62,12 +63,14 @@ class ReminderRuleService:
         return [ReminderRuleOut.model_validate(r) for r in result.scalars().all()]
 
     @staticmethod
-    async def update(db: AsyncSession, rule_id: UUID, data: ReminderRuleUpdate) -> ReminderRuleOut:
+    async def update(db: AsyncSession, rule_id: UUID, data: ReminderRuleUpdate, reason: str | None = None, actor: Actor | None = None) -> ReminderRuleOut:
         """Mettre à jour une règle de relance."""
         rule = await db.get(ReminderRule, rule_id)
         if not rule:
             raise NotFound("Règle de relance non trouvée")
-        
+
+        before = snapshot(rule, ["id", "nom", "decalage_jours", "canal", "actif"])
+
         if data.nom is not None:
             rule.nom = data.nom
         if data.decalage_jours is not None:
@@ -78,7 +81,13 @@ class ReminderRuleService:
             rule.template_id = data.template_id
         if data.actif is not None:
             rule.actif = data.actif
-        
+
+        after = snapshot(rule, ["id", "nom", "decalage_jours", "canal", "actif"])
+
+        # Audit avec motif optionnel
+        await record(db, actor or SYSTEM, "reminder_rule.update", "reminder_rule", rule_id,
+                    before=before, after=after, reason=reason)
+
         await db.commit()
         await db.refresh(rule)
         return ReminderRuleOut.model_validate(rule)

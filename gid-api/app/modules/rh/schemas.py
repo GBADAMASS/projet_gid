@@ -86,6 +86,7 @@ class EmployeeUpdate(BaseModel):
     org_unit_id: UUID | None = None
     position_id: UUID | None = None
     agency_id: UUID | None = None
+    reason: str | None = Field(None, description="Motif de la modification")
     manager_id: UUID | None = None
     moyen_paiement: dict[str, Any] | None = None
 
