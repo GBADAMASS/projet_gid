@@ -21,7 +21,7 @@ payments = APIRouter(prefix="/payments", tags=["Paiements"])
 
 
 @payments.post("", response_model=PaymentOut, status_code=201, summary="Créer un versement")
-async def create_payment(body: PaymentCreate, ctx: CurrentCtx) -> dict:
+async def create_payment(body: PaymentCreate, ctx: Annotated[Ctx, Depends(require("enc.payments", "create"))]) -> dict:
     payment = await service.PaymentService.create(ctx.session, body)
     await ctx.session.commit()
     return service.PaymentService.to_out(payment)
@@ -35,7 +35,7 @@ async def list_payments(ctx: Annotated[Ctx, Depends(require("enc.payments", "vie
 
 
 @payments.get("/{payment_id}", response_model=PaymentOut, summary="Récupérer un versement")
-async def get_payment(payment_id: UUID, ctx: CurrentCtx) -> dict:
+async def get_payment(payment_id: UUID, ctx: Annotated[Ctx, Depends(require("enc.payments", "view"))]) -> dict:
     payment = await service.PaymentService.get(ctx.session, payment_id)
     return service.PaymentService.to_out(payment)
 
@@ -63,7 +63,7 @@ proofs = APIRouter(prefix="/payment-proofs", tags=["Preuves de paiement"])
 
 
 @proofs.post("", response_model=PaymentProofOut, status_code=201, summary="Créer une preuve de paiement")
-async def create_proof(body: PaymentProofCreate, ctx: CurrentCtx) -> dict:
+async def create_proof(body: PaymentProofCreate, ctx: Annotated[Ctx, Depends(require("enc.payments", "create"))]) -> dict:
     proof = await service.PaymentProofService.create(ctx.session, body)
     await ctx.session.commit()
     return service.PaymentProofService.to_out(proof)
@@ -75,7 +75,7 @@ mobile_money = APIRouter(prefix="/mobile-money", tags=["Mobile Money"])
 
 
 @mobile_money.post("/initiate", response_model=MobileMoneyOut, status_code=201, summary="Initier un paiement Mobile Money")
-async def initiate_mobile_money(body: MobileMoneyInitiate, ctx: CurrentCtx) -> dict:
+async def initiate_mobile_money(body: MobileMoneyInitiate, ctx: Annotated[Ctx, Depends(require("enc.payments", "create"))]) -> dict:
     txn = await service.MobileMoneyService.create_transaction(ctx.session, body)
     await ctx.session.commit()
     return service.MobileMoneyService.to_out(txn)
@@ -93,14 +93,14 @@ receipts = APIRouter(prefix="/receipts", tags=["Reçus"])
 
 
 @receipts.post("", response_model=ReceiptOut, status_code=201, summary="Créer un reçu")
-async def create_receipt(body: ReceiptCreate, ctx: CurrentCtx) -> dict:
+async def create_receipt(body: ReceiptCreate, ctx: Annotated[Ctx, Depends(require("enc.payments", "create"))]) -> dict:
     receipt = await service.ReceiptService.create(ctx.session, body)
     await ctx.session.commit()
     return service.ReceiptService.to_out(receipt)
 
 
 @receipts.get("/{receipt_id}", response_model=ReceiptOut, summary="Récupérer un reçu")
-async def get_receipt(receipt_id: UUID, ctx: CurrentCtx) -> dict:
+async def get_receipt(receipt_id: UUID, ctx: Annotated[Ctx, Depends(require("enc.payments", "view"))]) -> dict:
     from app.core.errors import NotFound
     from app.modules.enc.models import Receipt
 
@@ -116,14 +116,14 @@ commercial_qr = APIRouter(prefix="/commercial-qr", tags=["QR commerciaux"])
 
 
 @commercial_qr.post("", response_model=CommercialQROut, status_code=201, summary="Générer un QR de paiement")
-async def generate_qr(body: CommercialQRCreate, ctx: CurrentCtx) -> dict:
+async def generate_qr(body: CommercialQRCreate, ctx: Annotated[Ctx, Depends(require("enc.payments", "create"))]) -> dict:
     qr = await service.CommercialQRService.generate(ctx.session, body)
     await ctx.session.commit()
     return service.CommercialQRService.to_out(qr)
 
 
 @commercial_qr.post("/{qr_id}/deactivate", response_model=CommercialQROut, summary="Désactiver un QR")
-async def deactivate_qr(qr_id: UUID, ctx: CurrentCtx) -> dict:
+async def deactivate_qr(qr_id: UUID, ctx: Annotated[Ctx, Depends(require("enc.payments", "update"))]) -> dict:
     qr = await service.CommercialQRService.deactivate(ctx.session, qr_id)
     await ctx.session.commit()
     return service.CommercialQRService.to_out(qr)
