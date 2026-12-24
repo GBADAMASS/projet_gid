@@ -7,6 +7,7 @@ from sqlalchemy import select
 
 from app.core.config import get_settings
 from app.core.deps import Ctx, require
+from app.core.errors import Forbidden
 from app.core.modules import module_enabled
 from app.db.session import databases
 from app.modules.portal import service as svc
@@ -15,6 +16,7 @@ from app.modules.portal.schemas import (InterestIn, InterestOut, LinkDossierIn, 
                                         PreferenceOut, RegisterCompleteIn, RegisterOtpIn, RegisterVerifyIn,
                                         SimulatePortalIn)
 from app.modules.security.auth_service import country_from_phone, normalize_phone
+from app.modules.security.models import User
 import jwt
 
 router = APIRouter(tags=["Espace client (ESP)"])
@@ -80,6 +82,10 @@ async def _client_key(ctx: Ctx) -> UUID:
 
 @portal.post("/link-dossier")
 async def link_dossier(body: LinkDossierIn, ctx: Ctx = can("portal.profile", "update")) -> dict:
+    user = await ctx.session.get(User, ctx.principal.user_id)
+    if user is None or user.phone is None:
+        raise Forbidden("Compte client introuvable.")
+    await svc.assert_dossier_link_allowed(ctx.session, client_id=body.client_id, phone=user.phone)
     acc = (await ctx.session.execute(
         select(ClientAccount).where(ClientAccount.user_id == ctx.principal.user_id)
     )).scalar_one_or_none()

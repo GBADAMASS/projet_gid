@@ -10,7 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core import audit
 from app.core.audit import Actor
 from app.core.config import get_settings
-from app.core.errors import BusinessRule, NotFound, Unauthorized
+from app.core.errors import BusinessRule, Forbidden, NotFound, Unauthorized
 from app.core.money import apply_rate, split_evenly
 from app.core.security import create_access_token, hash_password, random_digits, sha256
 from app.db.session import CENTRAL, databases
@@ -69,6 +69,33 @@ async def verify_otp(session: AsyncSession, *, country: str, phone: str, code: s
     return {"verificationToken": token, "dossier": None}
 
 
+async def dossier_phone(session: AsyncSession, client_id: UUID) -> str | None:
+    """Téléphone normalisé du dossier client (module CLI) s'il est disponible et existant.
+
+    Retourne None si le module CLI n'est pas fusionné ou si le dossier est
+    introuvable — la liaison doit alors être refusée (faille IDOR sinon).
+    """
+    try:
+        from app.modules.cli.models import Client
+    except ModuleNotFoundError:
+        return None
+    client = await session.get(Client, client_id)
+    if client is None or getattr(client, "deleted_at", None) is not None:
+        return None
+    raw = getattr(client, "phone_normalized", None) or getattr(client, "phone", None)
+    return normalize_phone(raw) if raw else None
+
+
+async def assert_dossier_link_allowed(session: AsyncSession, *, client_id: UUID, phone: str) -> None:
+    """Le lien compte↔dossier n'est permis que si le téléphone prouvé par OTP
+    correspond au téléphone enregistré sur le dossier client."""
+    dossier = await dossier_phone(session, client_id)
+    if dossier is None:
+        raise NotFound("Dossier client introuvable.")
+    if dossier != normalize_phone(phone):
+        raise Forbidden("Ce dossier ne correspond pas au numéro vérifié.", code="dossier_non_verifie")
+
+
 async def complete_registration(session: AsyncSession, *, country: str, verification_token: str,
                                 password: str, full_name: str, client_id: UUID | None) -> dict[str, Any]:
     settings = get_settings()
@@ -80,6 +107,8 @@ async def complete_registration(session: AsyncSession, *, country: str, verifica
         raise Unauthorized("Jeton invalide pour ce pays.", code="jeton_invalide")
 
     phone = payload["sub"]
+    if client_id is not None:
+        await assert_dossier_link_allowed(session, client_id=client_id, phone=phone)
     existing_user = (await session.execute(select(User).where(User.phone == phone, User.deleted_at.is_(None)))).scalar_one_or_none()
     if existing_user:
         raise BusinessRule("Un compte existe déjà pour ce numéro de téléphone.", code="compte_existant")

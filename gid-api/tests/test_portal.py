@@ -49,3 +49,48 @@ async def test_portal_otp_registration_preferences_simulation_and_interest(clien
     stmt = await client.post(f"{API}/portal/statements/generate", headers=c_headers,
                              params={"month": date.today().replace(day=1).isoformat()})
     assert stmt.status_code == 201 and stmt.json()["filePath"].endswith(".pdf")
+
+
+async def test_portal_cannot_link_foreign_or_unknown_dossier(client, headers):
+    """IDOR : un compte portail ne peut pas se lier au dossier d'un autre client.
+
+    Le lien n'est autorisé que si le téléphone prouvé par OTP correspond au
+    téléphone du dossier (module CLI). Sans dossier vérifiable → refus.
+    """
+    import uuid
+
+    otp_req = await client.post(f"{API}/auth/register/otp", json={
+        "phone": "+22890997766", "country": "TG", "channel": "sms",
+    })
+    code = otp_req.json()["devCode"]
+    ver = await client.post(f"{API}/auth/register/verify", json={"phone": "+22890997766", "code": code})
+    v_token = ver.json()["verificationToken"]
+
+    # Inscription avec un client_id arbitraire → refus (dossier non vérifiable ici)
+    comp = await client.post(f"{API}/auth/register/complete", json={
+        "verificationToken": v_token, "password": "Password123", "fullName": "Client Test",
+        "clientId": str(uuid.uuid4()),
+    })
+    assert comp.status_code in (403, 404), comp.text
+
+    # Compte sans dossier, puis tentative de liaison vers un UUID inconnu → refus
+    comp2 = await client.post(f"{API}/auth/register/complete", json={
+        "verificationToken": v_token, "password": "Password123", "fullName": "Client Test",
+    })
+    # Le jeton est à usage unique côté compte : si le premier a échoué, réutiliser un nouveau flux
+    if comp2.status_code != 201:
+        otp_req = await client.post(f"{API}/auth/register/otp", json={
+            "phone": "+22890997766", "country": "TG", "channel": "sms",
+        })
+        ver = await client.post(f"{API}/auth/register/verify",
+                                json={"phone": "+22890997766", "code": otp_req.json()["devCode"]})
+        comp2 = await client.post(f"{API}/auth/register/complete", json={
+            "verificationToken": ver.json()["verificationToken"],
+            "password": "Password123", "fullName": "Client Test",
+        })
+    assert comp2.status_code == 201, comp2.text
+    c_headers = {"Authorization": f"Bearer {comp2.json()['token']}"}
+
+    r = await client.post(f"{API}/portal/link-dossier", headers=c_headers,
+                          json={"clientId": str(uuid.uuid4())})
+    assert r.status_code in (403, 404), r.text
