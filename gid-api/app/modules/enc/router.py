@@ -22,7 +22,13 @@ payments = APIRouter(prefix="/payments", tags=["Paiements"])
 
 @payments.post("", response_model=PaymentOut, status_code=201, summary="Créer un versement")
 async def create_payment(body: PaymentCreate, ctx: Annotated[Ctx, Depends(require("enc.payments", "create"))]) -> dict:
-    payment = await service.PaymentService.create(ctx.session, body)
+    from app.core.audit import Actor
+    actor = Actor(user_id=ctx.principal.user_id, label=ctx.principal.email, device_id=ctx.principal.device_id)
+    # commercial_id provient de ctx.principal.user_id (authentifié), pas du body
+    body_dict = body.model_dump()
+    body_dict['commercial_id'] = str(ctx.principal.user_id)
+    body_modified = PaymentCreate(**body_dict)
+    payment = await service.PaymentService.create(ctx.session, body_modified, actor)
     await ctx.session.commit()
     return service.PaymentService.to_out(payment)
 

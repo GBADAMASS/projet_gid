@@ -26,7 +26,7 @@ class PaymentService:
     """Service pour la gestion des versements."""
 
     @staticmethod
-    async def create(session: AsyncSession, data: PaymentCreate) -> Payment:
+    async def create(session: AsyncSession, data: PaymentCreate, actor: Actor | None = None) -> Payment:
         """Créer un nouveau paiement (statut 'declared')."""
         payment = Payment(
             id=uuid7(),
@@ -43,6 +43,11 @@ class PaymentService:
             country_code=data.country_code.upper(),
         )
         session.add(payment)
+
+        # Audit de création (motif non requis)
+        await record(session, actor or SYSTEM, "payment.create", "payment", payment.id,
+                    after=snapshot(payment, ["id", "client_id", "amount", "mode", "commercial_id"]))
+
         return payment
 
     @staticmethod

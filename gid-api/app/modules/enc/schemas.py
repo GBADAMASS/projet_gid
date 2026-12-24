@@ -13,7 +13,6 @@ class PaymentCreate(BaseModel):
     installment_id: UUID | None = None
     amount: int = Field(gt=0, description="Montant en FCFA")
     mode: str = Field(description="cash, mobile_money, qr")
-    commercial_id: UUID
     device_id: UUID | None = None
     gps_latitude: str | None = None
     gps_longitude: str | None = None
