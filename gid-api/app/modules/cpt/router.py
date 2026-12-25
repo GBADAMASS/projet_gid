@@ -28,6 +28,7 @@ from app.modules.cpt.service import (
     MoveService, InvoiceService, PaymentBatchService, BankAccountService, AssetService,
     BudgetService, ExchangeRateService,
 )
+from app.modules.cpt.integration import IntegrationService
 
 router = APIRouter(prefix="/cpt", tags=["Comptabilité"])
 
@@ -407,5 +408,29 @@ async def get_exchange_rate(rate_id: UUID,
     return await ExchangeRateService.get(ctx.session, rate_id)
 
 
-for sub in (accounts, journals, taxes, fiscal_years, periods, partners, moves, invoices, payment_batches, bank_accounts, assets, budgets, exchange_rates):
+# ── Intégrations inter-modules ─────────────────────────────────────────────────
+
+integrations = APIRouter(prefix="/integrations", tags=["Intégrations"])
+
+
+@integrations.post("/journal-entries/payment", status_code=201, summary="Créer une écriture comptable depuis un paiement (ENC)")
+async def create_payment_journal_entry(
+    payment_id: UUID,
+    client_id: UUID,
+    amount: int,
+    payment_mode: str,
+    payment_date: str,
+    commercial_id: UUID,
+    reference: str,
+    ctx: Annotated[Ctx, Depends(require("cpt.moves", "create"))]
+) -> dict:
+    """Endpoint appelé par le module ENC lors de la validation d'un paiement."""
+    move = await IntegrationService.create_payment_move(
+        ctx.session, payment_id, client_id, amount, payment_mode,
+        payment_date, commercial_id, reference
+    )
+    return {"move_id": move.id, "status": "created"}
+
+
+for sub in (accounts, journals, taxes, fiscal_years, periods, partners, moves, invoices, payment_batches, bank_accounts, assets, budgets, exchange_rates, integrations):
     router.include_router(sub)

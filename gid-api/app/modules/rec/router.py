@@ -21,6 +21,7 @@ from app.modules.rec.schemas import (
 from app.modules.rec.service import (
     ReminderRuleService, OverdueCaseService, PaymentPromiseService, PenaltyService, ClaimService, ClaimEventService,
 )
+from app.modules.rec.integration import RecIntegrationService
 
 router = APIRouter(prefix="/rec", tags=["Relances et recouvrement"])
 
@@ -191,5 +192,45 @@ async def list_claim_events(claim_id: Annotated[UUID, Query(alias="claimId")], c
     return await ClaimEventService.list_by_claim(ctx.session, claim_id)
 
 
-for sub in (reminder_rules, overdue_cases, payment_promises, penalties, claims, claim_events):
+# ── Intégrations inter-modules ─────────────────────────────────────────────────
+
+integrations = APIRouter(prefix="/integrations", tags=["Intégrations"])
+
+
+@integrations.post("/detect-overdue", status_code=201, summary="Détecter un cas de retard (appelé par ENC)")
+async def detect_overdue(
+    installment_id: UUID,
+    sale_id: UUID,
+    client_id: UUID,
+    due_date: str,
+    amount_due: int,
+    ctx: Annotated[Ctx, Depends(require("rec.overdue_cases", "create"))]
+) -> dict:
+    """Endpoint appelé par le module ENC lors de la validation d'un paiement incomplet."""
+    from datetime import datetime
+    case = await RecIntegrationService.detect_overdue_case(
+        ctx.session, installment_id, sale_id, client_id,
+        datetime.fromisoformat(due_date).date(), amount_due
+    )
+    if case:
+        return {"case_id": case.id, "status": "detected"}
+    return {"status": "no_overdue"}
+
+
+@integrations.post("/resolve-overdue", summary="Résoudre un cas de retard (appelé par ENC)")
+async def resolve_overdue(
+    installment_id: UUID,
+    payment_amount: int,
+    ctx: Annotated[Ctx, Depends(require("rec.overdue_cases", "update"))]
+) -> dict:
+    """Endpoint appelé par le module ENC lors d'un paiement complet."""
+    case = await RecIntegrationService.resolve_overdue_on_payment(
+        ctx.session, installment_id, payment_amount
+    )
+    if case:
+        return {"case_id": case.id, "status": "resolved"}
+    return {"status": "no_case"}
+
+
+for sub in (reminder_rules, overdue_cases, payment_promises, penalties, claims, claim_events, integrations):
     router.include_router(sub)
