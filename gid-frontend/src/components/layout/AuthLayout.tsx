@@ -53,33 +53,31 @@ export function AuthLayout({ children, headline = 'Vos achats par versements, su
         <div className="absolute inset-0 bg-[url('/login-hero.jpg')] bg-cover bg-center" aria-hidden />
         <div className="absolute inset-0 bg-gradient-to-r from-ink/90 via-brand/80 to-brand/50" aria-hidden />
         <div className="pointer-events-none absolute -left-24 top-10 h-96 w-96 rounded-full border-[40px] border-white/5" aria-hidden />
-        <div className="pointer-events-none absolute right-1/3 -top-32 h-80 w-80 rounded-full bg-accent/20 blur-3xl animate-pulse" aria-hidden />
-        <div className="pointer-events-none absolute left-1/4 bottom-20 h-64 w-64 rounded-full bg-signal/15 blur-3xl animate-pulse" style={{ animationDelay: '1s' }} aria-hidden />
         <svg className="pointer-events-none absolute inset-x-0 bottom-0 h-24 w-full" viewBox="0 0 1440 96" preserveAspectRatio="none" aria-hidden>
           <path d="M0 70 C 360 40, 900 40, 1440 18" className="stroke-accent" strokeWidth="4" fill="none" />
           <path d="M0 96 L0 84 C 360 56, 900 56, 1440 34 L1440 96 Z" className="fill-brand" />
         </svg>
 
         <div className="relative mx-auto flex w-full max-w-[1400px] flex-1 items-stretch gap-10 px-4 py-6 sm:px-8 lg:py-10">
-          <section className="hidden flex-1 flex-col justify-end pb-16 text-white lg:flex">
-            <h1 className="text-5xl font-extrabold leading-[1.05] tracking-tight xl:text-6xl">
+          <section className="hidden flex-1 flex-col justify-end pb-16 text-white lg:flex auth-slide-left">
+            <h1 className="text-5xl font-extrabold leading-[1.05] tracking-tight xl:text-6xl auth-fade-in auth-delay-1">
               Vente <span className="text-accent">à crédit</span>
             </h1>
-            <p className="mt-2 text-3xl font-bold tracking-tight xl:text-4xl">Versements &amp; Recouvrement</p>
-            <span className="mt-5 flex w-64 gap-1.5"><span className="h-1.5 flex-1 rounded-full bg-accent" /><span className="h-1.5 w-12 rounded-full bg-signal" /></span>
-            <p className="mt-5 max-w-lg text-xl italic text-white/90">{headline}</p>
-            <ul className="mt-8 grid max-w-3xl grid-cols-4 gap-3">
+            <p className="mt-2 text-3xl font-bold tracking-tight xl:text-4xl auth-fade-in auth-delay-2">Versements &amp; Recouvrement</p>
+            <span className="mt-5 flex w-64 gap-1.5 auth-fade-in auth-delay-3"><span className="h-1.5 flex-1 rounded-full bg-accent" /><span className="h-1.5 w-12 rounded-full bg-signal" /></span>
+            <p className="mt-5 max-w-lg text-xl italic text-white/90 auth-fade-in auth-delay-4">{headline}</p>
+            <ul className="mt-8 grid max-w-3xl grid-cols-4 gap-3 auth-fade-in auth-delay-5">
               {FEATURES.map(({ icon: I, label }) => (
                 <li key={label} className="flex flex-col items-center gap-2 rounded-xl border border-white/25 bg-white/5 px-3 py-4 text-center text-sm font-semibold backdrop-blur-sm">
                   <I size={30} className="text-accent" strokeWidth={1.8} />{label}
                 </li>
               ))}
             </ul>
-            <p className="mt-6 flex items-center gap-2 font-semibold"><MapPin size={18} className="text-accent" />GID · Lomé, Niamey, Bamako</p>
+            <p className="mt-6 flex items-center gap-2 font-semibold auth-fade-in auth-delay-5"><MapPin size={18} className="text-accent" />GID · Lomé, Niamey, Bamako</p>
           </section>
 
           <div className="flex w-full items-start justify-center lg:w-[480px] lg:shrink-0 lg:items-center">
-            <div className="w-full max-w-[480px] rounded-2xl border border-white/60 bg-white/[0.98] p-6 shadow-pop backdrop-blur-xl animate-scale-in sm:p-9">{children}</div>
+            <div className="w-full max-w-[480px] rounded-2xl border border-white/60 bg-white/[0.98] p-6 shadow-pop backdrop-blur-xl auth-fade-slide-up sm:p-9">{children}</div>
           </div>
         </div>
       </main>
