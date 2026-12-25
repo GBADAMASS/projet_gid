@@ -8,10 +8,12 @@
     --brand: 20 51 107;
     --brand-700: 53 81 129;
     --brand-50: 234 237 243;
+    --brand-900: 11 38 82;
     --action: 29 78 216;
     --action-hover: 25 66 184;
     --action-soft: 238 242 252;
     --action-border: 187 202 243;
+    --action-glow: 213 227 250;
     --accent: 245 183 0;
     --accent-soft: 254 244 217;
     --accent-ink: 15 23 42;
@@ -26,7 +28,8 @@
 @layer components {
   .input {
     @apply h-11 w-full rounded-lg border border-line-strong bg-white px-3 text-sm text-ink placeholder:text-ink-subtle
-      focus:border-action focus:outline-none focus:ring-2 focus:ring-action/20 disabled:bg-surface-muted disabled:text-ink-muted;
+      focus:border-action focus:outline-none focus:ring-2 focus:ring-action/20 disabled:bg-surface-muted disabled:text-ink-muted
+      transition-all duration-200;
   }
   .label { @apply mb-1.5 block text-xs font-medium text-ink-muted; }
   .th { @apply px-4 py-2.5 text-left text-xs font-medium uppercase tracking-wide text-ink-subtle; }

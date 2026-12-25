@@ -73,8 +73,8 @@ export function BackofficeLayout() {
   const toggle = (key: string) => setOpen((o) => (o.includes(key) ? o.filter((k) => k !== key) : [...o, key]));
 
   const sidebar = (compact: boolean) => (
-    <div className="flex h-full flex-col border-r border-line bg-white">
-      <div className={cn('flex items-center gap-3 border-b border-line py-4', compact ? 'justify-center px-2' : 'px-5')}>
+    <div className="flex h-full flex-col border-r border-line bg-gradient-to-b from-white to-surface-muted/30">
+      <div className={cn('flex items-center gap-3 border-b border-line py-4 bg-gradient-to-r from-white to-surface-muted/50', compact ? 'justify-center px-2' : 'px-5')}>
         <LogoMark className="h-11 w-11" />
         {!compact && (
           <div className="min-w-0 flex-1 leading-tight">
@@ -115,12 +115,12 @@ export function BackofficeLayout() {
           return (
             <div key={key}>
               <button type="button" onClick={() => toggle(key)} aria-expanded={expanded}
-                className="flex min-h-[48px] w-full items-center gap-3 rounded-xl px-2 py-1.5 text-left transition-colors hover:bg-surface-muted">
-                <span className={cn('grid h-9 w-9 shrink-0 place-items-center rounded-lg', here ? 'bg-brand text-white' : 'bg-surface-muted text-ink-muted')}>
+                className="flex min-h-[48px] w-full items-center gap-3 rounded-xl px-2 py-1.5 text-left transition-all duration-200 hover:bg-surface-muted hover:shadow-sm">
+                <span className={cn('grid h-9 w-9 shrink-0 place-items-center rounded-lg transition-all duration-200', here ? 'bg-brand text-white shadow-md shadow-brand/30' : 'bg-surface-muted text-ink-muted hover:bg-brand-50 hover:text-brand')}>
                   <Icon size={18} />
                 </span>
-                <span className={cn('flex-1 text-[15px] font-semibold leading-tight', here ? 'text-brand' : 'text-ink')}>{g.title}</span>
-                {here && <span className="h-2 w-2 rounded-full bg-signal" aria-label="Rubrique en cours" />}
+                <span className={cn('flex-1 text-[15px] font-semibold leading-tight transition-colors', here ? 'text-brand' : 'text-ink')}>{g.title}</span>
+                {here && <span className="h-2 w-2 rounded-full bg-signal animate-pulse" aria-label="Rubrique en cours" />}
                 <ChevronDown size={17} className={cn('shrink-0 text-ink-subtle transition-transform', expanded && 'rotate-180')} />
               </button>
               {expanded && (
@@ -176,7 +176,7 @@ export function BackofficeLayout() {
         </div>
       )}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 flex min-h-[72px] items-center gap-3 border-b border-line bg-white/95 px-4 backdrop-blur lg:px-8">
+        <header className="sticky top-0 z-20 flex min-h-[72px] items-center gap-3 border-b border-line bg-white/90 backdrop-blur-md shadow-sm px-4 lg:px-8">
           <button className="grid h-11 w-11 place-items-center text-ink-muted lg:hidden" onClick={() => setMobileOpen(true)} aria-label="Ouvrir le menu"><Menu size={22} /></button>
           <div className="min-w-0 leading-tight">
             <p className="flex items-center gap-1.5 truncate text-[15px]">

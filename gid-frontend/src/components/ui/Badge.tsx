@@ -6,12 +6,12 @@ import type { AlertLevel, SyncStatus, ValidationStatus } from '@/types/domain';
 export type Tone = 'neutral' | 'info' | 'success' | 'warning' | 'danger' | 'offline';
 
 const tones: Record<Tone, string> = {
-  neutral: 'bg-surface-muted text-ink-muted',
-  info: 'bg-action-soft text-action',
-  success: 'bg-success-soft text-success-ink',
-  warning: 'bg-warning-soft text-warning-ink',
-  danger: 'bg-danger-soft text-danger-ink',
-  offline: 'bg-offline-soft text-offline',
+  neutral: 'bg-gradient-to-r from-surface-muted to-surface-muted/50 text-ink-muted border border-line',
+  info: 'bg-gradient-to-r from-action-soft to-action/10 text-action border border-action/20',
+  success: 'bg-gradient-to-r from-success-soft to-success/10 text-success-ink border border-success/20',
+  warning: 'bg-gradient-to-r from-warning-soft to-warning/10 text-warning-ink border border-warning/20',
+  danger: 'bg-gradient-to-r from-danger-soft to-danger/10 text-danger-ink border border-danger/20',
+  offline: 'bg-gradient-to-r from-offline-soft to-offline/10 text-offline border border-offline/20',
 };
 
 export function Badge({ tone = 'neutral', icon, children, className }: {

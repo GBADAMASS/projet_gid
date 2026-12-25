@@ -48,12 +48,13 @@ export function AuthLayout({ children, headline = 'Vos achats par versements, su
         </div>
       </header>
 
-      <main className="relative flex flex-1 overflow-hidden bg-brand">
+      <main className="relative flex flex-1 overflow-hidden bg-gradient-to-br from-brand via-brand-700 to-brand-900">
         {/* Photo de fond facultative, puis voile sombre pour la lisibilité. */}
         <div className="absolute inset-0 bg-[url('/login-hero.jpg')] bg-cover bg-center" aria-hidden />
-        <div className="absolute inset-0 bg-gradient-to-r from-ink/85 via-brand/70 to-brand/40" aria-hidden />
+        <div className="absolute inset-0 bg-gradient-to-r from-ink/90 via-brand/80 to-brand/50" aria-hidden />
         <div className="pointer-events-none absolute -left-24 top-10 h-96 w-96 rounded-full border-[40px] border-white/5" aria-hidden />
-        <div className="pointer-events-none absolute right-1/3 -top-32 h-80 w-80 rounded-full bg-accent/10 blur-3xl" aria-hidden />
+        <div className="pointer-events-none absolute right-1/3 -top-32 h-80 w-80 rounded-full bg-accent/20 blur-3xl animate-pulse" aria-hidden />
+        <div className="pointer-events-none absolute left-1/4 bottom-20 h-64 w-64 rounded-full bg-signal/15 blur-3xl animate-pulse" style={{ animationDelay: '1s' }} aria-hidden />
         <svg className="pointer-events-none absolute inset-x-0 bottom-0 h-24 w-full" viewBox="0 0 1440 96" preserveAspectRatio="none" aria-hidden>
           <path d="M0 70 C 360 40, 900 40, 1440 18" className="stroke-accent" strokeWidth="4" fill="none" />
           <path d="M0 96 L0 84 C 360 56, 900 56, 1440 34 L1440 96 Z" className="fill-brand" />
@@ -78,7 +79,7 @@ export function AuthLayout({ children, headline = 'Vos achats par versements, su
           </section>
 
           <div className="flex w-full items-start justify-center lg:w-[480px] lg:shrink-0 lg:items-center">
-            <div className="w-full max-w-[480px] rounded-2xl border border-white/60 bg-white/[0.97] p-6 shadow-pop sm:p-9">{children}</div>
+            <div className="w-full max-w-[480px] rounded-2xl border border-white/60 bg-white/[0.98] p-6 shadow-pop backdrop-blur-xl animate-scale-in sm:p-9">{children}</div>
           </div>
         </div>
       </main>
