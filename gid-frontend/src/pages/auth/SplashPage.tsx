@@ -15,6 +15,24 @@ export default function SplashPage() {
       <div className="pointer-events-none absolute top-1/2 right-10 h-16 w-16 rounded-full bg-accent/5 animate-slide-diagonal" />
       <div className="pointer-events-none absolute inset-0 animate-shimmer" />
 
+      {/* Points flottants pour effet particules */}
+      <div className="pointer-events-none absolute top-20 left-20 h-2 w-2 rounded-full bg-accent/40 animate-dot-float" />
+      <div className="pointer-events-none absolute top-40 right-40 h-3 w-3 rounded-full bg-signal/30 animate-dot-float-delayed" />
+      <div className="pointer-events-none absolute bottom-32 left-32 h-2 w-2 rounded-full bg-white/30 animate-dot-float-delayed-2" />
+      <div className="pointer-events-none absolute top-1/3 right-1/3 h-2 w-2 rounded-full bg-accent/30 animate-dot-float" />
+      <div className="pointer-events-none absolute bottom-1/4 right-1/4 h-3 w-3 rounded-full bg-signal/40 animate-dot-float-delayed" />
+
+      {/* Lignes décoratives */}
+      <div className="pointer-events-none absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-accent/30 to-transparent animate-shimmer" />
+      <div className="pointer-events-none absolute bottom-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-signal/30 to-transparent animate-shimmer" />
+
+      {/* Cercles concentriques pour effet de profondeur */}
+      <div className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[600px] w-[600px] rounded-full border border-white/5 animate-pulse-soft" />
+      <div className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[400px] w-[400px] rounded-full border border-accent/10 animate-rotate-slow" />
+
+      {/* Effet de glow sur le titre */}
+      <div className="pointer-events-none absolute top-1/3 left-1/2 -translate-x-1/2 h-32 w-64 rounded-full bg-accent/20 blur-3xl animate-glow-pulse" />
+
       <header className="relative px-6 py-6 sm:px-10 auth-fade-in auth-delay-1"><Logo inverted /></header>
       <main className="relative mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-6 pb-12">
         <p className="text-sm font-medium text-white/60 auth-fade-in auth-delay-2">Togo · Niger · Mali</p>
