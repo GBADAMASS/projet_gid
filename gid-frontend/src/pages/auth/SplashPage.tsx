@@ -7,8 +7,14 @@ import { Logo } from '@/components/layout/Logo';
 export default function SplashPage() {
   return (
     <div className="relative flex min-h-screen flex-col overflow-hidden bg-gradient-to-br from-brand via-brand-700 to-brand-900 text-white">
-      <div className="pointer-events-none absolute -right-32 -top-32 h-96 w-96 rounded-full bg-white/5 auth-fade-in" />
-      <div className="pointer-events-none absolute -bottom-40 -left-24 h-[28rem] w-[28rem] rounded-full bg-white/5 auth-fade-in auth-delay-2" />
+      {/* Motifs décoratifs avec animations infinies */}
+      <div className="pointer-events-none absolute -right-32 -top-32 h-96 w-96 rounded-full bg-white/5 animate-float" />
+      <div className="pointer-events-none absolute -bottom-40 -left-24 h-[28rem] w-[28rem] rounded-full bg-white/5 animate-float-delayed" />
+      <div className="pointer-events-none absolute top-1/4 right-1/4 h-32 w-32 rounded-full border border-white/10 animate-pulse-soft" />
+      <div className="pointer-events-none absolute bottom-1/3 left-1/4 h-24 w-24 rounded-full border border-accent/20 animate-rotate-slow" />
+      <div className="pointer-events-none absolute top-1/2 right-10 h-16 w-16 rounded-full bg-accent/5 animate-slide-diagonal" />
+      <div className="pointer-events-none absolute inset-0 animate-shimmer" />
+
       <header className="relative px-6 py-6 sm:px-10 auth-fade-in auth-delay-1"><Logo inverted /></header>
       <main className="relative mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-6 pb-12">
         <p className="text-sm font-medium text-white/60 auth-fade-in auth-delay-2">Togo · Niger · Mali</p>
