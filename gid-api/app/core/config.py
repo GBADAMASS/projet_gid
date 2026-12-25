@@ -57,6 +57,9 @@ class Settings(BaseSettings):
     backup_retention_days: int = 30   # au-delà, les fichiers sont supprimés…
     backup_keep_min: int = 3          # …sauf les N plus récents de chaque base, quoi qu'il arrive
 
+    # Secret HMAC pour webhooks Mobile Money
+    webhook_mm_secret: str = Field("change-me-dev-only-webhook-mm-secret-64-chars-min", env="WEBHOOK_MM_SECRET")
+
     @property
     def device_roles(self) -> set[str]:
         return {r.strip() for r in self.device_roles_raw.split(",") if r.strip()}
@@ -65,7 +68,7 @@ class Settings(BaseSettings):
         """Réglages interdits en production (clés de développement, 2FA coupée…)."""
         if self.app_env != "production":
             return []
-        out = [name for name in ("jwt_secret", "config_signing_key", "secrets_key")
+        out = [name for name in ("jwt_secret", "config_signing_key", "secrets_key", "webhook_mm_secret")
                if getattr(self, name).startswith("change-me") or len(getattr(self, name)) < 32]
         if not self.enforce_2fa:
             out.append("enforce_2fa")

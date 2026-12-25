@@ -49,7 +49,7 @@ def upgrade() -> None:
     sa.Column('created_at', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=False),
     sa.Column('updated_at', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=False),
     sa.CheckConstraint("mode IN ('cash', 'mobile_money', 'qr')", name=op.f('ck_payment_payment_mode')),
-    sa.CheckConstraint("status IN ('declared', 'validated', 'rejected')", name=op.f('ck_payment_payment_status')),
+    sa.CheckConstraint("status IN ('declared', 'pending_validation', 'validated', 'rejected')", name=op.f('ck_payment_payment_status')),
     sa.ForeignKeyConstraint(['client_id'], ['app_user.id'], name=op.f('fk_payment_client_id_app_user')),
     sa.ForeignKeyConstraint(['commercial_id'], ['app_user.id'], name=op.f('fk_payment_commercial_id_app_user')),
     sa.ForeignKeyConstraint(['device_id'], ['device.id'], name=op.f('fk_payment_device_id_device')),

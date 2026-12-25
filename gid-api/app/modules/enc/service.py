@@ -52,7 +52,7 @@ class PaymentService:
 
     @staticmethod
     async def validate(session: AsyncSession, payment_id: UUID, reason: str | None = None, actor: Actor | None = None) -> Payment:
-        """Valider un paiement (génère numéro de reçu et notifie VTE/CPT)."""
+        """Valider un paiement (validation comptable, passe en pending_validation)."""
         payment = await session.get(Payment, str(payment_id))
         if not payment:
             raise NotFound("Paiement non trouvé.")
@@ -60,12 +60,31 @@ class PaymentService:
             raise BusinessRule("Seuls les paiements déclarés peuvent être validés.")
 
         before = snapshot(payment, ["id", "status", "amount", "mode", "client_id"])
+        payment.status = "pending_validation"
+        after = snapshot(payment, ["id", "status", "amount", "mode", "client_id"])
+
+        # Audit obligatoire avec motif
+        await record(session, actor or SYSTEM, "payment.validate", "payment", payment.id,
+                    before=before, after=after, reason=reason, require_reason=True)
+
+        return payment
+
+    @staticmethod
+    async def approve_final(session: AsyncSession, payment_id: UUID, reason: str | None = None, actor: Actor | None = None) -> Payment:
+        """Approbation finale (superviseur) - génère numéro de reçu et notifie VTE/CPT."""
+        payment = await session.get(Payment, str(payment_id))
+        if not payment:
+            raise NotFound("Paiement non trouvé.")
+        if payment.status != "pending_validation":
+            raise BusinessRule("Seuls les paiements en attente de validation peuvent être approuvés.")
+
+        before = snapshot(payment, ["id", "status", "amount", "mode", "client_id"])
         payment.status = "validated"
         payment.receipt_number = f"REC-{uuid7_str()}"
         after = snapshot(payment, ["id", "status", "amount", "mode", "client_id", "receipt_number"])
 
         # Audit obligatoire avec motif
-        await record(session, actor or SYSTEM, "payment.validate", "payment", payment.id,
+        await record(session, actor or SYSTEM, "payment.approve_final", "payment", payment.id,
                     before=before, after=after, reason=reason, require_reason=True)
 
         # Notifier le module VTE si un échéance est imputée

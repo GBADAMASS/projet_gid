@@ -67,6 +67,16 @@ async def reject_payment(payment_id: UUID, body: Reason,
     return service.PaymentService.to_out(payment)
 
 
+@payments.post("/{payment_id}/approve-final", response_model=PaymentOut, summary="Approbation finale (superviseur)")
+async def approve_final(payment_id: UUID, body: Reason,
+                           ctx: Annotated[Ctx, Depends(require("enc.payments", "validate"))]) -> dict:
+    from app.core.audit import Actor
+    actor = Actor(user_id=ctx.principal.user_id, label=ctx.principal.email, device_id=ctx.principal.device_id)
+    payment = await service.PaymentService.approve_final(ctx.session, payment_id, body.reason if body else None, actor)
+    await ctx.session.commit()
+    return service.PaymentService.to_out(payment)
+
+
 # ── Preuves de paiement ──────────────────────────────────────────────────────────────
 
 proofs = APIRouter(prefix="/payment-proofs", tags=["Preuves de paiement"])
@@ -96,18 +106,20 @@ async def mobile_money_webhook(body: dict, x_signature: str = Header(None)) -> d
     """Webhook Mobile Money avec signature HMAC et idempotence.
 
     Note: Webhook public authentifié par signature HMAC uniquement (pas de token utilisateur).
-    Le secret doit être configuré dans IntegrationSecret de la base centrale.
+    Le secret est configuré via variable d'environnement WEBHOOK_MM_SECRET.
     """
     from app.core.security import verify_hmac_signature
     from app.core.errors import Unauthorized, BusinessRule
+    from app.core.config import get_settings
     import json
 
     # Vérifier la signature HMAC
     if not x_signature:
         raise Unauthorized("Signature manquante", code="signature_manquante")
 
-    # Secret placeholder - à remplacer par récupération depuis base centrale
-    secret = "webhook_secret_placeholder"  # TODO: Récupérer depuis IntegrationSecret
+    # Secret depuis la configuration (variable d'environnement)
+    settings = get_settings()
+    secret = settings.webhook_mm_secret
     body_bytes = json.dumps(body).encode()
     if not verify_hmac_signature(secret, body_bytes, x_signature):
         raise Unauthorized("Signature invalide", code="signature_invalide")

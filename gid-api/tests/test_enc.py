@@ -74,7 +74,7 @@ async def test_validate_payment_requires_permission(client: AsyncClient, headers
 
 @pytest.mark.asyncio
 async def test_validate_payment_success(client: AsyncClient, headers):
-    """Test la validation réussie d'un paiement."""
+    """Test la validation réussie d'un paiement (circuit 3 personnes)."""
     h = await headers("agent")
     # Créer un paiement
     r = await client.post(
@@ -89,12 +89,24 @@ async def test_validate_payment_success(client: AsyncClient, headers):
     )
     payment_id = r.json()["id"]
 
-    # Valider avec un superviseur (qui a la permission validate)
-    h_sup = await headers("superviseur")
+    # Valider avec un comptable (validation comptable -> pending_validation)
+    h_cpt = await headers("comptable")
     r = await client.post(
         f"/api/v1/enc/payments/{payment_id}/validate",
+        headers=h_cpt,
+        json={"reason": "Validation comptable"}
+    )
+    assert r.status_code == 200
+    data = r.json()
+    assert data["status"] == "pending_validation"
+    assert data["receipt_number"] is None
+
+    # Approbation finale avec un superviseur (supervision -> validated)
+    h_sup = await headers("superviseur")
+    r = await client.post(
+        f"/api/v1/enc/payments/{payment_id}/approve-final",
         headers=h_sup,
-        json={"reason": "Validation après vérification"}
+        json={"reason": "Approbation finale"}
     )
     assert r.status_code == 200
     data = r.json()

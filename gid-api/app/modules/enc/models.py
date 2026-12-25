@@ -9,7 +9,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.db.base import CountryBase, Timestamps, UUIDPk
 
 PAYMENT_MODES = ("cash", "mobile_money", "qr")
-PAYMENT_STATUSES = ("declared", "validated", "rejected")
+PAYMENT_STATUSES = ("declared", "pending_validation", "validated", "rejected")
 PROOF_TYPES = ("fingerprint", "signature")
 MM_OPERATORS = ("T-Money", "Flooz", "Orange Money", "Moov Money")
 MM_STATUSES = ("pending", "success", "failed")
