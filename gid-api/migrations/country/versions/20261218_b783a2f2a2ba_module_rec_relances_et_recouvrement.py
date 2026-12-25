@@ -1,7 +1,7 @@
 """module rec : relances et recouvrement
 
 Révision : b783a2f2a2ba
-Précédente : f3372a636866
+Précédente : 63367e1f8adc
 Créée le : 2026-12-18 18:16:35.066376
 """
 from collections.abc import Sequence
@@ -11,7 +11,7 @@ from alembic import op
 from sqlalchemy.dialects import postgresql
 
 revision: str = 'b783a2f2a2ba'
-down_revision: str | Sequence[str] | None = 'f3372a636866'
+down_revision: str | Sequence[str] | None = '63367e1f8adc'
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 
