@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.deps import Ctx, require
+from app.core.deps import Ctx, get_ctx, require
 from app.core.modules import module_enabled
 from app.modules.vte.schemas import (
     PaymentPlanConfig,
@@ -20,6 +20,8 @@ from app.modules.vte.schemas import (
     CollectionCaseCreate,
 )
 from app.modules.vte.service import VteService
+from app.modules.vte.models import PaymentPlanConfig as PaymentPlanConfigModel
+from app.modules.vte.models import Installment as InstallmentModel
 
 router = APIRouter(prefix="/payment-plans", tags=["payment-plans"])
 contracts_router = APIRouter(prefix="/contracts", tags=["contracts"])
@@ -30,7 +32,7 @@ collection_router = APIRouter(prefix="/collection", tags=["collection"])
 vte_service = VteService()
 
 
-def require_vte_enabled(ctx: Ctx = Depends()):
+def require_vte_enabled(ctx: Ctx = Depends(get_ctx)):
     """Vérifie que le module VTE est activé dans le pays."""
     if not module_enabled("vte"):
         raise HTTPException(status_code=403, detail="Module VTE non activé dans ce pays")
@@ -53,7 +55,7 @@ async def list_payment_plans(
 ):
     """Liste les configurations d'échelonnement."""
     ctx = await require("vte.payment_plans", "view")(ctx)
-    result = await ctx.session.execute(select(PaymentPlanConfig))
+    result = await ctx.session.execute(select(PaymentPlanConfigModel))
     return result.scalars().all()
 
 
@@ -87,7 +89,7 @@ async def create_installment(
 ):
     """Crée une échéance."""
     ctx = await require("vte.installments", "create")(ctx)
-    installment = Installment(
+    installment = InstallmentModel(
         contract_id=data.contract_id,
         number=data.number,
         due_date=data.due_date,

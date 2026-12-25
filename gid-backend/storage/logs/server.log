@@ -1,0 +1,7 @@
+[Sat Dec 12 13:17:03 2026] PHP 8.5.12 Development Server (http://127.0.0.1:8000) started
+[Sat Dec 12 13:17:05 2026] 127.0.0.1:54811 Accepted
+[Sat Dec 12 12:17:05 2026] 127.0.0.1:54811 [POST] URI: /api/auth/login
+[Sat Dec 12 13:17:06 2026] 127.0.0.1:54811 Closing
+[Sat Dec 12 13:17:28 2026] 127.0.0.1:54860 Accepted
+[Sat Dec 12 12:17:28 2026] 127.0.0.1:54860 [POST] URI: /api/auth/login
+[Sat Dec 12 13:17:28 2026] 127.0.0.1:54860 Closing

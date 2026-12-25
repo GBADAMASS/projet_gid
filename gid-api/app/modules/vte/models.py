@@ -4,7 +4,7 @@ from uuid import UUID
 
 from sqlalchemy import BigInteger, Boolean, CheckConstraint, Date, DateTime, ForeignKey, Integer, String, Text, Enum as SQLEnum
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.dialects.postgresql import JSONB, UUID as UUIDFk
 
 from app.db.base import CountryBase, Timestamps, UUIDPk
 
@@ -38,7 +38,7 @@ class InstallmentContract(CountryBase, Timestamps):
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     payment_plan_id: Mapped[int] = mapped_column(ForeignKey("payment_plan_config.id"), index=True)
     plan_name: Mapped[str | None] = mapped_column(String(120))
-    client_id: Mapped[int] = mapped_column(Integer, index=True, doc="Référence au client du module CLI")
+    client_id: Mapped[UUID] = mapped_column(UUIDFk, index=True, doc="Référence au client du module CLI")
     client_name: Mapped[str | None] = mapped_column(String(160))
     dossier: Mapped[str | None] = mapped_column(String(80), doc="Numéro de dossier du client")
     country_code: Mapped[str] = mapped_column(String(2), index=True)
@@ -90,7 +90,7 @@ class InstallmentPayment(CountryBase, Timestamps):
     installment_id: Mapped[int] = mapped_column(ForeignKey("installment.id"), index=True)
     amount: Mapped[int] = mapped_column(BigInteger, doc="Montant payé (FCFA)")
     paid_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
-    created_by_id: Mapped[int] = mapped_column(Integer, doc="Référence à l'utilisateur")
+    created_by_id: Mapped[UUID] = mapped_column(UUIDFk, doc="Référence à l'utilisateur")
     created_by_name: Mapped[str | None] = mapped_column(String(160))
 
 
@@ -103,7 +103,7 @@ class CollectionCase(CountryBase, Timestamps):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     installment_contract_id: Mapped[int] = mapped_column(ForeignKey("installment_contract.id"), index=True)
-    client_id: Mapped[int] = mapped_column(Integer, index=True, doc="Référence au client du module CLI")
+    client_id: Mapped[UUID] = mapped_column(UUIDFk, index=True, doc="Référence au client du module CLI")
     client_name: Mapped[str | None] = mapped_column(String(160))
     dossier: Mapped[str | None] = mapped_column(String(80))
     country_code: Mapped[str] = mapped_column(String(2), index=True)
@@ -127,7 +127,7 @@ class ClientScore(CountryBase, Timestamps):
     )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
-    client_id: Mapped[int] = mapped_column(Integer, unique=True, index=True, doc="Référence au client du module CLI")
+    client_id: Mapped[UUID] = mapped_column(UUIDFk, unique=True, index=True, doc="Référence au client du module CLI")
     country_code: Mapped[str] = mapped_column(String(2), index=True)
     score: Mapped[int] = mapped_column(Integer, doc="Score de 0 à 100")
     on_time_installments: Mapped[int] = mapped_column(Integer, default=0)
@@ -144,7 +144,7 @@ class Commission(CountryBase, Timestamps):
     )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
-    agent_id: Mapped[int] = mapped_column(Integer, index=True, doc="Référence à l'utilisateur du module security")
+    agent_id: Mapped[UUID] = mapped_column(UUIDFk, index=True, doc="Référence à l'utilisateur du module security")
     agent_name: Mapped[str | None] = mapped_column(String(160))
     country_code: Mapped[str] = mapped_column(String(2), index=True)
     period_start: Mapped[date] = mapped_column(Date)

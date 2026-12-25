@@ -5,12 +5,13 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.deps import Ctx, require
+from app.core.deps import Ctx, get_ctx, require
 from app.core.modules import module_enabled
 from app.modules.cli.schemas import (
     BatchValidationResult,
     BiometricRecord,
     Client,
+    ClientBiometric,
     ClientCard,
     ClientConsent,
     ClientCreate,
@@ -26,6 +27,9 @@ from app.modules.cli.schemas import (
     ValidationDecision,
 )
 from app.modules.cli.service import ClientService
+from app.modules.cli.models import Client as ClientModel
+from app.modules.cli.models import ClientCard as ClientCardModel
+from app.modules.cli.models import RegularityScore as RegularityScoreModel
 
 router = APIRouter(prefix="/clients", tags=["clients"])
 census_router = APIRouter(prefix="/census", tags=["census"])
@@ -35,7 +39,7 @@ ledger_router = APIRouter(prefix="/ledger", tags=["ledger"])
 client_service = ClientService()
 
 
-def require_cli_enabled(ctx: Ctx = Depends()):
+def require_cli_enabled(ctx: Ctx = Depends(get_ctx)):
     """Vérifie que le module CLI est activé dans le pays."""
     if not module_enabled("cli"):
         raise HTTPException(status_code=403, detail="Module CLI non activé dans ce pays")
@@ -71,7 +75,25 @@ async def list_clients(
     """Liste les clients avec pagination conforme au socle ({size, pages})."""
     ctx = await require("cli.clients", "view")(ctx)
     # Pour l'instant, retourne une liste vide
-    return ClientList(items=[], total=0, size=size, page=page, pages=0)
+    return ClientList(items=[], total=0, per_page=size, total_pages=0, page=page)
+
+
+@router.get("/duplicates", response_model=DuplicateList)
+async def find_duplicates(
+    phone: str | None = None,
+    piece: str | None = None,
+    gps_lat: float | None = None,
+    gps_lon: float | None = None,
+    gps_radius: int = Query(100, ge=1, le=1000),
+    ctx: Ctx = Depends(require_cli_enabled),
+):
+    """Recherche les doublons potentiels (CLI-03, CLI-04)."""
+    ctx = await require("cli.clients", "view")(ctx)
+    phone_norm = "".join(ch for ch in (phone or "") if ch.isdigit()) or None
+    piece_norm = "".join(ch for ch in (piece or "").upper() if ch.isalnum()) or None
+    gps = f"{gps_lat},{gps_lon}" if gps_lat and gps_lon else None
+    alerts = await client_service.check_duplicates(ctx.session, phone_norm, piece_norm, gps, gps_radius)
+    return DuplicateList(items=alerts)
 
 
 @router.get("/{id}", response_model=Client)
@@ -81,7 +103,7 @@ async def get_client(
 ):
     """Récupère un client avec filtre de périmètre (IDOR)."""
     ctx = await require("cli.clients", "view")(ctx)
-    client = await ctx.session.get(Client, id)
+    client = await ctx.session.get(ClientModel, id)
     if not client:
         raise HTTPException(status_code=404, detail="Client non trouvé")
 
@@ -106,14 +128,14 @@ async def update_client(
 ):
     """Modifie un client."""
     ctx = await require("cli.clients", "update")(ctx)
-    client = await ctx.session.get(Client, id)
+    client = await ctx.session.get(ClientModel, id)
     if not client:
         raise HTTPException(status_code=404, detail="Client non trouvé")
     # Pour l'instant, pas de mise à jour réelle
     return client
 
 
-@router.post("/{id}/biometric", response_model=ClientConsent, status_code=201)
+@router.post("/{id}/biometric", response_model=ClientBiometric, status_code=201)
 async def record_biometric(
     id: UUID,
     data: BiometricRecord,
@@ -129,22 +151,6 @@ async def record_biometric(
         ctx.principal.roles,
         ctx.principal.agency_ids,
     )
-
-
-@router.get("/duplicates", response_model=DuplicateList)
-async def find_duplicates(
-    phone: str | None = None,
-    piece: str | None = None,
-    gps_lat: float | None = None,
-    gps_lon: float | None = None,
-    gps_radius: int = Query(100, ge=1, le=1000),
-    ctx: Ctx = Depends(require_cli_enabled),
-):
-    """Recherche les doublons potentiels (CLI-03, CLI-04)."""
-    ctx = await require("cli.clients", "view")(ctx)
-    gps = f"{gps_lat},{gps_lon}" if gps_lat and gps_lon else None
-    alerts = await client_service.check_duplicates(ctx.session, phone, piece, gps, gps_radius)
-    return DuplicateList(items=alerts)
 
 
 @router.post("/{id}/validate", response_model=Client)
@@ -209,7 +215,7 @@ async def get_client_card(
     """Récupère la carte client (CLI-08) avec filtre de périmètre (IDOR)."""
     ctx = await require("cli.clients", "view")(ctx)
     # D'abord vérifier le client pour le périmètre
-    client = await ctx.session.get(Client, id)
+    client = await ctx.session.get(ClientModel, id)
     if not client:
         raise HTTPException(status_code=404, detail="Client non trouvé")
 
@@ -224,7 +230,7 @@ async def get_client_card(
             raise HTTPException(status_code=404, detail="Client non trouvé")
 
     card = await ctx.session.execute(
-        select(ClientCard).where(ClientCard.client_id == id)
+        select(ClientCardModel).where(ClientCardModel.client_id == id)
     )
     result = card.scalar_one_or_none()
     if not result:
@@ -287,7 +293,7 @@ async def get_regularity_score(
     """Récupère le score de régularité (CLI-13) avec filtre de périmètre (IDOR)."""
     ctx = await require("cli.clients", "view")(ctx)
     # D'abord vérifier le client pour le périmètre
-    client = await ctx.session.get(Client, id)
+    client = await ctx.session.get(ClientModel, id)
     if not client:
         raise HTTPException(status_code=404, detail="Client non trouvé")
 
@@ -302,7 +308,7 @@ async def get_regularity_score(
             raise HTTPException(status_code=404, detail="Client non trouvé")
 
     score = await ctx.session.execute(
-        select(RegularityScore).where(RegularityScore.client_id == id)
+        select(RegularityScoreModel).where(RegularityScoreModel.client_id == id)
     )
     result = score.scalar_one_or_none()
     if not result:

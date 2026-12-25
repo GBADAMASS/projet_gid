@@ -1,5 +1,5 @@
 """Module 6 · Recensement et carnet client — tables de la base PAYS."""
-from datetime import date
+from datetime import date, datetime
 from typing import Any
 from uuid import UUID
 
@@ -75,7 +75,7 @@ class Client(UUIDPk, Timestamps, CountryBase):
     duplicate_of_id: Mapped[UUID | None] = mapped_column(ForeignKey("client.id"))
     created_offline: Mapped[bool] = mapped_column(Boolean, default=False)
     client_op_id: Mapped[UUID | None] = mapped_column(unique=True)
-    validated_at: Mapped[DateTime | None] = mapped_column()
+    validated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
     territory: Mapped[Territory] = relationship("Territory")
     consent: Mapped["ClientConsent"] = relationship("ClientConsent", back_populates="client", uselist=False)
@@ -98,7 +98,7 @@ class ClientConsent(UUIDPk, Timestamps, CountryBase):
     type: Mapped[str] = mapped_column(String(20))
     text_version: Mapped[str] = mapped_column(String(50))
     consented: Mapped[bool] = mapped_column(Boolean, default=False)
-    consented_at: Mapped[DateTime] = mapped_column()
+    consented_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     signature: Mapped[str | None] = mapped_column(Text)  # Base64 ou chemin
 
     client: Mapped[Client] = relationship("Client", back_populates="consent")
@@ -114,7 +114,7 @@ class ClientBiometric(UUIDPk, Timestamps, CountryBase):
     algorithm: Mapped[str | None] = mapped_column(String(50))
     version: Mapped[int] = mapped_column(Integer, default=1)
     consent_id: Mapped[UUID] = mapped_column(ForeignKey("client_consent.id"))
-    created_at: Mapped[DateTime] = mapped_column()
+    created_at: Mapped[datetime] = mapped_column()
 
     consent: Mapped[ClientConsent] = relationship("ClientConsent", back_populates="biometric")
     client: Mapped[Client] = relationship("Client", back_populates="biometric")
@@ -156,7 +156,7 @@ class CensusValidation(UUIDPk, CountryBase):
     validator_id: Mapped[UUID] = mapped_column(ForeignKey("app_user.id"))
     decision: Mapped[str] = mapped_column(String(20))  # "valide" ou "rejete"
     reason: Mapped[str | None] = mapped_column(Text)
-    decided_at: Mapped[DateTime] = mapped_column()
+    decided_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
     client: Mapped[Client] = relationship("Client", back_populates="validations")
 
@@ -164,7 +164,7 @@ class CensusValidation(UUIDPk, CountryBase):
 class CensusTarget(UUIDPk, Timestamps, CountryBase):
     """Objectif journalier de recensement d'un commercial (CLI-07)."""
     __tablename__ = "census_target"
-    __table_args__ = (UniqueConstraint("commercial_id", "jour"),)
+    __table_args__ = (UniqueConstraint("commercial_id", "day"),)
 
     commercial_id: Mapped[UUID] = mapped_column(ForeignKey("app_user.id"))
     day: Mapped[date] = mapped_column()
@@ -178,7 +178,7 @@ class CounterVisit(UUIDPk, Timestamps, CountryBase):
 
     client_id: Mapped[UUID] = mapped_column(ForeignKey("client.id"))
     supervisor_id: Mapped[UUID] = mapped_column(ForeignKey("app_user.id"))
-    drawn_at: Mapped[DateTime] = mapped_column()
+    drawn_at: Mapped[datetime] = mapped_column()
     compliant: Mapped[bool] = mapped_column(Boolean, default=False)
     discrepancies: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
 
@@ -204,7 +204,7 @@ class RegularityScore(UUIDPk, Timestamps, CountryBase):
     client_id: Mapped[UUID] = mapped_column(ForeignKey("client.id"), unique=True)
     color: Mapped[str] = mapped_column(String(10))
     delays_30d: Mapped[int] = mapped_column(Integer, default=0)
-    calculated_at: Mapped[DateTime] = mapped_column()
+    calculated_at: Mapped[datetime] = mapped_column()
 
     client: Mapped[Client] = relationship("Client", back_populates="regularity_score")
 
@@ -231,6 +231,6 @@ class ClientLedgerEntry(UUIDPk, CountryBase):
     type: Mapped[str] = mapped_column(String(20))  # "vente", "echeance", "versement", "penalite", "remise", "correction"
     amount: Mapped[int] = mapped_column()  # En FCFA (entier)
     balance_after: Mapped[int] = mapped_column()
-    date: Mapped[DateTime] = mapped_column()
+    date: Mapped[datetime] = mapped_column()
 
     client: Mapped[Client] = relationship("Client", back_populates="ledger_entries")

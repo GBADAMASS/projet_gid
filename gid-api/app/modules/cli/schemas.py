@@ -65,6 +65,7 @@ class ClientBiometric(BaseModel):
     consent_id: UUID
     created_at: datetime
     updated_at: datetime
+    consent: ClientConsent | None = None
 
 
 class ClientNeed(BaseModel):
@@ -127,14 +128,14 @@ class ClientList(BaseModel):
 
 
 class DuplicateAlert(BaseModel):
-    id: UUID
+    id: UUID | None = None
     client_id: UUID
     existing_client_id: UUID
     criteria: str
-    score: float | None
-    status: str
-    created_at: datetime
-    updated_at: datetime
+    score: float | None = None
+    status: str = "ouverte"
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
 
 
 class DuplicateList(BaseModel):

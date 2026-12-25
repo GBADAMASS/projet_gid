@@ -2,14 +2,14 @@
 import re
 from datetime import date, datetime
 from typing import Any
-from uuid import UUID
+from uuid import UUID, uuid4
 
 import phonenumbers
 from sqlalchemy import Select, and_, or_, func
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.audit import Actor, record
-from app.core.errors import BadRequestError, NotFoundError, Conflict
+from app.core.errors import BusinessRule as BadRequestError, NotFound as NotFoundError, Conflict
 from app.core.ids import uuid7
 from sqlalchemy.exc import IntegrityError
 from app.modules.cli.interfaces import (
@@ -40,6 +40,7 @@ from app.modules.cli.schemas import (
     BatchValidationResult,
     ClientLedger,
     ProductDetail,
+    DuplicateAlert as DuplicateAlertSchema,
 )
 
 
@@ -96,7 +97,8 @@ class ClientService:
 
         # SÉCURITÉ : Forcer agency_id et commercial_id depuis le principal
         # Un agent ne peut rattacher un client qu'à sa propre agence/commercial
-        agency_id = principal_agency_id
+        # Sans agence de rattachement (admin, direction), l'agence vient de la requête
+        agency_id = principal_agency_id or data.agency_id
         commercial_id = user_id if "agent" in (principal_roles or []) else data.commercial_id
 
         # SÉCURITÉ : Si un superviseur crée un client, vérifier que le commercial_id appartient à la même agence
@@ -169,10 +171,10 @@ class ClientService:
             return client
         except IntegrityError as e:
             await db.rollback()
-            # Vérifier le code PostgreSQL 23505 (unique_violation)
-            if e.orig and hasattr(e.orig, "pgcode") and e.orig.pgcode == "23505":
-                # Vérifier si c'est la contrainte sur client_op_id
-                if data.client_op_id and "client_op_id" in str(e.orig.diag.constraint_name).lower():
+            # Vérifier le code PostgreSQL 23505 (unique_violation) — asyncpg expose sqlstate
+            pgcode = getattr(e.orig, "sqlstate", None) or getattr(e.orig, "pgcode", None)
+            constraint = getattr(e.orig, "constraint_name", "") or ""
+            if pgcode == "23505" and data.client_op_id and "client_op_id" in constraint.lower():
                     # Relire la fiche existante (idempotence)
                     existing = await db.execute(
                         Select(Client).where(Client.client_op_id == data.client_op_id)
@@ -238,6 +240,7 @@ class ClientService:
             encrypted_model=data.encrypted_model,
             algorithm=data.algorithm,
             consent_id=consent.id,
+            created_at=datetime.now(),
         )
         db.add(biometric)
         await db.flush()
@@ -258,7 +261,7 @@ class ClientService:
         )
 
         await db.commit()
-        await db.refresh(biometric)
+        await db.refresh(biometric, ["consent"])
         return biometric
 
     async def check_duplicates(
@@ -268,7 +271,7 @@ class ClientService:
         piece_normalized: str | None = None,
         gps: str | None = None,
         gps_radius: int = 100,
-    ) -> list[DuplicateAlert]:
+    ) -> list[DuplicateAlertSchema]:
         """Vérifie les doublons par téléphone, pièce et GPS (CLI-03, CLI-04)."""
         alerts = []
 
@@ -284,8 +287,8 @@ class ClientService:
             )
             for row in existing.scalars():
                 alerts.append(
-                    DuplicateAlert(
-                        client_id=UUID(),  # Placeholder pour le client en cours de création
+                    DuplicateAlertSchema(
+                        client_id=uuid4(),  # Placeholder pour le client en cours de création
                         existing_client_id=row.id,
                         criteria="telephone",
                         score=1.0,
@@ -305,8 +308,8 @@ class ClientService:
             )
             for row in existing.scalars():
                 alerts.append(
-                    DuplicateAlert(
-                        client_id=UUID(),
+                    DuplicateAlertSchema(
+                        client_id=uuid4(),
                         existing_client_id=row.id,
                         criteria="piece",
                         score=1.0,
@@ -324,7 +327,7 @@ class ClientService:
         db: AsyncSession,
         client_id: UUID,
         decision: str,
-        reason: str | None = None,
+        reason: str | None,
         user_id: UUID,
         principal_roles: list[str] | None = None,
         principal_agency_ids: set[UUID] | None = None,
@@ -342,7 +345,7 @@ class ClientService:
             if principal_agency_ids and client.agency_id not in principal_agency_ids:
                 raise NotFoundError("Client non trouvé")
 
-        if client.status != "a_valider":
+        if client.status not in ("local", "synchronise", "a_valider"):
             raise BadRequestError("Le client n'est pas en attente de validation")
 
         # Règle : motif obligatoire au rejet
@@ -352,51 +355,59 @@ class ClientService:
         # Snapshot avant
         before = {"status": client.status, "validated_at": client.validated_at}
 
-        # Créer la validation
-        validation = CensusValidation(
-            client_id=client_id,
-            validator_id=user_id,
-            decision=decision,
-            reason=reason,
-            decided_at=datetime.now(),
-        )
-        db.add(validation)
-
-        # Mettre à jour le statut du client
-        if decision == "valide":
-            client.status = "actif"
-            client.validated_at = datetime.now()
-
-            # Créer la carte client (code + QR) dans la même transaction
-            card = ClientCard(
+        try:
+            # Créer la validation
+            validation = CensusValidation(
                 client_id=client_id,
-                code=self._generate_card_code(db),
-                qr=self._generate_qr_code(client.code),
-                issued_at=date.today(),
-                status="active",
+                validator_id=user_id,
+                decision=decision,
+                reason=reason,
+                decided_at=datetime.now(),
             )
-            db.add(card)
-        else:
-            client.status = "rejete"
+            db.add(validation)
 
-        # Snapshot après
-        after = {"status": client.status, "validated_at": client.validated_at}
+            # Mettre à jour le statut du client
+            if decision == "valide":
+                client.status = "actif"
+                client.validated_at = datetime.now()
 
-        # Audit
-        actor = Actor(user_id, device_id=None, ip=None)
-        await record(
-            db,
-            actor,
-            f"cli.census.{decision}",
-            "client",
-            client_id,
-            before=before,
-            after=after,
-            reason=reason,
-            require_reason=(decision == "rejete"),
-        )
+                # Créer la carte client (code + QR) dans la même transaction
+                card = ClientCard(
+                    client_id=client_id,
+                    code=self._generate_card_code(db),
+                    qr=self._generate_qr_code(client.code),
+                    issued_at=date.today(),
+                    status="active",
+                )
+                db.add(card)
+            else:
+                client.status = "rejete"
 
-        await db.commit()
+            # Snapshot après
+            after = {"status": client.status, "validated_at": client.validated_at}
+
+            # Audit
+            actor = Actor(user_id, device_id=None, ip=None)
+            await record(
+                db,
+                actor,
+                f"cli.census.{decision}",
+                "client",
+                client_id,
+                before=before,
+                after=after,
+                reason=reason,
+                require_reason=(decision == "rejete"),
+            )
+
+            await db.commit()
+        except IntegrityError:
+            # Validation concurrente : une seule carte par client — on retourne l'état existant
+            await db.rollback()
+            existing = await db.get(Client, client_id)
+            if existing is not None:
+                return existing
+            raise
         await db.refresh(client)
         return client
 
@@ -560,12 +571,9 @@ class ClientService:
         Pour l'instant, utilise un générateur basé sur UUID v7 pour les tests.
         TODO : Implémenter une séquence par pays dans la configuration.
         """
-        # Pour l'instant, utilise UUID v7 comme préfixe + compteur local
-        # Évite le conflit du code factice "CLI100000"
+        # Code unique garanti par uuid7 (triable par temps) — pas de collision temporelle
         from app.core.ids import uuid7
-        import time
-        timestamp = int(time.time() * 1000)
-        return f"CLI{timestamp % 1000000:06d}"
+        return f"CLI{uuid7().hex[:12].upper()}"
 
     def _generate_card_code(self, db: AsyncSession) -> str:
         """Génère un code de carte client (pas uuid7).
@@ -574,12 +582,9 @@ class ClientService:
         Pour l'instant, utilise un générateur basé sur UUID v7 pour les tests.
         TODO : Implémenter une séquence par pays dans la configuration.
         """
-        # Pour l'instant, utilise UUID v7 comme préfixe + compteur local
-        # Évite le conflit du code factice "CARD100000"
+        # Code unique garanti par uuid7 (triable par temps) — pas de collision temporelle
         from app.core.ids import uuid7
-        import time
-        timestamp = int(time.time() * 1000)
-        return f"CARD{timestamp % 1000000:06d}"
+        return f"CARD{uuid7().hex[:12].upper()}"
 
     def _generate_qr_code(self, card_code: str) -> str:
         """Génère le QR de la carte (contient uniquement le code)."""

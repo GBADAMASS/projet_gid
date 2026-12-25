@@ -1,0 +1,497 @@
+<!DOCTYPE html><html lang="fr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>61 · Objectifs et performance — GID Supervision</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1B365D',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#EBF1F8',
+        'on-primary-container': '#1B365D',
+        'action': '#2563EB',
+        'on-action': '#FFFFFF',
+        'action-hover': '#1D4ED8',
+        'action-container': '#EFF6FF',
+        'on-action-container': '#1D4ED8',
+        'background': '#F7F9FC',
+        'on-background': '#0F172A',
+        'surface': '#FFFFFF',
+        'on-surface': '#0F172A',
+        'surface-subtle': '#F1F5F9',
+        'on-surface-variant': '#475569',
+        'muted': '#64748B',
+        'outline': '#E2E8F0',
+        'outline-strong': '#CBD5E1',
+        'success': '#0F8442',
+        'on-success': '#FFFFFF',
+        'success-container': '#ECFDF5',
+        'on-success-container': '#0F8442',
+        'warning': '#9F6707',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#9A6307',
+        'danger': '#DC2626',
+        'on-danger': '#FFFFFF',
+        'danger-container': '#FEF2F2',
+        'on-danger-container': '#D92626',
+        'country-togo': '#006A4E',
+        'country-niger': '#E05206',
+        'country-mali': '#14B53A',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'card': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        'section': '24px',
+        'sidebar': '248px',
+        'topbar': '64px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'panel-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'panel-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'panel-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <div class="min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Barre latérale marque -->
+    <aside class="w-[248px] shrink-0 bg-primary text-on-primary min-h-[1024px] flex flex-col justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div>
+        <div class="h-[64px] px-xl flex items-center gap-md border-b border-on-primary/10">
+          <div class="w-9 h-9 rounded bg-action flex items-center justify-center shrink-0">
+            <span class="font-headline text-title-md text-on-action" data-design-text-token="title-md">G</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="font-headline text-title-md text-on-primary leading-tight" data-design-text-token="title-md">GID</span>
+            <span class="font-body text-label-sm text-on-primary/70" data-design-text-token="label-sm">Supervision terrain</span>
+          </div>
+        </div>
+
+        <nav class="p-lg flex flex-col gap-xl" aria-label="Navigation principale">
+          <div class="flex flex-col gap-xs">
+            <span class="px-md py-xs font-label text-label-sm text-on-primary/60 uppercase tracking-wider" data-design-text-token="label-sm">Terrain</span>
+            <a href="../57-carte-terrain-en-direct/57_carte_terrain_en_direct.html" class="flex items-center gap-md px-md py-sm rounded text-on-primary/80 hover:bg-on-primary/10 hover:text-on-primary transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">map</span>
+              <span class="font-body text-body-md" data-design-text-token="body-md">Carte terrain</span>
+            </a>
+            <a href="../58-fil-activite-commercial/58_fil_activite_commercial.html" class="flex items-center gap-md px-md py-sm rounded text-on-primary/80 hover:bg-on-primary/10 hover:text-on-primary transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">timeline</span>
+              <span class="font-body text-body-md" data-design-text-token="body-md">Fil d&#39;activité</span>
+            </a>
+            <a href="../63-zones-de-prospection/63_zones_de_prospection.html" class="flex items-center gap-md px-md py-sm rounded text-on-primary/80 hover:bg-on-primary/10 hover:text-on-primary transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">layers</span>
+              <span class="font-body text-body-md" data-design-text-token="body-md">Zones de prospection</span>
+            </a>
+          </div>
+
+          <div class="flex flex-col gap-xs">
+            <span class="px-md py-xs font-label text-label-sm text-on-primary/60 uppercase tracking-wider" data-design-text-token="label-sm">Pipeline &amp; Équipe</span>
+            <a href="../59-pipeline-prospects/59_pipeline_prospects.html" class="flex items-center gap-md px-md py-sm rounded text-on-primary/80 hover:bg-on-primary/10 hover:text-on-primary transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">view_kanban</span>
+              <span class="font-body text-body-md" data-design-text-token="body-md">Pipeline prospects</span>
+            </a>
+            <a href="../61-objectifs-et-performance/61_objectifs_et_performance.html" aria-current="page" class="flex items-center gap-md px-md py-sm rounded bg-action text-on-action transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">track_changes</span>
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">Objectifs &amp; perf.</span>
+            </a>
+            <a href="../62-classement-commerciaux/62_classement_commerciaux.html" class="flex items-center gap-md px-md py-sm rounded text-on-primary/80 hover:bg-on-primary/10 hover:text-on-primary transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">leaderboard</span>
+              <span class="font-body text-body-md" data-design-text-token="body-md">Classement</span>
+            </a>
+          </div>
+
+          <div class="flex flex-col gap-xs pt-md border-t border-on-primary/10">
+            <span class="px-md py-xs font-label text-label-sm text-on-primary/60 uppercase tracking-wider" data-design-text-token="label-sm">Socle GID</span>
+            <a href="#agents" class="flex items-center gap-md px-md py-sm rounded text-on-primary/70 hover:bg-on-primary/10 hover:text-on-primary transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">groups</span>
+              <span class="font-body text-body-md" data-design-text-token="body-md">Agents &amp; clôture</span>
+            </a>
+            <a href="#clients" class="flex items-center gap-md px-md py-sm rounded text-on-primary/70 hover:bg-on-primary/10 hover:text-on-primary transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">folder_shared</span>
+              <span class="font-body text-body-md" data-design-text-token="body-md">Dossiers clients</span>
+            </a>
+          </div>
+        </nav>
+      </div>
+
+      <div class="p-lg border-t border-on-primary/10">
+        <div class="px-md py-sm rounded bg-on-primary/10 flex flex-col gap-xs">
+          <span class="font-label text-label-md text-on-primary" data-design-text-token="label-md">Agence Lomé-Centre</span>
+          <span class="font-body text-label-sm text-on-primary/75 tabular-nums" data-design-text-token="label-sm">6 commerciaux actifs · Togo</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Conteneur principal -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <header class="h-[64px] bg-surface border-b border-outline px-xl flex items-center justify-between gap-lg shrink-0">
+        <div class="relative w-full max-w-[400px]">
+          <span class="material-symbols-outlined text-[20px] text-muted absolute left-md top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+          <input type="search" placeholder="Rechercher un commercial, prospect ou quartier…" aria-label="Rechercher" class="w-full pl-[40px] pr-md py-sm rounded border border-outline bg-background text-body-sm text-on-surface placeholder:text-muted focus:border-action focus:ring-1 focus:ring-action focus:outline-none">
+        </div>
+
+        <div class="flex items-center gap-lg shrink-0">
+          <div class="inline-flex items-center gap-sm px-md py-xs rounded-full border border-outline bg-surface">
+            <span class="w-2.5 h-2.5 rounded-full bg-country-togo shrink-0" aria-hidden="true"></span>
+            <select aria-label="Pays actif" class="border-0 bg-transparent p-0 pr-lg font-label text-label-md text-on-surface focus:ring-0 cursor-pointer">
+              <option value="TG" selected>Togo (TG)</option>
+              <option value="NE">Niger (NE)</option>
+              <option value="ML">Mali (ML)</option>
+            </select>
+          </div>
+
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Alertes supervision" class="relative inline-flex items-center justify-center w-9 h-9 rounded bg-surface text-on-surface-variant border border-outline hover:bg-surface-subtle transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+            <span class="w-2 h-2 rounded-full bg-danger absolute top-1.5 right-1.5" aria-hidden="true"></span>
+          </button>
+
+          <div class="flex items-center gap-sm pl-md border-l border-outline">
+            <div class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center font-label text-label-md shrink-0">
+              <span data-design-text-token="label-md">SS</span>
+            </div>
+            <div class="flex flex-col">
+              <span class="font-label text-label-md text-on-surface leading-tight" data-design-text-token="label-md">Salifou Seydou</span>
+              <span class="font-body text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Superviseur · Togo</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="flex-1 p-xl flex flex-col gap-xl">
+        <!-- En-tête -->
+        <div class="flex flex-wrap items-center justify-between gap-lg">
+          <div class="flex flex-col gap-xs">
+            <h1 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Objectifs et performance</h1>
+            <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Suivi mensuel des objectifs par commercial · Décembre 2026 (jour 11 / 31)</p>
+          </div>
+
+          <div class="flex items-center gap-md">
+            <select aria-label="Période" class="rounded border-outline bg-surface text-label-lg text-on-surface py-sm px-md focus:border-action focus:ring-action">
+              <option selected>Décembre 2026</option>
+              <option>Novembre 2026</option>
+              <option>Octobre 2026</option>
+            </select>
+            <button id="open-targets-btn" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center gap-sm px-lg py-sm min-h-[40px] rounded bg-action text-on-action hover:bg-action-hover transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">Définir les objectifs du mois</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- KPI globaux -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-lg">
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface border border-outline rounded-card p-xl shadow-sm flex flex-col gap-sm">
+            <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Prospects créés (équipe)</span>
+            <div class="flex items-center justify-between gap-sm">
+              <span class="font-headline text-headline-lg text-on-surface tabular-nums" data-design-text-token="headline-lg">184 / 300</span>
+              <span class="font-label text-label-md text-action tabular-nums" data-design-text-token="label-md">61 %</span>
+            </div>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface border border-outline rounded-card p-xl shadow-sm flex flex-col gap-sm">
+            <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Conversions réalisées</span>
+            <div class="flex items-center justify-between gap-sm">
+              <span class="font-headline text-headline-lg text-on-surface tabular-nums" data-design-text-token="headline-lg">46 / 90</span>
+              <span class="font-label text-label-md text-success tabular-nums" data-design-text-token="label-md">51 %</span>
+            </div>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface border border-outline rounded-card p-xl shadow-sm flex flex-col gap-sm">
+            <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Total encaissé</span>
+            <div class="flex items-center justify-between gap-sm">
+              <span class="font-headline text-headline-lg text-on-surface tabular-nums" data-design-text-token="headline-lg">6 480 000 F</span>
+              <span class="font-label text-label-md text-on-surface-variant tabular-nums" data-design-text-token="label-md">Obj. 12 000 000 F</span>
+            </div>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface border border-outline rounded-card p-xl shadow-sm flex flex-col gap-sm">
+            <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Délai moyen conversion</span>
+            <div class="flex items-center justify-between gap-sm">
+              <span class="font-headline text-headline-lg text-on-surface tabular-nums" data-design-text-token="headline-lg">4,2 jours</span>
+              <span class="font-label text-label-md text-success tabular-nums" data-design-text-token="label-md">-0,6j vs nov.</span>
+            </div>
+          </article>
+        </section>
+
+        <!-- Tableau des commerciaux avec barres de progression -->
+        <section data-component-id="table-standard" data-component-type="table" data-component-variant="standard" class="bg-surface border border-outline rounded-card shadow-sm overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-surface-subtle border-b border-outline">
+                <th scope="col" class="px-lg py-md font-label text-label-md text-on-surface-variant">Commercial</th>
+                <th scope="col" class="px-lg py-md font-label text-label-md text-on-surface-variant">Prospects (réal. / obj.)</th>
+                <th scope="col" class="px-lg py-md font-label text-label-md text-on-surface-variant">Conversions (réal. / obj.)</th>
+                <th scope="col" class="px-lg py-md font-label text-label-md text-on-surface-variant">Encaissé (FCFA)</th>
+                <th scope="col" class="px-lg py-md font-label text-label-md text-on-surface-variant text-right">Taux conv.</th>
+                <th scope="col" class="px-lg py-md font-label text-label-md text-on-surface-variant text-right">Délai moyen</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-outline">
+              <tr class="hover:bg-background">
+                <td class="px-lg py-lg">
+                  <div class="flex flex-col">
+                    <span class="font-label text-label-lg text-on-surface">Kossi Amegbor</span>
+                    <span class="font-body text-body-sm text-on-surface-variant">Lomé-Centre · Tokoin</span>
+                  </div>
+                </td>
+                <td class="px-lg py-lg min-w-[180px]">
+                  <div class="flex justify-between text-body-sm mb-xs tabular-nums">
+                    <span class="font-label text-on-surface">34 / 50</span>
+                    <span class="text-on-surface-variant">68 %</span>
+                  </div>
+                  <div class="w-full h-2 rounded-full bg-surface-subtle overflow-hidden">
+                    <div class="h-full bg-action rounded-full" style="width: 68%"></div>
+                  </div>
+                </td>
+                <td class="px-lg py-lg min-w-[180px]">
+                  <div class="flex justify-between text-body-sm mb-xs tabular-nums">
+                    <span class="font-label text-on-surface">9 / 15</span>
+                    <span class="text-on-surface-variant">60 %</span>
+                  </div>
+                  <div class="w-full h-2 rounded-full bg-surface-subtle overflow-hidden">
+                    <div class="h-full bg-success rounded-full" style="width: 60%"></div>
+                  </div>
+                </td>
+                <td class="px-lg py-lg min-w-[210px]">
+                  <div class="flex justify-between text-body-sm mb-xs tabular-nums">
+                    <span class="font-label text-on-surface">1 240 000 / 2 000 000</span>
+                    <span class="text-on-surface-variant">62 %</span>
+                  </div>
+                  <div class="w-full h-2 rounded-full bg-surface-subtle overflow-hidden">
+                    <div class="h-full bg-primary rounded-full" style="width: 62%"></div>
+                  </div>
+                </td>
+                <td class="px-lg py-lg text-right font-label text-label-md text-success tabular-nums">26,5 %</td>
+                <td class="px-lg py-lg text-right font-body text-body-md text-on-surface tabular-nums">3,4 j</td>
+              </tr>
+
+              <tr class="hover:bg-background">
+                <td class="px-lg py-lg">
+                  <div class="flex flex-col">
+                    <span class="font-label text-label-lg text-on-surface">Kodjo Lawson</span>
+                    <span class="font-body text-body-sm text-on-surface-variant">Lomé-Centre · Nyékonakpoè</span>
+                  </div>
+                </td>
+                <td class="px-lg py-lg">
+                  <div class="flex justify-between text-body-sm mb-xs tabular-nums">
+                    <span class="font-label text-on-surface">38 / 50</span>
+                    <span class="text-on-surface-variant">76 %</span>
+                  </div>
+                  <div class="w-full h-2 rounded-full bg-surface-subtle overflow-hidden">
+                    <div class="h-full bg-action rounded-full" style="width: 76%"></div>
+                  </div>
+                </td>
+                <td class="px-lg py-lg">
+                  <div class="flex justify-between text-body-sm mb-xs tabular-nums">
+                    <span class="font-label text-on-surface">11 / 15</span>
+                    <span class="text-on-surface-variant">73 %</span>
+                  </div>
+                  <div class="w-full h-2 rounded-full bg-surface-subtle overflow-hidden">
+                    <div class="h-full bg-success rounded-full" style="width: 73%"></div>
+                  </div>
+                </td>
+                <td class="px-lg py-lg">
+                  <div class="flex justify-between text-body-sm mb-xs tabular-nums">
+                    <span class="font-label text-on-surface">1 520 000 / 2 000 000</span>
+                    <span class="text-on-surface-variant">76 %</span>
+                  </div>
+                  <div class="w-full h-2 rounded-full bg-surface-subtle overflow-hidden">
+                    <div class="h-full bg-primary rounded-full" style="width: 76%"></div>
+                  </div>
+                </td>
+                <td class="px-lg py-lg text-right font-label text-label-md text-success tabular-nums">28,9 %</td>
+                <td class="px-lg py-lg text-right font-body text-body-md text-on-surface tabular-nums">2,9 j</td>
+              </tr>
+
+              <tr class="hover:bg-background">
+                <td class="px-lg py-lg">
+                  <div class="flex flex-col">
+                    <span class="font-label text-label-lg text-on-surface">Abra Kouassi</span>
+                    <span class="font-body text-body-sm text-on-surface-variant">Agoè-Nyivé · Assiyéyé</span>
+                  </div>
+                </td>
+                <td class="px-lg py-lg">
+                  <div class="flex justify-between text-body-sm mb-xs tabular-nums">
+                    <span class="font-label text-on-surface">29 / 50</span>
+                    <span class="text-on-surface-variant">58 %</span>
+                  </div>
+                  <div class="w-full h-2 rounded-full bg-surface-subtle overflow-hidden">
+                    <div class="h-full bg-action rounded-full" style="width: 58%"></div>
+                  </div>
+                </td>
+                <td class="px-lg py-lg">
+                  <div class="flex justify-between text-body-sm mb-xs tabular-nums">
+                    <span class="font-label text-on-surface">8 / 15</span>
+                    <span class="text-on-surface-variant">53 %</span>
+                  </div>
+                  <div class="w-full h-2 rounded-full bg-surface-subtle overflow-hidden">
+                    <div class="h-full bg-success rounded-full" style="width: 53%"></div>
+                  </div>
+                </td>
+                <td class="px-lg py-lg">
+                  <div class="flex justify-between text-body-sm mb-xs tabular-nums">
+                    <span class="font-label text-on-surface">1 080 000 / 2 000 000</span>
+                    <span class="text-on-surface-variant">54 %</span>
+                  </div>
+                  <div class="w-full h-2 rounded-full bg-surface-subtle overflow-hidden">
+                    <div class="h-full bg-primary rounded-full" style="width: 54%"></div>
+                  </div>
+                </td>
+                <td class="px-lg py-lg text-right font-label text-label-md text-on-surface tabular-nums">27,6 %</td>
+                <td class="px-lg py-lg text-right font-body text-body-md text-on-surface tabular-nums">4,1 j</td>
+              </tr>
+
+              <tr class="hover:bg-background">
+                <td class="px-lg py-lg">
+                  <div class="flex flex-col">
+                    <span class="font-label text-label-lg text-on-surface">Koffi Mensah</span>
+                    <span class="font-body text-body-sm text-on-surface-variant">Bè-Kpota</span>
+                  </div>
+                </td>
+                <td class="px-lg py-lg">
+                  <div class="flex justify-between text-body-sm mb-xs tabular-nums">
+                    <span class="font-label text-on-surface">21 / 50</span>
+                    <span class="text-warning font-label">42 %</span>
+                  </div>
+                  <div class="w-full h-2 rounded-full bg-surface-subtle overflow-hidden">
+                    <div class="h-full bg-warning rounded-full" style="width: 42%"></div>
+                  </div>
+                </td>
+                <td class="px-lg py-lg">
+                  <div class="flex justify-between text-body-sm mb-xs tabular-nums">
+                    <span class="font-label text-on-surface">4 / 15</span>
+                    <span class="text-danger font-label">27 %</span>
+                  </div>
+                  <div class="w-full h-2 rounded-full bg-surface-subtle overflow-hidden">
+                    <div class="h-full bg-danger rounded-full" style="width: 27%"></div>
+                  </div>
+                </td>
+                <td class="px-lg py-lg">
+                  <div class="flex justify-between text-body-sm mb-xs tabular-nums">
+                    <span class="font-label text-on-surface">640 000 / 2 000 000</span>
+                    <span class="text-warning font-label">32 %</span>
+                  </div>
+                  <div class="w-full h-2 rounded-full bg-surface-subtle overflow-hidden">
+                    <div class="h-full bg-warning rounded-full" style="width: 32%"></div>
+                  </div>
+                </td>
+                <td class="px-lg py-lg text-right font-label text-label-md text-warning tabular-nums">19,0 %</td>
+                <td class="px-lg py-lg text-right font-body text-body-md text-on-surface tabular-nums">6,3 j</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Modal Définir les objectifs du mois -->
+  <div id="targets-modal" hidden class="fixed inset-0 bg-on-surface/50 flex items-center justify-center p-xl z-50">
+    <div class="bg-surface border border-outline rounded-card shadow-sm w-full max-w-[500px] p-xl flex flex-col gap-lg" role="dialog" aria-modal="true" aria-labelledby="targets-title">
+      <div class="flex items-center justify-between border-b border-outline pb-md">
+        <h2 id="targets-title" class="font-headline text-headline-md text-on-surface">Définir les objectifs · Décembre 2026</h2>
+        <button id="close-targets-btn" type="button" aria-label="Fermer" class="w-8 h-8 rounded flex items-center justify-center text-on-surface-variant hover:bg-surface-subtle">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <form id="targets-form" class="flex flex-col gap-lg">
+        <div class="flex flex-col gap-xs">
+          <label for="target-rep" class="font-label text-label-md text-on-surface">Commercial</label>
+          <select id="target-rep" class="rounded border-outline bg-background text-body-md text-on-surface focus:border-action focus:ring-action">
+            <option>Kossi Amegbor</option>
+            <option>Kodjo Lawson</option>
+            <option>Abra Kouassi</option>
+            <option>Koffi Mensah</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-2 gap-md">
+          <div class="flex flex-col gap-xs">
+            <label for="target-prospects" class="font-label text-label-md text-on-surface">Objectif prospects</label>
+            <input id="target-prospects" type="number" value="50" class="rounded border-outline bg-background text-body-md text-on-surface tabular-nums focus:border-action focus:ring-action">
+          </div>
+          <div class="flex flex-col gap-xs">
+            <label for="target-conversions" class="font-label text-label-md text-on-surface">Objectif conversions</label>
+            <input id="target-conversions" type="number" value="15" class="rounded border-outline bg-background text-body-md text-on-surface tabular-nums focus:border-action focus:ring-action">
+          </div>
+        </div>
+        <div class="flex flex-col gap-xs">
+          <label for="target-cash" class="font-label text-label-md text-on-surface">Objectif encaissement (FCFA)</label>
+          <input id="target-cash" type="number" value="2000000" class="rounded border-outline bg-background text-body-md text-on-surface tabular-nums focus:border-action focus:ring-action">
+        </div>
+        <div class="flex items-center justify-end gap-md pt-sm border-t border-outline">
+          <button id="cancel-targets-btn" type="button" class="px-lg py-sm rounded border border-outline-strong text-on-surface font-label text-label-lg hover:bg-surface-subtle">Annuler</button>
+          <button type="submit" class="px-lg py-sm rounded bg-action text-on-action font-label text-label-lg hover:bg-action-hover">Enregistrer les objectifs</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var modal = document.getElementById('targets-modal');
+      var openBtn = document.getElementById('open-targets-btn');
+      var closeBtn = document.getElementById('close-targets-btn');
+      var cancelBtn = document.getElementById('cancel-targets-btn');
+      var form = document.getElementById('targets-form');
+      function closeModal() { modal.hidden = true; }
+      openBtn.addEventListener('click', function () { modal.hidden = false; });
+      closeBtn.addEventListener('click', closeModal);
+      cancelBtn.addEventListener('click', closeModal);
+      form.addEventListener('submit', function (e) { e.preventDefault(); closeModal(); });
+    })();
+  </script>
+
+
+</body></html>

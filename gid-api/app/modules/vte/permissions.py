@@ -1,11 +1,11 @@
 """Permissions du module VTE."""
-from app.core.modules import register
+from app.core.permissions import register
 
+# Écrans du module VTE
 register("vte", {
-    "payment_plans": ["view", "create", "update"],
-    "contracts": ["view", "create", "update", "validate", "reschedule", "archive"],
-    "installments": ["view", "create", "update"],
-    "payments": ["view", "create", "cancel"],
-    "collection": ["view", "update"],
-    "commissions": ["view", "validate", "pay"],
+    "vte.payment_plans": "Plans d'échéancement",
+    "vte.contracts": "Contrats",
+    "vte.installments": "Échéances",
+    "vte.payments": "Paiements",
+    "vte.collection": "Encaissement",
 })

@@ -1,34 +1,46 @@
 """Helpers pour les tests CLI autonomes (sans modifier conftest.py ni seed.py)."""
 from uuid import uuid4, UUID
-from datetime import date
+from datetime import date, datetime
+
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.security import hash_password
 from app.modules.cli.models import Client, ClientCard, ClientLedgerEntry
-from app.modules.security.models import User
+from app.modules.security.models import Agency, Role, User
 from app.modules.security.auth_service import login
 from app.db.session import databases
 
+DIAL = {"TG": "228", "NE": "227", "ML": "223"}
 
-async def create_user_in_db(session: AsyncSession, user_id: UUID, phone: str, email: str, full_name: str, 
-                            role: str, country_code: str = "tg", agency_id: UUID | None = None) -> User:
-    """Crée un utilisateur dans la base de test."""
+
+async def _roles(session: AsyncSession) -> dict[str, Role]:
+    return {r.code: r for r in (await session.execute(select(Role))).scalars()}
+
+
+async def create_user_in_db(session: AsyncSession, phone: str, full_name: str,
+                            role_codes: list[str], country_code: str = "TG",
+                            agency_id: UUID | None = None) -> User:
+    """Crée un utilisateur de test (mot de passe « password », identifiant unique)."""
+    roles = await _roles(session)
+    ident = f"test.{uuid4().hex[:10]}"
     user = User(
-        id=user_id,
+        identifier=ident,
         phone=phone,
-        email=email,
+        email=f"{ident}@test.dev",
         full_name=full_name,
-        password_hash="$argon2id$v=19$m=65536,t=2,p=1$dummy",  # hash factice, ne sera pas utilisé
-        role=role,
+        password_hash=hash_password("password"),
         country_code=country_code,
         agency_id=agency_id,
         status="active",
+        roles=[roles[c] for c in role_codes],
     )
     session.add(user)
     await session.flush()
     return user
 
 
-async def create_client_in_db(session: AsyncSession, client_id: UUID, code: str, first_name: str, last_name: str, 
+async def create_client_in_db(session: AsyncSession, client_id: UUID, code: str, first_name: str, last_name: str,
                            phone: str, commercial_id: UUID, agency_id: UUID, status: str = "actif") -> Client:
     """Crée un client dans la base de test."""
     client = Client(
@@ -61,131 +73,125 @@ async def create_client_card_in_db(session: AsyncSession, client_id: UUID, code:
     return card
 
 
-async def create_ledger_entry_in_db(session: AsyncSession, client_id: UUID, entry_type: str, amount: int, 
+async def create_ledger_entry_in_db(session: AsyncSession, client_id: UUID, entry_type: str, amount: int,
                                  description: str) -> ClientLedgerEntry:
     """Crée une entrée de carnet dans la base de test."""
     entry = ClientLedgerEntry(
         client_id=client_id,
-        date=date.today(),
+        date=datetime.now(),
         type=entry_type,
         amount=amount,
-        description=description,
+        balance_after=amount,
     )
     session.add(entry)
     await session.flush()
     return entry
 
 
-async def setup_cli_test_data(country: str = "tg"):
+def _phone(country: str, suffix: str) -> str:
+    """Numéro E.164 unique de test (préfixe 97xx, hors comptes de démonstration)."""
+    return f"+{DIAL[country]}97{suffix}"
+
+
+async def setup_cli_test_data(country: str = "TG"):
     """Crée les données de test pour les tests de périmètre CLI.
-    
-    Crée dans la base du pays spécifié (tg par défaut) :
-    - Deux agences (IDs générés)
-    - Deux commerciaux avec comptes utilisateurs
-    - Un superviseur par agence
-    - Un utilisateur client rattaché à son dossier
-    - Deux clients rattachés à des commerciaux différents
-    - Deux clients à valider dans chaque agence
-    
+
+    Dans la base du pays spécifié :
+    - deux agences existantes (seed),
+    - deux commerciaux (rôle agent) dans des agences différentes,
+    - un superviseur par agence,
+    - un utilisateur client rattaché à son dossier,
+    - deux clients rattachés à des commerciaux différents,
+    - deux clients à valider dans chaque agence.
+
     Retourne un dict avec tous les IDs et les numéros de téléphone pour login.
     """
+    country = country.upper()
+    run = f"{uuid4().int % 10**8:08d}"
     async with databases.session(country) as session:
-        # Deux agences (IDs générés, pas de table Agency dans CLI)
-        agency1_id = uuid4()
-        agency2_id = uuid4()
+        agencies = (await session.execute(select(Agency).order_by(Agency.code))).scalars().all()
+        assert len(agencies) >= 2, f"Il faut au moins 2 agences seedées pour {country}"
+        agency1, agency2 = agencies[0], agencies[1]
 
         # Deux commerciaux
-        commercial1_id = uuid4()
-        commercial1_phone = f"+{228 if country == 'tg' else 227 if country == 'ne' else 223} 90 11 22 33"
+        commercial1_phone = _phone(country, run + "01")
         commercial1 = await create_user_in_db(
-            session, commercial1_id, commercial1_phone, "commercial1@example.com", "Commercial 1", 
-            "agent", country_code=country, agency_id=agency1_id
+            session, commercial1_phone, "Commercial 1", ["agent", "commercial"],
+            country_code=country, agency_id=agency1.id,
         )
-
-        commercial2_id = uuid4()
-        commercial2_phone = f"+{228 if country == 'tg' else 227 if country == 'ne' else 223} 90 11 22 34"
+        commercial2_phone = _phone(country, run + "02")
         commercial2 = await create_user_in_db(
-            session, commercial2_id, commercial2_phone, "commercial2@example.com", "Commercial 2", 
-            "agent", country_code=country, agency_id=agency2_id
+            session, commercial2_phone, "Commercial 2", ["agent", "commercial"],
+            country_code=country, agency_id=agency2.id,
         )
 
         # Un superviseur par agence
-        supervisor1_id = uuid4()
-        supervisor1_phone = f"+{228 if country == 'tg' else 227 if country == 'ne' else 223} 90 00 33 44"
+        supervisor1_phone = _phone(country, run + "11")
         supervisor1 = await create_user_in_db(
-            session, supervisor1_id, supervisor1_phone, "supervisor1@example.com", "Supervisor 1", 
-            "superviseur", country_code=country, agency_id=agency1_id
+            session, supervisor1_phone, "Supervisor 1", ["superviseur"],
+            country_code=country, agency_id=agency1.id,
         )
-
-        supervisor2_id = uuid4()
-        supervisor2_phone = f"+{228 if country == 'tg' else 227 if country == 'ne' else 223} 90 00 33 45"
+        supervisor2_phone = _phone(country, run + "12")
         supervisor2 = await create_user_in_db(
-            session, supervisor2_id, supervisor2_phone, "supervisor2@example.com", "Supervisor 2", 
-            "superviseur", country_code=country, agency_id=agency2_id
+            session, supervisor2_phone, "Supervisor 2", ["superviseur"],
+            country_code=country, agency_id=agency2.id,
         )
 
         # Un utilisateur client rattaché à son dossier
-        client_user_id = uuid4()
-        client_user_phone = f"+{228 if country == 'tg' else 227 if country == 'ne' else 223} 90 12 34 56"
+        client_user_phone = _phone(country, run + "21")
         client_user = await create_user_in_db(
-            session, client_user_id, client_user_phone, "client@example.com", "Client Test", 
-            "client", country_code=country, agency_id=agency1_id
+            session, client_user_phone, "Client Test", ["client"],
+            country_code=country, agency_id=agency1.id,
         )
 
         # Client rattaché à ce client utilisateur
         client_self_id = uuid4()
-        client_self = await create_client_in_db(
-            session, client_self_id, "CLI000001", "Kouassi", "Aho", client_user_phone, 
-            commercial1_id, agency1_id
+        await create_client_in_db(
+            session, client_self_id, f"CLI{run}01", "Kouassi", "Aho", client_user_phone,
+            commercial1.id, agency1.id,
         )
-        await create_client_card_in_db(session, client_self_id, "CARD000001")
-        await create_ledger_entry_in_db(session, client_self_id, "credit", 1000, "Test")
+        await create_client_card_in_db(session, client_self_id, f"CARD{run}01")
+        await create_ledger_entry_in_db(session, client_self_id, "versement", 1000, "Test")
 
         # Deux clients rattachés à des commerciaux différents
         client1_id = uuid4()
-        client1_phone = f"+{228 if country == 'tg' else 227 if country == 'ne' else 223} 90 12 34 57"
-        client1 = await create_client_in_db(
-            session, client1_id, "CLI000002", "Kouassi", "Aho", client1_phone, 
-            commercial1_id, agency1_id
+        await create_client_in_db(
+            session, client1_id, f"CLI{run}02", "Kouassi", "Aho", _phone(country, run + "22"),
+            commercial1.id, agency1.id,
         )
-
         client2_id = uuid4()
-        client2_phone = f"+{228 if country == 'tg' else 227 if country == 'ne' else 223} 90 12 34 58"
-        client2 = await create_client_in_db(
-            session, client2_id, "CLI000003", "Koffi", "Kouame", client2_phone, 
-            commercial2_id, agency2_id
+        await create_client_in_db(
+            session, client2_id, f"CLI{run}03", "Koffi", "Kouame", _phone(country, run + "23"),
+            commercial2.id, agency2.id,
         )
 
         # Clients à valider dans chaque agence
         client_to_validate1_id = uuid4()
-        client_to_validate1_phone = f"+{228 if country == 'tg' else 227 if country == 'ne' else 223} 90 12 34 59"
-        client_to_validate1 = await create_client_in_db(
-            session, client_to_validate1_id, "CLI000004", "Test", "Client1", client_to_validate1_phone, 
-            commercial1_id, agency1_id, status="a_valider"
+        await create_client_in_db(
+            session, client_to_validate1_id, f"CLI{run}04", "Test", "Client1", _phone(country, run + "24"),
+            commercial1.id, agency1.id, status="a_valider",
         )
-
         client_to_validate2_id = uuid4()
-        client_to_validate2_phone = f"+{228 if country == 'tg' else 227 if country == 'ne' else 223} 90 12 34 60"
-        client_to_validate2 = await create_client_in_db(
-            session, client_to_validate2_id, "CLI000005", "Test", "Client2", client_to_validate2_phone, 
-            commercial2_id, agency2_id, status="a_valider"
+        await create_client_in_db(
+            session, client_to_validate2_id, f"CLI{run}05", "Test", "Client2", _phone(country, run + "25"),
+            commercial2.id, agency2.id, status="a_valider",
         )
 
         await session.commit()
 
         return {
             "country": country,
-            "agency1_id": agency1_id,
-            "agency2_id": agency2_id,
-            "commercial1_id": commercial1_id,
+            "agency1_id": agency1.id,
+            "agency2_id": agency2.id,
+            "commercial1_id": commercial1.id,
             "commercial1_phone": commercial1_phone,
-            "commercial2_id": commercial2_id,
+            "commercial2_id": commercial2.id,
             "commercial2_phone": commercial2_phone,
-            "supervisor1_id": supervisor1_id,
+            "supervisor1_id": supervisor1.id,
             "supervisor1_phone": supervisor1_phone,
-            "supervisor2_id": supervisor2_id,
+            "supervisor2_id": supervisor2.id,
             "supervisor2_phone": supervisor2_phone,
-            "client_user_id": client_user_id,
+            "client_user_id": client_user.id,
             "client_user_phone": client_user_phone,
             "client_self_id": client_self_id,
             "client1_id": client1_id,
@@ -196,10 +202,6 @@ async def setup_cli_test_data(country: str = "tg"):
 
 
 async def get_auth_token_for_user(phone: str, password: str = "password") -> dict[str, str]:
-    """Génère un jeton d'authentification en utilisant la vraie fonction login du projet.
-    
-    Utilise la même convention que les tests existants : le pays est déduit du numéro de téléphone
-    par la fonction login elle-même (via _candidate_countries et country_from_phone).
-    """
+    """Génère un jeton d'authentification via la vraie fonction login du projet."""
     result = await login(phone, password, country=None, device_id="test-device", ip="127.0.0.1")
     return {"Authorization": f"Bearer {result['access_token']}"}

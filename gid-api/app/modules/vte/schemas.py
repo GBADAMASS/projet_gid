@@ -37,7 +37,7 @@ class InstallmentContractBase(BaseModel):
 
 class InstallmentContractCreate(InstallmentContractBase):
     payment_plan_id: int
-    client_id: int
+    client_id: UUID
     client_name: Optional[str] = None
     dossier: Optional[str] = None
     country_code: str = Field(..., pattern="^(TG|NE|ML)$")
@@ -49,7 +49,7 @@ class InstallmentContract(InstallmentContractBase):
     id: int
     payment_plan_id: int
     plan_name: Optional[str]
-    client_id: int
+    client_id: UUID
     client_name: Optional[str]
     dossier: Optional[str]
     country_code: str
@@ -98,7 +98,7 @@ class InstallmentPaymentCreate(BaseModel):
 class InstallmentPayment(InstallmentPaymentCreate):
     id: int
     paid_at: datetime
-    created_by_id: int
+    created_by_id: UUID
     created_by_name: Optional[str]
     created_at: datetime
 
@@ -113,7 +113,7 @@ class CollectionCaseCreate(BaseModel):
 
 class CollectionCase(CollectionCaseCreate):
     id: int
-    client_id: int
+    client_id: UUID
     client_name: Optional[str]
     dossier: Optional[str]
     country_code: str
@@ -133,7 +133,7 @@ class CollectionCase(CollectionCaseCreate):
 
 class ClientScore(BaseModel):
     id: int
-    client_id: int
+    client_id: UUID
     country_code: str
     score: int = Field(..., ge=0, le=100)
     on_time_installments: int = 0
@@ -148,7 +148,7 @@ class ClientScore(BaseModel):
 
 class Commission(BaseModel):
     id: int
-    agent_id: int
+    agent_id: UUID
     agent_name: Optional[str]
     country_code: str
     period_start: date

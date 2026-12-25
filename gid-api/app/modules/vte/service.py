@@ -7,7 +7,7 @@ from sqlalchemy import Select, and_, func
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.audit import Actor, record
-from app.core.errors import BadRequestError, NotFoundError, Conflict
+from app.core.errors import BusinessRule as BadRequestError, NotFound as NotFoundError, Conflict
 from app.modules.vte.models import (
     PaymentPlanConfig,
     InstallmentContract,

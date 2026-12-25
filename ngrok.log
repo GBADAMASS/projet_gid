@@ -1,0 +1,265 @@
+t=2026-12-18T18:47:09+0100 lvl=info msg="no configuration paths supplied"
+t=2026-12-18T18:47:09+0100 lvl=info msg="using configuration at default config path" path=C:\Users\ADN\AppData\Local\ngrok\ngrok.yml
+t=2026-12-18T18:47:09+0100 lvl=info msg="open config file" path=C:\Users\ADN\AppData\Local\ngrok\ngrok.yml err=<nil>
+t=2026-12-18T18:47:09+0100 lvl=info msg="FIPS 140 mode" enabled=false
+t=2026-12-18T18:47:10+0100 lvl=info msg="starting web service" obj=web addr=127.0.0.1:4040 allow_hosts=[]
+t=2026-12-18T18:47:11+0100 lvl=info msg="client session established" obj=tunnels.session
+t=2026-12-18T18:47:11+0100 lvl=info msg="tunnel session started" obj=tunnels.session
+t=2026-12-18T18:47:11+0100 lvl=info msg="started tunnel" obj=tunnels name=command_line addr=http://localhost:5174 url=https://preamble-irritably-fritter.ngrok-free.dev
+t=2026-12-18T18:47:33+0100 lvl=info msg=start pg=/api/tunnels id=6d60260d5399fdf0
+t=2026-12-18T18:47:34+0100 lvl=info msg=end pg=/api/tunnels id=6d60260d5399fdf0 status=200 dur=897.3796ms
+t=2026-12-18T18:47:47+0100 lvl=info msg="join connections" obj=join id=c9121d43ceec l=[::1]:5174 r=196.170.113.227:56780
+t=2026-12-18T18:47:48+0100 lvl=info msg="join connections" obj=join id=4a86b64521d7 l=[::1]:5174 r=196.170.113.227:56790
+t=2026-12-18T18:50:38+0100 lvl=info msg="join connections" obj=join id=c6feefe29943 l=[::1]:5174 r=196.170.113.227:57251
+t=2026-12-18T18:50:38+0100 lvl=info msg="join connections" obj=join id=68858c291a4d l=[::1]:5174 r=196.170.113.227:57257
+t=2026-12-18T18:51:19+0100 lvl=info msg="join connections" obj=join id=a97dccecfec0 l=[::1]:5174 r=102.212.94.20:44198
+t=2026-12-18T18:51:20+0100 lvl=info msg="join connections" obj=join id=7b49799b2b60 l=[::1]:5174 r=102.212.94.20:44198
+t=2026-12-18T18:51:20+0100 lvl=info msg="join connections" obj=join id=bbb4a208f804 l=[::1]:5174 r=102.212.94.20:44198
+t=2026-12-18T18:51:20+0100 lvl=info msg="join connections" obj=join id=07a34c6d5991 l=[::1]:5174 r=102.212.94.20:44198
+t=2026-12-18T18:51:20+0100 lvl=info msg="join connections" obj=join id=23739961456c l=[::1]:5174 r=102.212.94.20:44198
+t=2026-12-18T18:51:20+0100 lvl=info msg="join connections" obj=join id=3dfc0ca28fe3 l=[::1]:5174 r=102.212.94.20:44198
+t=2026-12-18T18:51:20+0100 lvl=info msg="join connections" obj=join id=2a9a62d9e3ba l=[::1]:5174 r=102.212.94.20:44198
+t=2026-12-18T18:51:20+0100 lvl=info msg="join connections" obj=join id=5bf636a365ba l=[::1]:5174 r=102.212.94.20:44198
+t=2026-12-18T18:51:20+0100 lvl=info msg="join connections" obj=join id=5d7cd9e64c82 l=[::1]:5174 r=102.212.94.20:44198
+t=2026-12-18T18:51:20+0100 lvl=info msg="join connections" obj=join id=c3759f2348c8 l=[::1]:5174 r=102.212.94.20:44198
+t=2026-12-18T18:51:20+0100 lvl=info msg="join connections" obj=join id=886c696ea2ee l=[::1]:5174 r=102.212.94.20:44198
+t=2026-12-18T18:51:21+0100 lvl=info msg="join connections" obj=join id=4b74a454768b l=[::1]:5174 r=102.212.94.20:44198
+t=2026-12-18T18:51:21+0100 lvl=info msg="join connections" obj=join id=31a0da224920 l=[::1]:5174 r=102.212.94.20:44198
+t=2026-12-18T18:51:22+0100 lvl=info msg="join connections" obj=join id=0db4fb35b06f l=[::1]:5174 r=102.212.94.20:44198
+t=2026-12-18T18:51:22+0100 lvl=info msg="join connections" obj=join id=b25c748f2158 l=[::1]:5174 r=102.212.94.20:44198
+t=2026-12-18T18:51:22+0100 lvl=info msg="join connections" obj=join id=3942f82970e7 l=[::1]:5174 r=102.212.94.20:44198
+t=2026-12-18T18:51:22+0100 lvl=info msg="join connections" obj=join id=f27969927577 l=[::1]:5174 r=102.212.94.20:44198
+t=2026-12-18T18:51:22+0100 lvl=info msg="join connections" obj=join id=aa651439ded2 l=[::1]:5174 r=102.212.94.20:44198
+t=2026-12-18T18:51:22+0100 lvl=info msg="join connections" obj=join id=d7473d49a28d l=[::1]:5174 r=102.212.94.20:44198
+t=2026-12-18T18:51:22+0100 lvl=info msg="join connections" obj=join id=6f07ff2fae73 l=[::1]:5174 r=102.212.94.20:44198
+t=2026-12-18T18:51:23+0100 lvl=info msg="join connections" obj=join id=74911d96713a l=[::1]:5174 r=102.212.94.20:44198
+t=2026-12-18T18:51:23+0100 lvl=info msg="join connections" obj=join id=2d7c86092453 l=[::1]:5174 r=102.212.94.20:44198
+t=2026-12-18T18:51:23+0100 lvl=info msg="join connections" obj=join id=5c4bed3315d4 l=[::1]:5174 r=102.212.94.20:44198
+t=2026-12-18T18:51:23+0100 lvl=info msg="join connections" obj=join id=482c259e283d l=[::1]:5174 r=102.212.94.20:44198
+t=2026-12-18T18:51:23+0100 lvl=info msg="join connections" obj=join id=a9ea86a5e678 l=[::1]:5174 r=102.212.94.20:44198
+t=2026-12-18T18:51:23+0100 lvl=info msg="join connections" obj=join id=4aca0926cb90 l=[::1]:5174 r=102.212.94.20:44198
+t=2026-12-18T18:51:23+0100 lvl=info msg="join connections" obj=join id=483ea379693c l=[::1]:5174 r=102.212.94.20:44198
+t=2026-12-18T18:51:23+0100 lvl=info msg="join connections" obj=join id=5964ef640f62 l=[::1]:5174 r=102.212.94.20:44198
+t=2026-12-18T18:51:23+0100 lvl=info msg="join connections" obj=join id=1fed238dcf66 l=[::1]:5174 r=102.212.94.20:44198
+t=2026-12-18T18:51:23+0100 lvl=info msg="join connections" obj=join id=096e7af9631e l=[::1]:5174 r=102.212.94.20:44198
+t=2026-12-18T18:51:23+0100 lvl=info msg="join connections" obj=join id=3570e6965e9a l=[::1]:5174 r=102.212.94.20:44198
+t=2026-12-18T18:51:23+0100 lvl=info msg="join connections" obj=join id=15d6d04379c1 l=[::1]:5174 r=102.212.94.20:44198
+t=2026-12-18T18:51:23+0100 lvl=info msg="join connections" obj=join id=6ac542bacb3d l=[::1]:5174 r=102.212.94.20:44198
+t=2026-12-18T18:51:23+0100 lvl=info msg="join connections" obj=join id=a5d5757c3441 l=[::1]:5174 r=102.212.94.20:44198
+t=2026-12-18T18:51:23+0100 lvl=info msg="join connections" obj=join id=9d3489039ddf l=[::1]:5174 r=102.212.94.20:44198
+t=2026-12-18T18:51:23+0100 lvl=info msg="join connections" obj=join id=1ccfc434b0b4 l=[::1]:5174 r=102.212.94.20:44198
+t=2026-12-18T18:51:23+0100 lvl=info msg="join connections" obj=join id=1c435c0d19d1 l=[::1]:5174 r=102.212.94.20:44198
+t=2026-12-18T18:51:24+0100 lvl=info msg="join connections" obj=join id=40c3121fc56e l=[::1]:5174 r=102.212.94.20:44198
+t=2026-12-18T18:51:24+0100 lvl=info msg="join connections" obj=join id=d33a68f477ac l=[::1]:5174 r=102.212.94.20:44198
+t=2026-12-18T18:51:24+0100 lvl=info msg="join connections" obj=join id=e64341ecb6c3 l=[::1]:5174 r=102.212.94.20:44198
+t=2026-12-18T18:51:24+0100 lvl=info msg="join connections" obj=join id=266ea9674034 l=[::1]:5174 r=102.212.94.20:44198
+t=2026-12-18T18:51:24+0100 lvl=info msg="join connections" obj=join id=060c82de7fc5 l=[::1]:5174 r=102.212.94.20:44198
+t=2026-12-18T18:51:24+0100 lvl=info msg="join connections" obj=join id=64727e5c337d l=[::1]:5174 r=102.212.94.20:44199
+t=2026-12-18T18:51:37+0100 lvl=info msg="join connections" obj=join id=9690e89f8fae l=[::1]:5174 r=102.212.94.20:44198
+t=2026-12-18T18:51:37+0100 lvl=info msg="join connections" obj=join id=d990aaaf2bb7 l=[::1]:5174 r=102.212.94.20:44198
+t=2026-12-18T18:51:37+0100 lvl=info msg="join connections" obj=join id=e5b9139f5543 l=[::1]:5174 r=102.212.94.20:44198
+t=2026-12-18T18:51:37+0100 lvl=info msg="join connections" obj=join id=af19dcce34ef l=[::1]:5174 r=102.212.94.20:44198
+t=2026-12-18T18:51:37+0100 lvl=info msg="join connections" obj=join id=6fb2f6632454 l=[::1]:5174 r=102.212.94.20:44198
+t=2026-12-18T18:51:37+0100 lvl=info msg="join connections" obj=join id=7d4b664d18a4 l=[::1]:5174 r=102.212.94.20:44198
+t=2026-12-18T18:51:54+0100 lvl=info msg="join connections" obj=join id=ddbde0f9512b l=[::1]:5174 r=102.212.94.20:44198
+t=2026-12-18T18:52:04+0100 lvl=info msg="join connections" obj=join id=055ad7603eae l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:52:05+0100 lvl=info msg="join connections" obj=join id=7ba0f0d26337 l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:52:05+0100 lvl=info msg="join connections" obj=join id=2f0ec3763aff l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:52:06+0100 lvl=info msg="join connections" obj=join id=fdafd7252e54 l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:52:06+0100 lvl=info msg="join connections" obj=join id=43c4dbd98cbc l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:52:06+0100 lvl=info msg="join connections" obj=join id=2cc590cf406d l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:52:06+0100 lvl=info msg="join connections" obj=join id=7cf2d0362c9f l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:52:06+0100 lvl=info msg="join connections" obj=join id=cae727759e05 l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:52:06+0100 lvl=info msg="join connections" obj=join id=0beefa8dc0ed l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:52:06+0100 lvl=info msg="join connections" obj=join id=86cf6af0d5d7 l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:52:07+0100 lvl=info msg="join connections" obj=join id=d8ad868bb7fe l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:52:07+0100 lvl=info msg="join connections" obj=join id=070fe96a8f49 l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:52:07+0100 lvl=info msg="join connections" obj=join id=f073a8c6888e l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:52:07+0100 lvl=info msg="join connections" obj=join id=8ecdccce0658 l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:52:07+0100 lvl=info msg="join connections" obj=join id=351c94c9a614 l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:52:07+0100 lvl=info msg="join connections" obj=join id=a46b96f22378 l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:52:07+0100 lvl=info msg="join connections" obj=join id=de70aff05918 l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:52:07+0100 lvl=info msg="join connections" obj=join id=ce69319f7ce7 l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:52:07+0100 lvl=info msg="join connections" obj=join id=931fa72a5b95 l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:52:07+0100 lvl=info msg="join connections" obj=join id=76a668c24680 l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:52:08+0100 lvl=info msg="join connections" obj=join id=ae6acbd379e0 l=[::1]:5174 r=196.170.113.227:38152
+t=2026-12-18T18:52:08+0100 lvl=info msg="join connections" obj=join id=3321affbcc8f l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:52:08+0100 lvl=info msg="join connections" obj=join id=a4c3d47d12c2 l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:52:08+0100 lvl=info msg="join connections" obj=join id=81f1ed857f14 l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:52:08+0100 lvl=info msg="join connections" obj=join id=3caa69f39f41 l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:52:08+0100 lvl=info msg="join connections" obj=join id=15a0a9561bf6 l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:52:08+0100 lvl=info msg="join connections" obj=join id=51d68dc06210 l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:52:09+0100 lvl=info msg="join connections" obj=join id=febd8733be23 l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:52:09+0100 lvl=info msg="join connections" obj=join id=73cb74a93e3f l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:52:09+0100 lvl=info msg="join connections" obj=join id=150e6f0e4517 l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:52:09+0100 lvl=info msg="join connections" obj=join id=a15e23440d09 l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:52:09+0100 lvl=info msg="join connections" obj=join id=fbf88fa6fe56 l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:52:09+0100 lvl=info msg="join connections" obj=join id=eec80ade8ad9 l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:52:09+0100 lvl=info msg="join connections" obj=join id=b6f0e8d35e30 l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:52:09+0100 lvl=info msg="join connections" obj=join id=8234715560ab l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:52:09+0100 lvl=info msg="join connections" obj=join id=1d1995601b83 l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:52:09+0100 lvl=info msg="join connections" obj=join id=7fb2566a62d7 l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:52:09+0100 lvl=info msg="join connections" obj=join id=3f8e6ead8d28 l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:52:09+0100 lvl=info msg="join connections" obj=join id=1e4c4d8a2b57 l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:52:09+0100 lvl=info msg="join connections" obj=join id=103e2fc368a4 l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:52:09+0100 lvl=info msg="join connections" obj=join id=1d0a0a5b6c3a l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:52:09+0100 lvl=info msg="join connections" obj=join id=41e6b2cf12ca l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:52:18+0100 lvl=info msg="join connections" obj=join id=ca0ea439799c l=[::1]:5174 r=102.212.94.20:44198
+t=2026-12-18T18:52:24+0100 lvl=info msg="join connections" obj=join id=9f9c2f34ab0c l=[::1]:5174 r=102.212.94.20:44198
+t=2026-12-18T18:52:24+0100 lvl=info msg="join connections" obj=join id=19f78e54a483 l=[::1]:5174 r=102.212.94.20:44198
+t=2026-12-18T18:52:25+0100 lvl=info msg="join connections" obj=join id=07ce156d9a2c l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:52:25+0100 lvl=info msg="join connections" obj=join id=1704a2e494a7 l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:52:25+0100 lvl=info msg="join connections" obj=join id=6c94d817ab9a l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:52:25+0100 lvl=info msg="join connections" obj=join id=01ba60f998f1 l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:52:25+0100 lvl=info msg="join connections" obj=join id=70dbcc58f102 l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:52:42+0100 lvl=info msg="join connections" obj=join id=9120d4572b9c l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:52:49+0100 lvl=info msg="join connections" obj=join id=2ae729246b60 l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:52:50+0100 lvl=info msg="join connections" obj=join id=7ba9be2f4b5b l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:53:51+0100 lvl=info msg="join connections" obj=join id=217cbe1cadb5 l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:53:51+0100 lvl=info msg="join connections" obj=join id=a31ac0d77a89 l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:53:51+0100 lvl=info msg="join connections" obj=join id=c95571498012 l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:53:52+0100 lvl=info msg="join connections" obj=join id=3b2d90d96813 l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:53:52+0100 lvl=info msg="join connections" obj=join id=93d008302c4d l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:53:52+0100 lvl=info msg="join connections" obj=join id=9b4e669120d8 l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:53:52+0100 lvl=info msg="join connections" obj=join id=b7e82f82e85e l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:53:52+0100 lvl=info msg="join connections" obj=join id=44a3d3ae2218 l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:53:52+0100 lvl=info msg="join connections" obj=join id=c36aa879c3fe l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:53:52+0100 lvl=info msg="join connections" obj=join id=21fa30013f40 l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:53:52+0100 lvl=info msg="join connections" obj=join id=5490e76396bd l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:53:52+0100 lvl=info msg="join connections" obj=join id=9735b5e791f2 l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:53:52+0100 lvl=info msg="join connections" obj=join id=fbf6ffc815d2 l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:53:53+0100 lvl=info msg="join connections" obj=join id=b5973c302408 l=[::1]:5174 r=196.170.113.227:33486
+t=2026-12-18T18:53:53+0100 lvl=info msg="join connections" obj=join id=2e31d9b89a0a l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:53:53+0100 lvl=info msg="join connections" obj=join id=9c7b57b91430 l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:53:53+0100 lvl=info msg="join connections" obj=join id=ac3fb9a79a84 l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:53:53+0100 lvl=info msg="join connections" obj=join id=c75130f70d6c l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:53:53+0100 lvl=info msg="join connections" obj=join id=a5207c5b3346 l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:53:53+0100 lvl=info msg="join connections" obj=join id=d1b32e90b868 l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:53:53+0100 lvl=info msg="join connections" obj=join id=90d9fe9b0d21 l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:53:53+0100 lvl=info msg="join connections" obj=join id=35fbc1d3ab2f l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:53:53+0100 lvl=info msg="join connections" obj=join id=ae6081d56a69 l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:53:53+0100 lvl=info msg="join connections" obj=join id=16ea61dc632b l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:53:53+0100 lvl=info msg="join connections" obj=join id=623afeb5192b l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:53:53+0100 lvl=info msg="join connections" obj=join id=61179179e689 l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:53:53+0100 lvl=info msg="join connections" obj=join id=1b4c73d92157 l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:53:53+0100 lvl=info msg="join connections" obj=join id=e61615766961 l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:53:53+0100 lvl=info msg="join connections" obj=join id=9e14f746053f l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:53:53+0100 lvl=info msg="join connections" obj=join id=956893d4fb45 l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:53:53+0100 lvl=info msg="join connections" obj=join id=75b5bbb18a63 l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:53:53+0100 lvl=info msg="join connections" obj=join id=ab504c8bf332 l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:53:53+0100 lvl=info msg="join connections" obj=join id=eb1a899d9096 l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:53:53+0100 lvl=info msg="join connections" obj=join id=6baf1355d2b3 l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:53:53+0100 lvl=info msg="join connections" obj=join id=f0fd39bf37e4 l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:53:53+0100 lvl=info msg="join connections" obj=join id=20cd3ed5d003 l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:53:53+0100 lvl=info msg="join connections" obj=join id=9939d4dae96d l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:53:54+0100 lvl=info msg="join connections" obj=join id=50ddb50070d6 l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:53:54+0100 lvl=info msg="join connections" obj=join id=44ebe679bf50 l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:53:54+0100 lvl=info msg="join connections" obj=join id=6c176da6a093 l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:54:03+0100 lvl=info msg="join connections" obj=join id=bed0dfabb4a5 l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:54:03+0100 lvl=info msg="join connections" obj=join id=bc44b1dd6ca7 l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:54:09+0100 lvl=info msg="join connections" obj=join id=dd7cfbe1d414 l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:54:10+0100 lvl=info msg="join connections" obj=join id=85655fad5844 l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:55:49+0100 lvl=info msg="join connections" obj=join id=954b14de3f6a l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:55:51+0100 lvl=info msg="join connections" obj=join id=9d60ed8c1cba l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:55:51+0100 lvl=info msg="join connections" obj=join id=6ae5defb3cf9 l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:55:52+0100 lvl=info msg="join connections" obj=join id=77850df153e7 l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:55:59+0100 lvl=info msg="join connections" obj=join id=91c218c9d411 l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:56:00+0100 lvl=info msg="join connections" obj=join id=419beb1b6da5 l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:59:23+0100 lvl=info msg="join connections" obj=join id=7b5db589e20d l=[::1]:5174 r=196.170.113.227:35654
+t=2026-12-18T18:59:24+0100 lvl=info msg="join connections" obj=join id=8e4265c2b48e l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:59:24+0100 lvl=info msg="join connections" obj=join id=2365fe35bf3a l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:59:24+0100 lvl=info msg="join connections" obj=join id=d8b089179d54 l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:59:25+0100 lvl=info msg="join connections" obj=join id=84db3cc0de6b l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:59:25+0100 lvl=info msg="join connections" obj=join id=a9bb8eff284b l=[::1]:5174 r=196.170.113.227:35658
+t=2026-12-18T18:59:26+0100 lvl=info msg="join connections" obj=join id=60790b64ae62 l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:59:26+0100 lvl=info msg="join connections" obj=join id=d61985a682b4 l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:59:28+0100 lvl=info msg="join connections" obj=join id=e4311ed8eb92 l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:59:29+0100 lvl=info msg="join connections" obj=join id=9dba964645fe l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:59:30+0100 lvl=info msg="join connections" obj=join id=1bdedf5f23c6 l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:59:31+0100 lvl=info msg="join connections" obj=join id=27d9930722f3 l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:59:32+0100 lvl=info msg="join connections" obj=join id=ad8946822b47 l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:59:32+0100 lvl=info msg="join connections" obj=join id=80c08dc8d259 l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:59:32+0100 lvl=info msg="join connections" obj=join id=974848ec73cc l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:59:33+0100 lvl=info msg="join connections" obj=join id=ee9b629920cb l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:59:33+0100 lvl=info msg="join connections" obj=join id=0e0a1ab5a73c l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:59:34+0100 lvl=info msg="join connections" obj=join id=fc27ad053cdb l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T18:59:34+0100 lvl=info msg="join connections" obj=join id=68a90c4e1650 l=[::1]:5174 r=196.170.113.227:38106
+t=2026-12-18T19:01:57+0100 lvl=info msg="join connections" obj=join id=1eda3a517ee9 l=[::1]:5174 r=196.170.113.227:53658
+t=2026-12-18T19:01:58+0100 lvl=info msg="join connections" obj=join id=34c516b2dfc4 l=[::1]:5174 r=196.170.113.227:53658
+t=2026-12-18T19:01:58+0100 lvl=info msg="join connections" obj=join id=b582b2f22424 l=[::1]:5174 r=196.170.113.227:53658
+t=2026-12-18T19:01:58+0100 lvl=info msg="join connections" obj=join id=1a73ca1fc016 l=[::1]:5174 r=196.170.113.227:53658
+t=2026-12-18T19:01:58+0100 lvl=info msg="join connections" obj=join id=896f6dddfd33 l=[::1]:5174 r=196.170.113.227:53658
+t=2026-12-18T19:01:58+0100 lvl=info msg="join connections" obj=join id=ca309b7e8a84 l=[::1]:5174 r=196.170.113.227:53658
+t=2026-12-18T19:01:58+0100 lvl=info msg="join connections" obj=join id=7f66e796649c l=[::1]:5174 r=196.170.113.227:53658
+t=2026-12-18T19:01:58+0100 lvl=info msg="join connections" obj=join id=6b05ad209491 l=[::1]:5174 r=196.170.113.227:53658
+t=2026-12-18T19:01:58+0100 lvl=info msg="join connections" obj=join id=17ede17c396d l=[::1]:5174 r=196.170.113.227:53658
+t=2026-12-18T19:01:58+0100 lvl=info msg="join connections" obj=join id=797f72506c2e l=[::1]:5174 r=196.170.113.227:53658
+t=2026-12-18T19:01:58+0100 lvl=info msg="join connections" obj=join id=0a182c2edf84 l=[::1]:5174 r=196.170.113.227:53658
+t=2026-12-18T19:01:59+0100 lvl=info msg="join connections" obj=join id=8fe50387724f l=[::1]:5174 r=196.170.113.227:53658
+t=2026-12-18T19:01:59+0100 lvl=info msg="join connections" obj=join id=09beb4f02000 l=[::1]:5174 r=196.170.113.227:53727
+t=2026-12-18T19:01:59+0100 lvl=info msg="join connections" obj=join id=3f5b0a023f6e l=[::1]:5174 r=196.170.113.227:53658
+t=2026-12-18T19:01:59+0100 lvl=info msg="join connections" obj=join id=65210f12d4e4 l=[::1]:5174 r=196.170.113.227:53658
+t=2026-12-18T19:01:59+0100 lvl=info msg="join connections" obj=join id=9625dc6818bf l=[::1]:5174 r=196.170.113.227:53658
+t=2026-12-18T19:01:59+0100 lvl=info msg="join connections" obj=join id=106742238d2d l=[::1]:5174 r=196.170.113.227:53658
+t=2026-12-18T19:01:59+0100 lvl=info msg="join connections" obj=join id=0457f41dfd73 l=[::1]:5174 r=196.170.113.227:53658
+t=2026-12-18T19:02:00+0100 lvl=info msg="join connections" obj=join id=27f218be06ed l=[::1]:5174 r=196.170.113.227:53658
+t=2026-12-18T19:02:00+0100 lvl=info msg="join connections" obj=join id=dbbd0643783a l=[::1]:5174 r=196.170.113.227:53658
+t=2026-12-18T19:02:00+0100 lvl=info msg="join connections" obj=join id=fec2654644e7 l=[::1]:5174 r=196.170.113.227:53658
+t=2026-12-18T19:02:00+0100 lvl=info msg="join connections" obj=join id=1d7dbb669fa2 l=[::1]:5174 r=196.170.113.227:53658
+t=2026-12-18T19:02:00+0100 lvl=info msg="join connections" obj=join id=3ac21e575c3d l=[::1]:5174 r=196.170.113.227:53658
+t=2026-12-18T19:02:00+0100 lvl=info msg="join connections" obj=join id=1ddbdc218ca3 l=[::1]:5174 r=196.170.113.227:53658
+t=2026-12-18T19:02:00+0100 lvl=info msg="join connections" obj=join id=cfa244c5c230 l=[::1]:5174 r=196.170.113.227:53658
+t=2026-12-18T19:02:00+0100 lvl=info msg="join connections" obj=join id=a8293d5209f7 l=[::1]:5174 r=196.170.113.227:53658
+t=2026-12-18T19:02:00+0100 lvl=info msg="join connections" obj=join id=5aea65a4dd74 l=[::1]:5174 r=196.170.113.227:53658
+t=2026-12-18T19:02:00+0100 lvl=info msg="join connections" obj=join id=053a7f7130f1 l=[::1]:5174 r=196.170.113.227:53658
+t=2026-12-18T19:02:00+0100 lvl=info msg="join connections" obj=join id=598e2d8dc0b1 l=[::1]:5174 r=196.170.113.227:53658
+t=2026-12-18T19:02:00+0100 lvl=info msg="join connections" obj=join id=14a7e1c3fc06 l=[::1]:5174 r=196.170.113.227:53658
+t=2026-12-18T19:02:00+0100 lvl=info msg="join connections" obj=join id=14cc4985199c l=[::1]:5174 r=196.170.113.227:53658
+t=2026-12-18T19:02:00+0100 lvl=info msg="join connections" obj=join id=ff5d2ea92170 l=[::1]:5174 r=196.170.113.227:53658
+t=2026-12-18T19:02:00+0100 lvl=info msg="join connections" obj=join id=664201405091 l=[::1]:5174 r=196.170.113.227:53658
+t=2026-12-18T19:02:00+0100 lvl=info msg="join connections" obj=join id=8acf701c207a l=[::1]:5174 r=196.170.113.227:53658
+t=2026-12-18T19:02:00+0100 lvl=info msg="join connections" obj=join id=0c537bf30df2 l=[::1]:5174 r=196.170.113.227:53658
+t=2026-12-18T19:02:00+0100 lvl=info msg="join connections" obj=join id=8162430415ef l=[::1]:5174 r=196.170.113.227:53658
+t=2026-12-18T19:02:00+0100 lvl=info msg="join connections" obj=join id=ccc2082b95ec l=[::1]:5174 r=196.170.113.227:53658
+t=2026-12-18T19:02:00+0100 lvl=info msg="join connections" obj=join id=da2a755fd21b l=[::1]:5174 r=196.170.113.227:53658
+t=2026-12-18T19:02:00+0100 lvl=info msg="join connections" obj=join id=98b7ced609cb l=[::1]:5174 r=196.170.113.227:53658
+t=2026-12-18T19:02:13+0100 lvl=info msg="join connections" obj=join id=1d5cc28b609e l=[::1]:5174 r=196.170.113.227:53658
+t=2026-12-18T19:02:13+0100 lvl=info msg="join connections" obj=join id=6a780cf0d735 l=[::1]:5174 r=196.170.113.227:53658
+t=2026-12-18T19:02:13+0100 lvl=info msg="join connections" obj=join id=40133bfdad49 l=[::1]:5174 r=196.170.113.227:53658
+t=2026-12-18T19:02:13+0100 lvl=info msg="join connections" obj=join id=ae4993635eb7 l=[::1]:5174 r=196.170.113.227:53658
+t=2026-12-18T19:02:26+0100 lvl=info msg="join connections" obj=join id=685afaceb72a l=[::1]:5174 r=196.170.113.227:53658
+t=2026-12-18T19:02:26+0100 lvl=info msg="join connections" obj=join id=bed5adcc97d9 l=[::1]:5174 r=196.170.113.227:53658
+t=2026-12-18T19:02:26+0100 lvl=info msg="join connections" obj=join id=e84073cabfae l=[::1]:5174 r=196.170.113.227:53658
+t=2026-12-18T19:02:26+0100 lvl=info msg="join connections" obj=join id=28c7a78f9e21 l=[::1]:5174 r=196.170.113.227:53658
+t=2026-12-18T19:03:00+0100 lvl=info msg="join connections" obj=join id=1f456f60b5f1 l=[::1]:5174 r=196.170.113.227:53658
+t=2026-12-18T19:03:01+0100 lvl=info msg="join connections" obj=join id=f73011a6b0d7 l=[::1]:5174 r=196.170.113.227:53658
+t=2026-12-18T19:03:01+0100 lvl=info msg="join connections" obj=join id=111c724a64f9 l=[::1]:5174 r=196.170.113.227:53658
+t=2026-12-18T19:03:02+0100 lvl=info msg="join connections" obj=join id=ebb8b16d1018 l=[::1]:5174 r=196.170.113.227:53658
+t=2026-12-18T19:03:09+0100 lvl=info msg="join connections" obj=join id=d1e458fcf286 l=[::1]:5174 r=196.170.113.227:53658
+t=2026-12-18T19:03:10+0100 lvl=info msg="join connections" obj=join id=295fb038f98e l=[::1]:5174 r=196.170.113.227:53658
+t=2026-12-18T19:03:10+0100 lvl=info msg="join connections" obj=join id=1334473c7f92 l=[::1]:5174 r=196.170.113.227:53658
+t=2026-12-18T20:44:27+0100 lvl=eror msg="session closed, starting reconnect loop" obj=tunnels.session err="read tcp 192.168.1.99:53263->3.125.172.191:443: wsarecv: Une connexion établie a été abandonnée par un logiciel de votre ordinateur hôte." obj=csess id=d8885aa1d936
+t=2026-12-18T20:44:37+0100 lvl=eror msg="heartbeat timeout, terminating session" obj=tunnels.session obj=csess id=cdf1173b5d97 clientid=dabe8ae1b7ff6ffe5a2a410685b8ee78
+t=2026-12-18T20:44:37+0100 lvl=eror msg="failed to reconnect session" obj=tunnels.session err="failed to dial ngrok server with address \"connect.ngrok-agent.com:443\": dial tcp: lookup connect.ngrok-agent.com: i/o timeout"
+t=2026-12-18T20:44:39+0100 lvl=eror msg="failed to reconnect session" obj=tunnels.session err="failed to dial ngrok server with address \"connect.ngrok-agent.com:443\": dial tcp: lookup connect.ngrok-agent.com: no such host"
+t=2026-12-18T20:44:41+0100 lvl=eror msg="failed to reconnect session" obj=tunnels.session err="failed to dial ngrok server with address \"connect.ngrok-agent.com:443\": dial tcp: lookup connect.ngrok-agent.com: no such host"
+t=2026-12-18T20:44:43+0100 lvl=eror msg="failed to reconnect session" obj=tunnels.session err="failed to dial ngrok server with address \"connect.ngrok-agent.com:443\": dial tcp: lookup connect.ngrok-agent.com: no such host"
+t=2026-12-18T20:44:48+0100 lvl=eror msg="failed to reconnect session" obj=tunnels.session err="failed to dial ngrok server with address \"connect.ngrok-agent.com:443\": dial tcp: lookup connect.ngrok-agent.com: no such host"
+t=2026-12-18T20:45:13+0100 lvl=info msg="client session established" obj=tunnels.session
+t=2026-12-18T20:45:13+0100 lvl=info msg="tunnel session started" obj=tunnels.session
+t=2026-12-18T21:13:40+0100 lvl=eror msg="session closed, starting reconnect loop" obj=tunnels.session obj=csess id=d8885aa1d936 err="read tcp 192.168.1.99:57086->3.65.98.241:443: wsarecv: Une connexion établie a été abandonnée par un logiciel de votre ordinateur hôte."
+t=2026-12-18T21:13:53+0100 lvl=eror msg="failed to reconnect session" obj=tunnels.session err="failed to dial ngrok server with address \"connect.ngrok-agent.com:443\": dial tcp: lookup connect.ngrok-agent.com: no such host"
+t=2026-12-18T21:13:54+0100 lvl=eror msg="failed to reconnect session" obj=tunnels.session err="failed to dial ngrok server with address \"connect.ngrok-agent.com:443\": dial tcp: lookup connect.ngrok-agent.com: no such host"
+t=2026-12-18T21:13:54+0100 lvl=eror msg="heartbeat timeout, terminating session" obj=tunnels.session obj=csess id=86b792cca0e2 clientid=dabe8ae1b7ff6ffe5a2a410685b8ee78
+t=2026-12-18T21:13:56+0100 lvl=eror msg="failed to reconnect session" obj=tunnels.session err="failed to dial ngrok server with address \"connect.ngrok-agent.com:443\": dial tcp: lookup connect.ngrok-agent.com: no such host"
+t=2026-12-18T21:13:58+0100 lvl=eror msg="failed to reconnect session" obj=tunnels.session err="failed to dial ngrok server with address \"connect.ngrok-agent.com:443\": dial tcp: lookup connect.ngrok-agent.com: no such host"
+t=2026-12-18T21:14:07+0100 lvl=info msg="client session established" obj=tunnels.session
+t=2026-12-18T21:14:07+0100 lvl=info msg="tunnel session started" obj=tunnels.session
+t=2026-12-18T21:22:07+0100 lvl=eror msg="session closed, starting reconnect loop" obj=tunnels.session obj=csess id=d8885aa1d936 err="read tcp 192.168.1.99:57182->52.57.90.35:443: wsarecv: Une connexion établie a été abandonnée par un logiciel de votre ordinateur hôte."
+t=2026-12-18T21:22:24+0100 lvl=eror msg="heartbeat timeout, terminating session" obj=tunnels.session obj=csess id=8f45c1ae7ca1 clientid=dabe8ae1b7ff6ffe5a2a410685b8ee78
+t=2026-12-18T21:22:23+0100 lvl=eror msg="failed to reconnect session" obj=tunnels.session err="failed to dial ngrok server with address \"connect.ngrok-agent.com:443\": dial tcp: lookup connect.ngrok-agent.com: no such host"
+t=2026-12-18T21:22:25+0100 lvl=eror msg="failed to reconnect session" obj=tunnels.session err="failed to dial ngrok server with address \"connect.ngrok-agent.com:443\": dial tcp: lookup connect.ngrok-agent.com: no such host"
+t=2026-12-18T21:22:26+0100 lvl=eror msg="failed to reconnect session" obj=tunnels.session err="failed to dial ngrok server with address \"connect.ngrok-agent.com:443\": dial tcp: lookup connect.ngrok-agent.com: no such host"
+t=2026-12-18T21:22:29+0100 lvl=eror msg="failed to reconnect session" obj=tunnels.session err="failed to dial ngrok server with address \"connect.ngrok-agent.com:443\": dial tcp: lookup connect.ngrok-agent.com: no such host"
+t=2026-12-18T21:22:38+0100 lvl=info msg="client session established" obj=tunnels.session
+t=2026-12-18T21:22:38+0100 lvl=info msg="tunnel session started" obj=tunnels.session

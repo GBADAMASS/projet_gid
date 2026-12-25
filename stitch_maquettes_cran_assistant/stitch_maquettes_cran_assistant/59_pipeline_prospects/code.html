@@ -1,0 +1,508 @@
+<!DOCTYPE html><html lang="fr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>59 · Pipeline des prospects — GID Supervision</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1B365D',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#EBF1F8',
+        'on-primary-container': '#1B365D',
+        'action': '#2563EB',
+        'on-action': '#FFFFFF',
+        'action-hover': '#1D4ED8',
+        'action-container': '#EFF6FF',
+        'on-action-container': '#1D4ED8',
+        'background': '#F7F9FC',
+        'on-background': '#0F172A',
+        'surface': '#FFFFFF',
+        'on-surface': '#0F172A',
+        'surface-subtle': '#F1F5F9',
+        'on-surface-variant': '#475569',
+        'muted': '#64748B',
+        'outline': '#E2E8F0',
+        'outline-strong': '#CBD5E1',
+        'success': '#0F8442',
+        'on-success': '#FFFFFF',
+        'success-container': '#ECFDF5',
+        'on-success-container': '#0F8442',
+        'warning': '#9F6707',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#9A6307',
+        'danger': '#DC2626',
+        'on-danger': '#FFFFFF',
+        'danger-container': '#FEF2F2',
+        'on-danger-container': '#D92626',
+        'country-togo': '#006A4E',
+        'country-niger': '#E05206',
+        'country-mali': '#14B53A',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'card': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        'section': '24px',
+        'sidebar': '248px',
+        'topbar': '64px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'panel-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'panel-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'panel-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <div class="min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Barre latérale marque -->
+    <aside class="w-[248px] shrink-0 bg-primary text-on-primary min-h-[1024px] flex flex-col justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div>
+        <div class="h-[64px] px-xl flex items-center gap-md border-b border-on-primary/10">
+          <div class="w-9 h-9 rounded bg-action flex items-center justify-center shrink-0">
+            <span class="font-headline text-title-md text-on-action" data-design-text-token="title-md">G</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="font-headline text-title-md text-on-primary leading-tight" data-design-text-token="title-md">GID</span>
+            <span class="font-body text-label-sm text-on-primary/70" data-design-text-token="label-sm">Supervision terrain</span>
+          </div>
+        </div>
+
+        <nav class="p-lg flex flex-col gap-xl" aria-label="Navigation principale">
+          <div class="flex flex-col gap-xs">
+            <span class="px-md py-xs font-label text-label-sm text-on-primary/60 uppercase tracking-wider" data-design-text-token="label-sm">Terrain</span>
+            <a href="../57-carte-terrain-en-direct/57_carte_terrain_en_direct.html" class="flex items-center gap-md px-md py-sm rounded text-on-primary/80 hover:bg-on-primary/10 hover:text-on-primary transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">map</span>
+              <span class="font-body text-body-md" data-design-text-token="body-md">Carte terrain</span>
+            </a>
+            <a href="../58-fil-activite-commercial/58_fil_activite_commercial.html" class="flex items-center gap-md px-md py-sm rounded text-on-primary/80 hover:bg-on-primary/10 hover:text-on-primary transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">timeline</span>
+              <span class="font-body text-body-md" data-design-text-token="body-md">Fil d&#39;activité</span>
+            </a>
+            <a href="../63-zones-de-prospection/63_zones_de_prospection.html" class="flex items-center gap-md px-md py-sm rounded text-on-primary/80 hover:bg-on-primary/10 hover:text-on-primary transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">layers</span>
+              <span class="font-body text-body-md" data-design-text-token="body-md">Zones de prospection</span>
+            </a>
+          </div>
+
+          <div class="flex flex-col gap-xs">
+            <span class="px-md py-xs font-label text-label-sm text-on-primary/60 uppercase tracking-wider" data-design-text-token="label-sm">Pipeline &amp; Équipe</span>
+            <a href="../59-pipeline-prospects/59_pipeline_prospects.html" aria-current="page" class="flex items-center gap-md px-md py-sm rounded bg-action text-on-action transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">view_kanban</span>
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">Pipeline prospects</span>
+            </a>
+            <a href="../61-objectifs-et-performance/61_objectifs_et_performance.html" class="flex items-center gap-md px-md py-sm rounded text-on-primary/80 hover:bg-on-primary/10 hover:text-on-primary transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">track_changes</span>
+              <span class="font-body text-body-md" data-design-text-token="body-md">Objectifs &amp; perf.</span>
+            </a>
+            <a href="../62-classement-commerciaux/62_classement_commerciaux.html" class="flex items-center gap-md px-md py-sm rounded text-on-primary/80 hover:bg-on-primary/10 hover:text-on-primary transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">leaderboard</span>
+              <span class="font-body text-body-md" data-design-text-token="body-md">Classement</span>
+            </a>
+          </div>
+
+          <div class="flex flex-col gap-xs pt-md border-t border-on-primary/10">
+            <span class="px-md py-xs font-label text-label-sm text-on-primary/60 uppercase tracking-wider" data-design-text-token="label-sm">Socle GID</span>
+            <a href="#agents" class="flex items-center gap-md px-md py-sm rounded text-on-primary/70 hover:bg-on-primary/10 hover:text-on-primary transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">groups</span>
+              <span class="font-body text-body-md" data-design-text-token="body-md">Agents &amp; clôture</span>
+            </a>
+            <a href="#clients" class="flex items-center gap-md px-md py-sm rounded text-on-primary/70 hover:bg-on-primary/10 hover:text-on-primary transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">folder_shared</span>
+              <span class="font-body text-body-md" data-design-text-token="body-md">Dossiers clients</span>
+            </a>
+          </div>
+        </nav>
+      </div>
+
+      <div class="p-lg border-t border-on-primary/10">
+        <div class="px-md py-sm rounded bg-on-primary/10 flex flex-col gap-xs">
+          <span class="font-label text-label-md text-on-primary" data-design-text-token="label-md">Agence Lomé-Centre</span>
+          <span class="font-body text-label-sm text-on-primary/75 tabular-nums" data-design-text-token="label-sm">6 commerciaux actifs · Togo</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Conteneur principal -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <header class="h-[64px] bg-surface border-b border-outline px-xl flex items-center justify-between gap-lg shrink-0">
+        <div class="relative w-full max-w-[400px]">
+          <span class="material-symbols-outlined text-[20px] text-muted absolute left-md top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+          <input type="search" placeholder="Rechercher un commercial, prospect ou quartier…" aria-label="Rechercher" class="w-full pl-[40px] pr-md py-sm rounded border border-outline bg-background text-body-sm text-on-surface placeholder:text-muted focus:border-action focus:ring-1 focus:ring-action focus:outline-none">
+        </div>
+
+        <div class="flex items-center gap-lg shrink-0">
+          <div class="inline-flex items-center gap-sm px-md py-xs rounded-full border border-outline bg-surface">
+            <span class="w-2.5 h-2.5 rounded-full bg-country-togo shrink-0" aria-hidden="true"></span>
+            <select aria-label="Pays actif" class="border-0 bg-transparent p-0 pr-lg font-label text-label-md text-on-surface focus:ring-0 cursor-pointer">
+              <option value="TG" selected>Togo (TG)</option>
+              <option value="NE">Niger (NE)</option>
+              <option value="ML">Mali (ML)</option>
+            </select>
+          </div>
+
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Alertes supervision" class="relative inline-flex items-center justify-center w-9 h-9 rounded bg-surface text-on-surface-variant border border-outline hover:bg-surface-subtle transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+            <span class="w-2 h-2 rounded-full bg-danger absolute top-1.5 right-1.5" aria-hidden="true"></span>
+          </button>
+
+          <div class="flex items-center gap-sm pl-md border-l border-outline">
+            <div class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center font-label text-label-md shrink-0">
+              <span data-design-text-token="label-md">SS</span>
+            </div>
+            <div class="flex flex-col">
+              <span class="font-label text-label-md text-on-surface leading-tight" data-design-text-token="label-md">Salifou Seydou</span>
+              <span class="font-body text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Superviseur · Togo</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="flex-1 p-xl flex flex-col gap-lg">
+        <!-- En-tête + Bascule Kanban / Tableau -->
+        <div class="flex flex-wrap items-center justify-between gap-lg">
+          <div class="flex flex-col gap-xs">
+            <h1 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Pipeline des prospects</h1>
+            <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">48 prospects actifs · Volume potentiel : 18 420 000 FCFA</p>
+          </div>
+
+          <div class="inline-flex rounded border border-outline bg-surface p-xs gap-xs" role="group" aria-label="Mode d&#39;affichage">
+            <button id="btn-view-kanban" type="button" class="inline-flex items-center gap-xs px-md py-xs rounded bg-primary text-on-primary font-label text-label-md">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">view_kanban</span>
+              <span data-design-text-token="label-md">Vue Kanban</span>
+            </button>
+            <button id="btn-view-table" type="button" class="inline-flex items-center gap-xs px-md py-xs rounded text-on-surface-variant hover:bg-surface-subtle font-label text-label-md">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">table_rows</span>
+              <span data-design-text-token="label-md">Vue Tableau</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Barre de filtres -->
+        <section class="bg-surface border border-outline rounded-card p-md flex flex-wrap items-center gap-md">
+          <span class="inline-flex items-center gap-xs font-label text-label-md text-on-surface-variant px-xs">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">filter_list</span>
+            <span data-design-text-token="label-md">Filtres :</span>
+          </span>
+          <select aria-label="Filtrer par agence" class="rounded border-outline bg-background text-body-sm text-on-surface py-xs px-md focus:border-action focus:ring-action">
+            <option>Toutes les agences</option>
+            <option>Lomé-Centre</option>
+            <option>Agoè-Nyivé</option>
+            <option>Bè-Kpota</option>
+          </select>
+          <select aria-label="Filtrer par commercial" class="rounded border-outline bg-background text-body-sm text-on-surface py-xs px-md focus:border-action focus:ring-action">
+            <option>Tous les commerciaux</option>
+            <option>Kossi Amegbor</option>
+            <option>Abra Kouassi</option>
+            <option>Koffi Mensah</option>
+            <option>Kodjo Lawson</option>
+          </select>
+          <select aria-label="Filtrer par zone" class="rounded border-outline bg-background text-body-sm text-on-surface py-xs px-md focus:border-action focus:ring-action">
+            <option>Toutes les zones</option>
+            <option>Tokoin</option>
+            <option>Agoè</option>
+            <option>Bè</option>
+            <option>Nyékonakpoè</option>
+          </select>
+          <select aria-label="Filtrer par source" class="rounded border-outline bg-background text-body-sm text-on-surface py-xs px-md focus:border-action focus:ring-action">
+            <option>Toutes les sources</option>
+            <option>Porte-à-porte</option>
+            <option>Recommandation</option>
+            <option>Marché</option>
+            <option>Appel entrant</option>
+          </select>
+          <select aria-label="Filtrer par score" class="rounded border-outline bg-background text-body-sm text-on-surface py-xs px-md focus:border-action focus:ring-action">
+            <option>Tous les scores</option>
+            <option>Chaud</option>
+            <option>Tiède</option>
+            <option>Froid</option>
+          </select>
+        </section>
+
+        <!-- VUE KANBAN (6 colonnes) -->
+        <section id="kanban-view" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-6 gap-md items-start">
+          <!-- Colonne 1 : Nouveau -->
+          <div class="bg-surface-subtle border border-outline rounded-card p-md flex flex-col gap-md">
+            <header class="flex flex-col gap-xs pb-sm border-b border-outline">
+              <div class="flex items-center justify-between">
+                <h2 class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Nouveau</h2>
+                <span class="px-sm py-xs rounded-full bg-surface text-on-surface font-label text-label-sm tabular-nums" data-design-text-token="label-sm">11</span>
+              </div>
+              <span class="font-body text-label-sm text-on-surface-variant tabular-nums" data-design-text-token="label-sm">3 150 000 FCFA</span>
+            </header>
+            <div class="flex flex-col gap-sm">
+              <a href="../60-fiche-prospect-superviseur/60_fiche_prospect_superviseur.html" class="block bg-surface border border-outline hover:border-action rounded p-md shadow-sm transition-colors duration-state-change">
+                <div class="flex items-start justify-between gap-xs mb-xs">
+                  <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Séna Kpadonou</span>
+                  <span class="px-xs py-0.5 rounded bg-warning-container text-on-warning-container font-label text-label-sm" data-design-text-token="label-sm">Tiède</span>
+                </div>
+                <p class="font-body text-body-sm text-on-surface-variant mb-sm" data-design-text-token="body-sm">Congélateur 150L</p>
+                <div class="flex items-center justify-between">
+                  <span class="font-label text-label-md text-action tabular-nums" data-design-text-token="label-md">245 000 F</span>
+                  <span class="font-body text-label-sm text-muted" data-design-text-token="label-sm">K. Amegbor</span>
+                </div>
+              </a>
+              <a href="../60-fiche-prospect-superviseur/60_fiche_prospect_superviseur.html" class="block bg-surface border border-outline hover:border-action rounded p-md shadow-sm transition-colors duration-state-change">
+                <div class="flex items-start justify-between gap-xs mb-xs">
+                  <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Délali Kpogo</span>
+                  <span class="px-xs py-0.5 rounded bg-surface-subtle text-on-surface-variant font-label text-label-sm" data-design-text-token="label-sm">Froid</span>
+                </div>
+                <p class="font-body text-body-sm text-on-surface-variant mb-sm" data-design-text-token="body-sm">Smartphone Tecno</p>
+                <div class="flex items-center justify-between">
+                  <span class="font-label text-label-md text-action tabular-nums" data-design-text-token="label-md">110 000 F</span>
+                  <span class="font-body text-label-sm text-muted" data-design-text-token="label-sm">A. Kouassi</span>
+                </div>
+              </a>
+            </div>
+          </div>
+
+          <!-- Colonne 2 : Contacté -->
+          <div class="bg-surface-subtle border border-outline rounded-card p-md flex flex-col gap-md">
+            <header class="flex flex-col gap-xs pb-sm border-b border-outline">
+              <div class="flex items-center justify-between">
+                <h2 class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Contacté</h2>
+                <span class="px-sm py-xs rounded-full bg-surface text-on-surface font-label text-label-sm tabular-nums" data-design-text-token="label-sm">9</span>
+              </div>
+              <span class="font-body text-label-sm text-on-surface-variant tabular-nums" data-design-text-token="label-sm">2 980 000 FCFA</span>
+            </header>
+            <div class="flex flex-col gap-sm">
+              <a href="../60-fiche-prospect-superviseur/60_fiche_prospect_superviseur.html" class="block bg-surface border border-warning rounded p-md shadow-sm transition-colors duration-state-change">
+                <div class="flex items-start justify-between gap-xs mb-xs">
+                  <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Afiavi Gbodui</span>
+                  <span class="px-xs py-0.5 rounded bg-warning-container text-on-warning-container font-label text-label-sm tabular-nums" data-design-text-token="label-sm">9j sans act.</span>
+                </div>
+                <p class="font-body text-body-sm text-on-surface-variant mb-sm" data-design-text-token="body-sm">Réfrigérateur 240L</p>
+                <div class="flex items-center justify-between">
+                  <span class="font-label text-label-md text-action tabular-nums" data-design-text-token="label-md">310 000 F</span>
+                  <span class="font-body text-label-sm text-muted" data-design-text-token="label-sm">K. Mensah</span>
+                </div>
+              </a>
+            </div>
+          </div>
+
+          <!-- Colonne 3 : Intéressé -->
+          <div class="bg-surface-subtle border border-outline rounded-card p-md flex flex-col gap-md">
+            <header class="flex flex-col gap-xs pb-sm border-b border-outline">
+              <div class="flex items-center justify-between">
+                <h2 class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Intéressé</h2>
+                <span class="px-sm py-xs rounded-full bg-surface text-on-surface font-label text-label-sm tabular-nums" data-design-text-token="label-sm">10</span>
+              </div>
+              <span class="font-body text-label-sm text-on-surface-variant tabular-nums" data-design-text-token="label-sm">4 210 000 FCFA</span>
+            </header>
+            <div class="flex flex-col gap-sm">
+              <a href="../60-fiche-prospect-superviseur/60_fiche_prospect_superviseur.html" class="block bg-surface border border-outline hover:border-action rounded p-md shadow-sm transition-colors duration-state-change">
+                <div class="flex items-start justify-between gap-xs mb-xs">
+                  <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Edem Akakpo</span>
+                  <span class="px-xs py-0.5 rounded bg-danger-container text-on-danger-container font-label text-label-sm" data-design-text-token="label-sm">Chaud</span>
+                </div>
+                <p class="font-body text-body-sm text-on-surface-variant mb-sm" data-design-text-token="body-sm">Moto Haojue 125cc</p>
+                <div class="flex items-center justify-between">
+                  <span class="font-label text-label-md text-action tabular-nums" data-design-text-token="label-md">680 000 F</span>
+                  <span class="font-body text-label-sm text-muted" data-design-text-token="label-sm">K. Amegbor</span>
+                </div>
+              </a>
+            </div>
+          </div>
+
+          <!-- Colonne 4 : Négociation -->
+          <div class="bg-surface-subtle border border-outline rounded-card p-md flex flex-col gap-md">
+            <header class="flex flex-col gap-xs pb-sm border-b border-outline">
+              <div class="flex items-center justify-between">
+                <h2 class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Négociation</h2>
+                <span class="px-sm py-xs rounded-full bg-surface text-on-surface font-label text-label-sm tabular-nums" data-design-text-token="label-sm">7</span>
+              </div>
+              <span class="font-body text-label-sm text-on-surface-variant tabular-nums" data-design-text-token="label-sm">3 890 000 FCFA</span>
+            </header>
+            <div class="flex flex-col gap-sm">
+              <a href="../60-fiche-prospect-superviseur/60_fiche_prospect_superviseur.html" class="block bg-surface border border-outline hover:border-action rounded p-md shadow-sm transition-colors duration-state-change">
+                <div class="flex items-start justify-between gap-xs mb-xs">
+                  <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Kokouvi Mensah</span>
+                  <span class="px-xs py-0.5 rounded bg-danger-container text-on-danger-container font-label text-label-sm" data-design-text-token="label-sm">Chaud</span>
+                </div>
+                <p class="font-body text-body-sm text-on-surface-variant mb-sm" data-design-text-token="body-sm">Kit Solaire 300W</p>
+                <div class="flex items-center justify-between">
+                  <span class="font-label text-label-md text-action tabular-nums" data-design-text-token="label-md">420 000 F</span>
+                  <span class="font-body text-label-sm text-muted" data-design-text-token="label-sm">K. Amegbor</span>
+                </div>
+              </a>
+            </div>
+          </div>
+
+          <!-- Colonne 5 : Converti -->
+          <div class="bg-surface-subtle border border-outline rounded-card p-md flex flex-col gap-md">
+            <header class="flex flex-col gap-xs pb-sm border-b border-outline">
+              <div class="flex items-center justify-between">
+                <h2 class="font-label text-label-lg text-on-surface inline-flex items-center gap-xs" data-design-text-token="label-lg"><span class="w-2 h-2 rounded-full bg-success" aria-hidden="true"></span>Converti</h2>
+                <span class="px-sm py-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm tabular-nums" data-design-text-token="label-sm">8</span>
+              </div>
+              <span class="font-body text-label-sm text-on-surface-variant tabular-nums" data-design-text-token="label-sm">3 190 000 FCFA</span>
+            </header>
+            <div class="flex flex-col gap-sm">
+              <a href="../60-fiche-prospect-superviseur/60_fiche_prospect_superviseur.html" class="block bg-surface border border-outline hover:border-success rounded p-md shadow-sm transition-colors duration-state-change">
+                <div class="flex items-start justify-between gap-xs mb-xs">
+                  <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Aïssata Traoré</span>
+                  <span class="px-xs py-0.5 rounded bg-success-container text-on-success-container font-label text-label-sm" data-design-text-token="label-sm">Client</span>
+                </div>
+                <p class="font-body text-body-sm text-on-surface-variant mb-sm" data-design-text-token="body-sm">Congélateur 200L</p>
+                <div class="flex items-center justify-between">
+                  <span class="font-label text-label-md text-success tabular-nums" data-design-text-token="label-md">350 000 F</span>
+                  <span class="font-body text-label-sm text-on-surface-variant" data-design-text-token="label-sm">K. Lawson</span>
+                </div>
+              </a>
+            </div>
+          </div>
+
+          <!-- Colonne 6 : Perdu -->
+          <div class="bg-surface-subtle border border-outline rounded-card p-md flex flex-col gap-md">
+            <header class="flex flex-col gap-xs pb-sm border-b border-outline">
+              <div class="flex items-center justify-between">
+                <h2 class="font-label text-label-lg text-on-surface-variant" data-design-text-token="label-lg">Perdu</h2>
+                <span class="px-sm py-xs rounded-full bg-surface text-on-surface-variant font-label text-label-sm tabular-nums" data-design-text-token="label-sm">3</span>
+              </div>
+              <span class="font-body text-label-sm text-on-surface-variant tabular-nums" data-design-text-token="label-sm">1 000 000 FCFA</span>
+            </header>
+            <div class="flex flex-col gap-sm">
+              <a href="../60-fiche-prospect-superviseur/60_fiche_prospect_superviseur.html" class="block bg-surface border border-outline rounded p-md">
+                <div class="flex items-start justify-between gap-xs mb-xs">
+                  <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Yao Kossi</span>
+                  <span class="px-xs py-0.5 rounded bg-surface-subtle text-on-surface font-label text-label-sm" data-design-text-token="label-sm">Prix</span>
+                </div>
+                <p class="font-body text-body-sm text-on-surface-variant mb-sm" data-design-text-token="body-sm">TV LED 43&#34;</p>
+                <div class="flex items-center justify-between">
+                  <span class="font-label text-label-md text-on-surface-variant tabular-nums" data-design-text-token="label-md">195 000 F</span>
+                  <span class="font-body text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Y. Soglo</span>
+                </div>
+              </a>
+            </div>
+          </div>
+        </section>
+
+        <!-- VUE TABLEAU (masquée par défaut) -->
+        <section id="table-view" hidden class="bg-surface border border-outline rounded-card shadow-sm overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-surface-subtle border-b border-outline">
+                <th scope="col" class="px-lg py-md font-label text-label-md text-on-surface-variant">Prospect</th>
+                <th scope="col" class="px-lg py-md font-label text-label-md text-on-surface-variant">Article d&#39;intérêt</th>
+                <th scope="col" class="px-lg py-md font-label text-label-md text-on-surface-variant">Étape</th>
+                <th scope="col" class="px-lg py-md font-label text-label-md text-on-surface-variant">Score</th>
+                <th scope="col" class="px-lg py-md font-label text-label-md text-on-surface-variant">Commercial</th>
+                <th scope="col" class="px-lg py-md font-label text-label-md text-on-surface-variant text-right">Montant estimé</th>
+                <th scope="col" class="px-lg py-md font-label text-label-md text-on-surface-variant text-right">Inactivité</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-outline">
+              <tr class="hover:bg-background">
+                <td class="px-lg py-md"><a href="../60-fiche-prospect-superviseur/60_fiche_prospect_superviseur.html" class="font-label text-label-lg text-action hover:underline">Edem Akakpo</a></td>
+                <td class="px-lg py-md font-body text-body-md text-on-surface">Moto Haojue 125cc</td>
+                <td class="px-lg py-md font-body text-body-sm text-on-surface">Intéressé</td>
+                <td class="px-lg py-md"><span class="px-sm py-xs rounded-full bg-danger-container text-on-danger-container font-label text-label-sm">Chaud</span></td>
+                <td class="px-lg py-md font-body text-body-md text-on-surface-variant">Kossi Amegbor</td>
+                <td class="px-lg py-md text-right font-label text-label-md text-on-surface tabular-nums">680 000 FCFA</td>
+                <td class="px-lg py-md text-right font-body text-body-sm text-on-surface-variant tabular-nums">Aujourd&#39;hui</td>
+              </tr>
+              <tr class="hover:bg-background">
+                <td class="px-lg py-md"><a href="../60-fiche-prospect-superviseur/60_fiche_prospect_superviseur.html" class="font-label text-label-lg text-action hover:underline">Afiavi Gbodui</a></td>
+                <td class="px-lg py-md font-body text-body-md text-on-surface">Réfrigérateur 240L</td>
+                <td class="px-lg py-md font-body text-body-sm text-on-surface">Contacté</td>
+                <td class="px-lg py-md"><span class="px-sm py-xs rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">Tiède</span></td>
+                <td class="px-lg py-md font-body text-body-md text-on-surface-variant">Koffi Mensah</td>
+                <td class="px-lg py-md text-right font-label text-label-md text-on-surface tabular-nums">310 000 FCFA</td>
+                <td class="px-lg py-md text-right font-label text-label-md text-warning tabular-nums">9 jours</td>
+              </tr>
+              <tr class="hover:bg-background">
+                <td class="px-lg py-md"><a href="../60-fiche-prospect-superviseur/60_fiche_prospect_superviseur.html" class="font-label text-label-lg text-action hover:underline">Kokouvi Mensah</a></td>
+                <td class="px-lg py-md font-body text-body-md text-on-surface">Kit Solaire 300W</td>
+                <td class="px-lg py-md font-body text-body-sm text-on-surface">Négociation</td>
+                <td class="px-lg py-md"><span class="px-sm py-xs rounded-full bg-danger-container text-on-danger-container font-label text-label-sm">Chaud</span></td>
+                <td class="px-lg py-md font-body text-body-md text-on-surface-variant">Kossi Amegbor</td>
+                <td class="px-lg py-md text-right font-label text-label-md text-on-surface tabular-nums">420 000 FCFA</td>
+                <td class="px-lg py-md text-right font-body text-body-sm text-on-surface-variant tabular-nums">2 jours</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var btnKanban = document.getElementById('btn-view-kanban');
+      var btnTable = document.getElementById('btn-view-table');
+      var kanban = document.getElementById('kanban-view');
+      var table = document.getElementById('table-view');
+
+      btnKanban.addEventListener('click', function () {
+        kanban.hidden = false;
+        table.hidden = true;
+        btnKanban.classList.add('bg-primary', 'text-on-primary');
+        btnKanban.classList.remove('text-on-surface-variant');
+        btnTable.classList.remove('bg-primary', 'text-on-primary');
+        btnTable.classList.add('text-on-surface-variant');
+      });
+
+      btnTable.addEventListener('click', function () {
+        kanban.hidden = true;
+        table.hidden = false;
+        btnTable.classList.add('bg-primary', 'text-on-primary');
+        btnTable.classList.remove('text-on-surface-variant');
+        btnKanban.classList.remove('bg-primary', 'text-on-primary');
+        btnKanban.classList.add('text-on-surface-variant');
+      });
+    })();
+  </script>
+
+
+</body></html>

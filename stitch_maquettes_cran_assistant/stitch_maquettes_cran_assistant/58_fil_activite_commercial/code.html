@@ -1,0 +1,449 @@
+<!DOCTYPE html><html lang="fr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>58 · Fil d&#39;activité d&#39;un commercial — GID Supervision</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1B365D',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#EBF1F8',
+        'on-primary-container': '#1B365D',
+        'action': '#2563EB',
+        'on-action': '#FFFFFF',
+        'action-hover': '#1D4ED8',
+        'action-container': '#EFF6FF',
+        'on-action-container': '#1D4ED8',
+        'background': '#F7F9FC',
+        'on-background': '#0F172A',
+        'surface': '#FFFFFF',
+        'on-surface': '#0F172A',
+        'surface-subtle': '#F1F5F9',
+        'on-surface-variant': '#475569',
+        'muted': '#64748B',
+        'outline': '#E2E8F0',
+        'outline-strong': '#CBD5E1',
+        'success': '#0F8442',
+        'on-success': '#FFFFFF',
+        'success-container': '#ECFDF5',
+        'on-success-container': '#0F8442',
+        'warning': '#9F6707',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#9A6307',
+        'danger': '#DC2626',
+        'on-danger': '#FFFFFF',
+        'danger-container': '#FEF2F2',
+        'on-danger-container': '#D92626',
+        'country-togo': '#006A4E',
+        'country-niger': '#E05206',
+        'country-mali': '#14B53A',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'card': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        'section': '24px',
+        'sidebar': '248px',
+        'topbar': '64px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'panel-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'panel-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'panel-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <div class="min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Barre latérale marque -->
+    <aside class="w-[248px] shrink-0 bg-primary text-on-primary min-h-[1024px] flex flex-col justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div>
+        <div class="h-[64px] px-xl flex items-center gap-md border-b border-on-primary/10">
+          <div class="w-9 h-9 rounded bg-action flex items-center justify-center shrink-0">
+            <span class="font-headline text-title-md text-on-action" data-design-text-token="title-md">G</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="font-headline text-title-md text-on-primary leading-tight" data-design-text-token="title-md">GID</span>
+            <span class="font-body text-label-sm text-on-primary/70" data-design-text-token="label-sm">Supervision terrain</span>
+          </div>
+        </div>
+
+        <nav class="p-lg flex flex-col gap-xl" aria-label="Navigation principale">
+          <div class="flex flex-col gap-xs">
+            <span class="px-md py-xs font-label text-label-sm text-on-primary/60 uppercase tracking-wider" data-design-text-token="label-sm">Terrain</span>
+            <a href="../57-carte-terrain-en-direct/57_carte_terrain_en_direct.html" class="flex items-center gap-md px-md py-sm rounded text-on-primary/80 hover:bg-on-primary/10 hover:text-on-primary transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">map</span>
+              <span class="font-body text-body-md" data-design-text-token="body-md">Carte terrain</span>
+            </a>
+            <a href="../58-fil-activite-commercial/58_fil_activite_commercial.html" aria-current="page" class="flex items-center gap-md px-md py-sm rounded bg-action text-on-action transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">timeline</span>
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">Fil d&#39;activité</span>
+            </a>
+            <a href="../63-zones-de-prospection/63_zones_de_prospection.html" class="flex items-center gap-md px-md py-sm rounded text-on-primary/80 hover:bg-on-primary/10 hover:text-on-primary transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">layers</span>
+              <span class="font-body text-body-md" data-design-text-token="body-md">Zones de prospection</span>
+            </a>
+          </div>
+
+          <div class="flex flex-col gap-xs">
+            <span class="px-md py-xs font-label text-label-sm text-on-primary/60 uppercase tracking-wider" data-design-text-token="label-sm">Pipeline &amp; Équipe</span>
+            <a href="../59-pipeline-prospects/59_pipeline_prospects.html" class="flex items-center gap-md px-md py-sm rounded text-on-primary/80 hover:bg-on-primary/10 hover:text-on-primary transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">view_kanban</span>
+              <span class="font-body text-body-md" data-design-text-token="body-md">Pipeline prospects</span>
+            </a>
+            <a href="../61-objectifs-et-performance/61_objectifs_et_performance.html" class="flex items-center gap-md px-md py-sm rounded text-on-primary/80 hover:bg-on-primary/10 hover:text-on-primary transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">track_changes</span>
+              <span class="font-body text-body-md" data-design-text-token="body-md">Objectifs &amp; perf.</span>
+            </a>
+            <a href="../62-classement-commerciaux/62_classement_commerciaux.html" class="flex items-center gap-md px-md py-sm rounded text-on-primary/80 hover:bg-on-primary/10 hover:text-on-primary transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">leaderboard</span>
+              <span class="font-body text-body-md" data-design-text-token="body-md">Classement</span>
+            </a>
+          </div>
+
+          <div class="flex flex-col gap-xs pt-md border-t border-on-primary/10">
+            <span class="px-md py-xs font-label text-label-sm text-on-primary/60 uppercase tracking-wider" data-design-text-token="label-sm">Socle GID</span>
+            <a href="#agents" class="flex items-center gap-md px-md py-sm rounded text-on-primary/70 hover:bg-on-primary/10 hover:text-on-primary transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">groups</span>
+              <span class="font-body text-body-md" data-design-text-token="body-md">Agents &amp; clôture</span>
+            </a>
+            <a href="#clients" class="flex items-center gap-md px-md py-sm rounded text-on-primary/70 hover:bg-on-primary/10 hover:text-on-primary transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">folder_shared</span>
+              <span class="font-body text-body-md" data-design-text-token="body-md">Dossiers clients</span>
+            </a>
+          </div>
+        </nav>
+      </div>
+
+      <div class="p-lg border-t border-on-primary/10">
+        <div class="px-md py-sm rounded bg-on-primary/10 flex flex-col gap-xs">
+          <span class="font-label text-label-md text-on-primary" data-design-text-token="label-md">Agence Lomé-Centre</span>
+          <span class="font-body text-label-sm text-on-primary/75 tabular-nums" data-design-text-token="label-sm">6 commerciaux actifs · Togo</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Conteneur principal -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <header class="h-[64px] bg-surface border-b border-outline px-xl flex items-center justify-between gap-lg shrink-0">
+        <div class="relative w-full max-w-[400px]">
+          <span class="material-symbols-outlined text-[20px] text-muted absolute left-md top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+          <input type="search" placeholder="Rechercher un commercial, prospect ou quartier…" aria-label="Rechercher" class="w-full pl-[40px] pr-md py-sm rounded border border-outline bg-background text-body-sm text-on-surface placeholder:text-muted focus:border-action focus:ring-1 focus:ring-action focus:outline-none">
+        </div>
+
+        <div class="flex items-center gap-lg shrink-0">
+          <div class="inline-flex items-center gap-sm px-md py-xs rounded-full border border-outline bg-surface">
+            <span class="w-2.5 h-2.5 rounded-full bg-country-togo shrink-0" aria-hidden="true"></span>
+            <select aria-label="Pays actif" class="border-0 bg-transparent p-0 pr-lg font-label text-label-md text-on-surface focus:ring-0 cursor-pointer">
+              <option value="TG" selected>Togo (TG)</option>
+              <option value="NE">Niger (NE)</option>
+              <option value="ML">Mali (ML)</option>
+            </select>
+          </div>
+
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Alertes supervision" class="relative inline-flex items-center justify-center w-9 h-9 rounded bg-surface text-on-surface-variant border border-outline hover:bg-surface-subtle transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+            <span class="w-2 h-2 rounded-full bg-danger absolute top-1.5 right-1.5" aria-hidden="true"></span>
+          </button>
+
+          <div class="flex items-center gap-sm pl-md border-l border-outline">
+            <div class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center font-label text-label-md shrink-0">
+              <span data-design-text-token="label-md">SS</span>
+            </div>
+            <div class="flex flex-col">
+              <span class="font-label text-label-md text-on-surface leading-tight" data-design-text-token="label-md">Salifou Seydou</span>
+              <span class="font-body text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Superviseur · Togo</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="flex-1 p-xl flex flex-col gap-xl">
+        <!-- En-tête de page + Sélecteurs commercial et date -->
+        <div class="flex flex-wrap items-center justify-between gap-lg">
+          <div class="flex flex-col gap-xs">
+            <h1 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Fil d&#39;activité d&#39;un commercial</h1>
+            <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Chronologie détaillée des pointages, visites, prospects créés, versements et relances</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-md">
+            <div class="flex items-center gap-sm bg-surface border border-outline rounded px-md py-xs">
+              <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">person</span>
+              <select aria-label="Sélectionner un commercial" class="border-0 bg-transparent p-0 pr-lg font-label text-label-lg text-on-surface focus:ring-0 cursor-pointer">
+                <option selected>Kossi Amegbor · Tokoin</option>
+                <option>Abra Kouassi · Agoè-Nyivé</option>
+                <option>Koffi Mensah · Bè-Kpota</option>
+                <option>Kodjo Lawson · Nyékonakpoè</option>
+              </select>
+            </div>
+            <div class="flex items-center gap-sm bg-surface border border-outline rounded px-md py-xs">
+              <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">calendar_today</span>
+              <input type="date" value="2026-12-11" aria-label="Date de la tournée" class="border-0 bg-transparent p-0 font-label text-label-lg text-on-surface focus:ring-0 tabular-nums">
+            </div>
+          </div>
+        </div>
+
+        <!-- KPI du jour (4 cartes) -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-lg">
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface border border-outline rounded-card p-xl shadow-sm flex flex-col gap-sm">
+            <header class="flex items-center justify-between">
+              <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Prospects créés</span>
+              <span class="material-symbols-outlined text-[20px] text-action" aria-hidden="true">person_add</span>
+            </header>
+            <div class="flex items-center justify-between gap-sm">
+              <span class="font-headline text-headline-lg text-on-surface tabular-nums" data-design-text-token="headline-lg">5</span>
+              <span class="font-label text-label-md text-success" data-design-text-token="label-md">Objectif : 4/jour</span>
+            </div>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface border border-outline rounded-card p-xl shadow-sm flex flex-col gap-sm">
+            <header class="flex items-center justify-between">
+              <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Visites géolocalisées</span>
+              <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">location_on</span>
+            </header>
+            <div class="flex items-center justify-between gap-sm">
+              <span class="font-headline text-headline-lg text-on-surface tabular-nums" data-design-text-token="headline-lg">8</span>
+              <span class="font-label text-label-md text-warning tabular-nums" data-design-text-token="label-md">1 écart &gt; 200 m</span>
+            </div>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface border border-outline rounded-card p-xl shadow-sm flex flex-col gap-sm">
+            <header class="flex items-center justify-between">
+              <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Versements encaissés</span>
+              <span class="material-symbols-outlined text-[20px] text-success" aria-hidden="true">payments</span>
+            </header>
+            <div class="flex items-center justify-between gap-sm">
+              <span class="font-headline text-headline-lg text-on-surface tabular-nums" data-design-text-token="headline-lg">325 000 FCFA</span>
+              <span class="font-label text-label-md text-on-surface-variant tabular-nums" data-design-text-token="label-md">3 reçus</span>
+            </div>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface border border-outline rounded-card p-xl shadow-sm flex flex-col gap-sm">
+            <header class="flex items-center justify-between">
+              <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Relances traitées</span>
+              <span class="material-symbols-outlined text-[20px] text-action" aria-hidden="true">event_available</span>
+            </header>
+            <div class="flex items-center justify-between gap-sm">
+              <span class="font-headline text-headline-lg text-on-surface tabular-nums" data-design-text-token="headline-lg">4</span>
+              <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Sur 4 prévues</span>
+            </div>
+          </article>
+        </section>
+
+        <!-- Chronologie à gauche + Mini-carte à droite -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-xl items-start">
+          <!-- Chronologie horodatée (7 cols) -->
+          <section class="lg:col-span-7 bg-surface border border-outline rounded-card p-xl shadow-sm flex flex-col gap-lg">
+            <div class="flex items-center justify-between border-b border-outline pb-md">
+              <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Chronologie de la tournée</h2>
+              <span class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-success-container text-on-success-container">
+                <span class="w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true"></span>
+                <span class="font-label text-label-sm" data-design-text-token="label-sm">Tout synchronisé</span>
+              </span>
+            </div>
+
+            <ol class="flex flex-col gap-lg">
+              <!-- Événement 1 : Pointage -->
+              <li class="flex gap-lg">
+                <div class="w-14 shrink-0 text-right pt-xs">
+                  <span class="font-label text-label-md text-on-surface-variant tabular-nums" data-design-text-token="label-md">08:02</span>
+                </div>
+                <div class="relative flex flex-col items-center">
+                  <div class="w-8 h-8 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">play_circle</span>
+                  </div>
+                  <div class="w-px flex-1 bg-outline mt-xs"></div>
+                </div>
+                <div class="flex-1 pb-lg">
+                  <div class="flex items-center justify-between gap-sm">
+                    <h3 class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Début de tournée pointé</h3>
+                    <span class="font-body text-label-sm text-on-surface-variant tabular-nums" data-design-text-token="label-sm">GPS ±12 m</span>
+                  </div>
+                  <p class="font-body text-body-sm text-on-surface-variant mt-xs" data-design-text-token="body-sm">Agence Lomé-Centre · Selfie validé · Suivi GPS activé pour la tournée.</p>
+                </div>
+              </li>
+
+              <!-- Événement 2 : Prospect créé -->
+              <li class="flex gap-lg">
+                <div class="w-14 shrink-0 text-right pt-xs">
+                  <span class="font-label text-label-md text-on-surface-variant tabular-nums" data-design-text-token="label-md">09:14</span>
+                </div>
+                <div class="relative flex flex-col items-center">
+                  <div class="w-8 h-8 rounded-full bg-action-container text-on-action-container flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">person_add</span>
+                  </div>
+                  <div class="w-px flex-1 bg-outline mt-xs"></div>
+                </div>
+                <div class="flex-1 pb-lg">
+                  <div class="flex items-center justify-between gap-sm">
+                    <h3 class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Nouveau prospect : Edem Akakpo</h3>
+                    <span class="inline-flex px-sm py-xs rounded-full bg-danger-container text-on-danger-container font-label text-label-sm" data-design-text-token="label-sm">Chaud</span>
+                  </div>
+                  <p class="font-body text-body-sm text-on-surface-variant mt-xs" data-design-text-token="body-sm">Tokoin Ramco · Moto Haojue 125cc (680 000 FCFA) · Paiement échelonné 6 mois.</p>
+                </div>
+              </li>
+
+              <!-- Événement 3 : Versement encaissé -->
+              <li class="flex gap-lg">
+                <div class="w-14 shrink-0 text-right pt-xs">
+                  <span class="font-label text-label-md text-on-surface-variant tabular-nums" data-design-text-token="label-md">11:05</span>
+                </div>
+                <div class="relative flex flex-col items-center">
+                  <div class="w-8 h-8 rounded-full bg-success-container text-on-success-container flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">payments</span>
+                  </div>
+                  <div class="w-px flex-1 bg-outline mt-xs"></div>
+                </div>
+                <div class="flex-1 pb-lg">
+                  <div class="flex items-center justify-between gap-sm">
+                    <h3 class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Versement encaissé · Ablavi Dossou</h3>
+                    <span class="font-label text-label-lg text-success tabular-nums" data-design-text-token="label-lg">+145 000 FCFA</span>
+                  </div>
+                  <p class="font-body text-body-sm text-on-surface-variant mt-xs" data-design-text-token="body-sm">Reçu #RC-88412 · T-Money · Échéance 3/6 réglée · En attente validation comptable.</p>
+                </div>
+              </li>
+
+              <!-- Événement 4 : Visite avec écart GPS > 200 m -->
+              <li class="flex gap-lg">
+                <div class="w-14 shrink-0 text-right pt-xs">
+                  <span class="font-label text-label-md text-on-surface-variant tabular-nums" data-design-text-token="label-md">13:28</span>
+                </div>
+                <div class="relative flex flex-col items-center">
+                  <div class="w-8 h-8 rounded-full bg-warning-container text-on-warning-container flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">warning</span>
+                  </div>
+                  <div class="w-px flex-1 bg-outline mt-xs"></div>
+                </div>
+                <div class="flex-1 pb-lg">
+                  <div class="flex items-center justify-between gap-sm">
+                    <h3 class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Visite prospect : Mawuli Tetteh</h3>
+                    <span class="inline-flex px-sm py-xs rounded-full bg-warning-container text-on-warning-container font-label text-label-sm tabular-nums" data-design-text-token="label-sm">Écart GPS : 240 m</span>
+                  </div>
+                  <p class="font-body text-body-sm text-on-surface-variant mt-xs" data-design-text-token="body-sm">Tokoin Solidarité · Simulation d&#39;échéancier présentée · Prochaine relance le 14/12.</p>
+                </div>
+              </li>
+
+              <!-- Événement 5 : Relance effectuée -->
+              <li class="flex gap-lg">
+                <div class="w-14 shrink-0 text-right pt-xs">
+                  <span class="font-label text-label-md text-on-surface-variant tabular-nums" data-design-text-token="label-md">14:42</span>
+                </div>
+                <div class="relative flex flex-col items-center">
+                  <div class="w-8 h-8 rounded-full bg-surface-subtle text-on-surface flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chat</span>
+                  </div>
+                </div>
+                <div class="flex-1">
+                  <div class="flex items-center justify-between gap-sm">
+                    <h3 class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Relance WhatsApp · Kokouvi Mensah</h3>
+                    <span class="font-body text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Étape : Négociation</span>
+                  </div>
+                  <p class="font-body text-body-sm text-on-surface-variant mt-xs" data-design-text-token="body-sm">Accord de principe pour versement d&#39;apport lundi matin à l&#39;agence.</p>
+                </div>
+              </li>
+            </ol>
+          </section>
+
+          <!-- Mini-carte et résumé tournée à droite (5 cols) -->
+          <aside class="lg:col-span-5 flex flex-col gap-lg">
+            <section class="bg-surface border border-outline rounded-card overflow-hidden shadow-sm">
+              <div class="px-xl py-md border-b border-outline flex items-center justify-between">
+                <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Parcours du jour</h2>
+                <a href="../57-carte-terrain-en-direct/57_carte_terrain_en_direct.html" class="font-label text-label-md text-action hover:underline" data-design-text-token="label-md">Agrandir</a>
+              </div>
+              <div class="bg-surface-subtle">
+                <svg viewBox="0 0 460 300" class="w-full h-auto block" role="img" aria-label="Mini-carte du parcours de Kossi Amegbor">
+                  <rect width="460" height="300" fill="#F1F5F9"></rect>
+                  <path d="M 20 80 L 440 75" stroke="#FFFFFF" stroke-width="6" fill="none"></path>
+                  <path d="M 30 190 L 440 200" stroke="#FFFFFF" stroke-width="7" fill="none"></path>
+                  <path d="M 160 15 L 150 285" stroke="#FFFFFF" stroke-width="7" fill="none"></path>
+                  <path d="M 320 15 L 330 285" stroke="#FFFFFF" stroke-width="6" fill="none"></path>
+                  <text x="175" y="55" fill="#64748B" font-family="Inter, sans-serif" font-size="11" font-weight="600">TOKOIN RAMCO</text>
+                  <text x="335" y="235" fill="#64748B" font-family="Inter, sans-serif" font-size="11" font-weight="600">TOKOIN SOLIDARITÉ</text>
+                  <polyline points="85,110 165,130 235,165 290,145 340,210 385,235" fill="none" stroke="#2563EB" stroke-width="3" stroke-dasharray="6 4"></polyline>
+                  <circle cx="85" cy="110" r="10" fill="#1B365D" stroke="#FFFFFF" stroke-width="2"></circle>
+                  <text x="85" y="114" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="10" font-weight="700">1</text>
+                  <circle cx="165" cy="130" r="10" fill="#2563EB" stroke="#FFFFFF" stroke-width="2"></circle>
+                  <text x="165" y="134" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="10" font-weight="700">2</text>
+                  <circle cx="235" cy="165" r="10" fill="#0F8442" stroke="#FFFFFF" stroke-width="2"></circle>
+                  <text x="235" y="169" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="10" font-weight="700">3</text>
+                  <circle cx="340" cy="210" r="10" fill="#9F6707" stroke="#FFFFFF" stroke-width="2"></circle>
+                  <text x="340" y="214" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="10" font-weight="700">4</text>
+                  <circle cx="385" cy="235" r="11" fill="#2563EB" stroke="#FFFFFF" stroke-width="2"></circle>
+                  <text x="385" y="239" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="10" font-weight="700">5</text>
+                </svg>
+              </div>
+              <div class="p-xl grid grid-cols-3 gap-md border-t border-outline">
+                <div>
+                  <span class="block font-body text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Distance</span>
+                  <span class="font-label text-label-lg text-on-surface tabular-nums" data-design-text-token="label-lg">14,2 km</span>
+                </div>
+                <div>
+                  <span class="block font-body text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Durée active</span>
+                  <span class="font-label text-label-lg text-on-surface tabular-nums" data-design-text-token="label-lg">6h 40min</span>
+                </div>
+                <div>
+                  <span class="block font-body text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Hors ligne</span>
+                  <span class="font-label text-label-lg text-success tabular-nums" data-design-text-token="label-lg">0 en attente</span>
+                </div>
+              </div>
+            </section>
+          </aside>
+        </div>
+      </main>
+    </div>
+  </div>
+
+
+</body></html>
