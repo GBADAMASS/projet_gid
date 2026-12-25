@@ -14,7 +14,7 @@ class ReminderRuleCreate(Schema):
     """Création d'une règle de relance."""
     nom: str = Field(max_length=200, description="Nom de la règle")
     decalage_jours: int = Field(gt=0, description="Nombre de jours après l'échéance")
-    canal: Literal["sms", "whatsapp", "email"] = Field(description="Canal de relance")
+    canal: Literal["sms", "whatsapp", "email"] = Field(..., description="Canal de relance")
     template_id: UUID | None = Field(None, description="Template de notification")
     actif: bool = True
 
@@ -57,9 +57,9 @@ class ReminderLogOut(Schema):
 
 class OverdueCaseCreate(Schema):
     """Création d'un cas de retard."""
-    installment_id: UUID = Field(description="Échéance en retard")
-    sale_id: UUID = Field(description="Référence vers la vente")
-    client_id: UUID = Field(description="Client concerné")
+    installment_id: UUID = Field(..., description="Échéance en retard")
+    sale_id: UUID = Field(..., description="Référence vers la vente")
+    client_id: UUID = Field(..., description="Client concerné")
     jours_retard: int = Field(ge=0, description="Nombre de jours de retard")
     agent_id: UUID | None = Field(None, description="Agent en charge")
 
@@ -88,8 +88,8 @@ class OverdueCaseUpdate(Schema):
 
 class PaymentPromiseCreate(Schema):
     """Création d'une promesse de paiement."""
-    case_id: UUID = Field(description="Cas de retard concerné")
-    date_promise: date = Field(description="Date promise de paiement")
+    case_id: UUID = Field(..., description="Cas de retard concerné")
+    date_promise: date = Field(..., description="Date promise de paiement")
     montant: int | None = Field(None, ge=0, description="Montant promis en FCFA")
     note: str | None = Field(None, description="Note explicative")
 
@@ -116,8 +116,8 @@ class PaymentPromiseUpdate(Schema):
 
 class PenaltyCreate(Schema):
     """Création d'une pénalité."""
-    installment_id: UUID = Field(description="Échéance concernée")
-    periode: date = Field(description="Période de la pénalité")
+    installment_id: UUID = Field(..., description="Échéance concernée")
+    periode: date = Field(..., description="Période de la pénalité")
     regle: dict[str, Any] | None = Field(None, description="Règle de calcul appliquée")
     montant: int = Field(gt=0, description="Montant de la pénalité en FCFA")
 
@@ -138,7 +138,7 @@ class PenaltyOut(Schema):
 
 class ClaimCreate(Schema):
     """Création d'une réclamation."""
-    client_id: UUID = Field(description="Client qui réclame")
+    client_id: UUID = Field(..., description="Client qui réclame")
     sale_id: UUID | None = Field(None, description="Référence vers la vente concernée")
     objet: str = Field(max_length=500, description="Objet de la réclamation")
     canal: str | None = Field(None, max_length=50, description="Canal de la réclamation")
@@ -172,9 +172,9 @@ class ClaimUpdate(Schema):
 
 class ClaimEventCreate(Schema):
     """Création d'un événement sur une réclamation."""
-    claim_id: UUID = Field(description="Réclamation concernée")
+    claim_id: UUID = Field(..., description="Réclamation concernée")
     auteur_id: UUID | None = Field(None, description="Auteur de l'événement")
-    type: Literal["commentaire", "action", "decision"] = Field(description="Type d'événement")
+    type: Literal["commentaire", "action", "decision"] = Field(..., description="Type d'événement")
     texte: str | None = Field(None, description="Contenu de l'événement")
 
 

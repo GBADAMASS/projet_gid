@@ -14,7 +14,7 @@ class AccountCreate(Schema):
     """Création d'un compte."""
     code: str = Field(max_length=20, description="Code du compte")
     libelle: str = Field(max_length=200, description="Libellé du compte")
-    type: Literal["actif", "passif", "charge", "produit", "capitaux", "tiers", "stock", "banque", "caisse"] = Field(description="Type de compte")
+    type: Literal["actif", "passif", "charge", "produit", "capitaux", "tiers", "stock", "banque", "caisse"] = Field(..., description="Type de compte")
     parent_id: UUID | None = Field(None, description="Compte parent")
     lettrable: bool = False
     devise: str | None = Field(None, max_length=3, description="Devise")
@@ -49,7 +49,7 @@ class JournalCreate(Schema):
     """Création d'un journal."""
     code: str = Field(max_length=20, description="Code du journal")
     nom: str = Field(max_length=200, description="Nom du journal")
-    type: Literal["vente", "achat", "caisse", "banque", "paie", "stock", "divers", "od"] = Field(description="Type de journal")
+    type: Literal["vente", "achat", "caisse", "banque", "paie", "stock", "divers", "od"] = Field(..., description="Type de journal")
     compte_defaut_id: UUID | None = Field(None, description="Compte par défaut")
 
 
@@ -71,7 +71,7 @@ class TaxCreate(Schema):
     code: str = Field(max_length=20, description="Code de la taxe")
     nom: str = Field(max_length=200, description="Nom de la taxe")
     taux: float = Field(ge=0, description="Taux en pourcentage")
-    type: Literal["tva", "retenue", "autre"] = Field(description="Type de taxe")
+    type: Literal["tva", "retenue", "autre"] = Field(..., description="Type de taxe")
     compte_id: UUID | None = Field(None, description="Compte de taxe")
 
 
@@ -92,8 +92,8 @@ class TaxOut(Schema):
 class FiscalYearCreate(Schema):
     """Création d'un exercice fiscal."""
     code: str = Field(max_length=20, description="Code de l'exercice")
-    debut: date = Field(description="Date de début")
-    fin: date = Field(description="Date de fin")
+    debut: date = Field(..., description="Date de début")
+    fin: date = Field(..., description="Date de fin")
     statut: Literal["ouvert", "clos"] = "ouvert"
 
 
@@ -117,9 +117,9 @@ class FiscalYearUpdate(Schema):
 
 class PeriodCreate(Schema):
     """Création d'une période."""
-    fiscal_year_id: UUID = Field(description="Exercice fiscal")
-    debut: date = Field(description="Date de début")
-    fin: date = Field(description="Date de fin")
+    fiscal_year_id: UUID = Field(..., description="Exercice fiscal")
+    debut: date = Field(..., description="Date de début")
+    fin: date = Field(..., description="Date de fin")
     statut: Literal["ouverte", "verrouillee"] = "ouverte"
 
 
@@ -145,7 +145,7 @@ class PartnerCreate(Schema):
     """Création d'un tiers."""
     code: str = Field(max_length=20, description="Code du tiers")
     nom: str = Field(max_length=200, description="Nom du tiers")
-    type: Literal["client", "fournisseur", "salarie", "autre"] = Field(description="Type de tiers")
+    type: Literal["client", "fournisseur", "salarie", "autre"] = Field(..., description="Type de tiers")
     client_id: UUID | None = Field(None, description="Référence vers app_user si client")
     compte_client_id: UUID | None = Field(None, description="Compte client")
     compte_fournisseur_id: UUID | None = Field(None, description="Compte fournisseur")
@@ -179,9 +179,9 @@ class PartnerUpdate(Schema):
 class MoveCreate(Schema):
     """Création d'une écriture."""
     numero: str = Field(max_length=50, description="Numéro de l'écriture")
-    journal_id: UUID = Field(description="Journal")
-    period_id: UUID = Field(description="Période")
-    date_comptable: date = Field(description="Date de l'écriture")
+    journal_id: UUID = Field(..., description="Journal")
+    period_id: UUID = Field(..., description="Période")
+    date_comptable: date = Field(..., description="Date de l'écriture")
     libelle: str | None = Field(None, max_length=500, description="Libellé")
     etat: Literal["brouillon", "valide", "extourne"] = "brouillon"
     source_type: str | None = Field(None, max_length=50, description="Type de la source")
@@ -215,8 +215,8 @@ class MoveUpdate(Schema):
 
 class MoveLineCreate(Schema):
     """Création d'une ligne d'écriture."""
-    move_id: UUID = Field(description="Écriture")
-    account_id: UUID = Field(description="Compte")
+    move_id: UUID = Field(..., description="Écriture")
+    account_id: UUID = Field(..., description="Compte")
     partner_id: UUID | None = Field(None, description="Tiers")
     debit: int = Field(ge=0, description="Débit en FCFA")
     credit: int = Field(ge=0, description="Crédit en FCFA")
@@ -251,10 +251,10 @@ class MoveLineOut(Schema):
 class InvoiceCreate(Schema):
     """Création d'une facture."""
     numero: str = Field(max_length=50, description="Numéro de facture")
-    type: Literal["client", "fournisseur", "avoir_client", "avoir_fournisseur"] = Field(description="Type de facture")
-    partner_id: UUID = Field(description="Tiers")
+    type: Literal["client", "fournisseur", "avoir_client", "avoir_fournisseur"] = Field(..., description="Type de facture")
+    partner_id: UUID = Field(..., description="Tiers")
     sale_id: UUID | None = Field(None, description="Référence vers la vente")
-    date_facture: date = Field(description="Date de facture")
+    date_facture: date = Field(..., description="Date de facture")
     echeance: date | None = None
     statut: Literal["brouillon", "valide", "paye", "annule"] = "brouillon"
     total_ht: int | None = Field(None, ge=0, description="Total hors taxe")
@@ -298,8 +298,8 @@ class PaymentBatchCreate(Schema):
     """Création d'un lot de paiement."""
     numero: str = Field(max_length=50, description="Numéro du lot")
     journal_id: UUID | None = Field(None, description="Journal")
-    type: Literal["clients", "fournisseurs", "salaires"] = Field(description="Type de lot")
-    date: date = Field(description="Date du paiement")
+    type: Literal["clients", "fournisseurs", "salaires"] = Field(..., description="Type de lot")
+    date: date = Field(..., description="Date du paiement")
     statut: Literal["brouillon", "valide", "paye"] = "brouillon"
 
 
@@ -327,7 +327,7 @@ class BankAccountCreate(Schema):
     """Création d'un compte bancaire."""
     nom: str = Field(max_length=200, description="Nom du compte")
     iban: str | None = Field(None, max_length=50, description="IBAN")
-    journal_id: UUID = Field(description="Journal associé")
+    journal_id: UUID = Field(..., description="Journal associé")
     devise: str = "XOF"
 
 
@@ -348,9 +348,9 @@ class AssetCreate(Schema):
     """Création d'une immobilisation."""
     code: str = Field(max_length=20, description="Code de l'immobilisation")
     libelle: str = Field(max_length=200, description="Libellé")
-    compte_immo_id: UUID = Field(description="Compte d'immobilisation")
-    compte_amort_id: UUID = Field(description="Compte d'amortissement")
-    date_acquisition: date = Field(description="Date d'acquisition")
+    compte_immo_id: UUID = Field(..., description="Compte d'immobilisation")
+    compte_amort_id: UUID = Field(..., description="Compte d'amortissement")
+    date_acquisition: date = Field(..., description="Date d'acquisition")
     valeur: int = Field(gt=0, description="Valeur d'acquisition en FCFA")
     duree_mois: int = Field(gt=0, description="Durée d'amortissement en mois")
     methode: Literal["lineaire", "degressif"] = "lineaire"
@@ -383,7 +383,7 @@ class AssetUpdate(Schema):
 class BudgetCreate(Schema):
     """Création d'un budget."""
     nom: str = Field(max_length=200, description="Nom du budget")
-    fiscal_year_id: UUID = Field(description="Exercice fiscal")
+    fiscal_year_id: UUID = Field(..., description="Exercice fiscal")
     statut: Literal["brouillon", "valide"] = "brouillon"
 
 
@@ -407,7 +407,7 @@ class BudgetUpdate(Schema):
 class ExchangeRateCreate(Schema):
     """Création d'un taux de change."""
     devise: str = Field(max_length=3, description="Devise")
-    date: date = Field(description="Date du taux")
+    date: date = Field(..., description="Date du taux")
     taux: float = Field(gt=0, description="Taux de change")
     source: str | None = Field(None, max_length=50, description="Source du taux")
 
