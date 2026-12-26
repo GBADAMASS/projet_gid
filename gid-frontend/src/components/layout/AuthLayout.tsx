@@ -34,9 +34,9 @@ export function AuthLayout({ children, headline = 'Vos achats par versements, su
           </div>
         </div>
         {/* Bandeau oblique aux couleurs de la marque, comme sur le portail. */}
-        <div className="absolute inset-y-0 right-0 hidden w-[44%] bg-brand [clip-path:polygon(9%_0,100%_0,100%_100%,0_100%)] lg:block">
-          <div className="absolute inset-y-0 left-[5%] w-2 bg-accent [clip-path:polygon(60%_0,100%_0,40%_100%,0_100%)]" />
-          <div className="absolute inset-y-0 left-[7%] w-2 bg-signal [clip-path:polygon(60%_0,100%_0,40%_100%,0_100%)]" />
+        <div className="absolute inset-y-0 right-0 hidden w-[44%] bg-brand [clip-path:polygon(9%_0,100%_0,100%_100%,0_100%)] lg:block overflow-hidden">
+          <div className="absolute inset-y-0 left-[5%] w-2 bg-accent [clip-path:polygon(60%_0,100%_0,40%_100%,0_100%)] animate-pulse" />
+          <div className="absolute inset-y-0 left-[7%] w-2 bg-signal [clip-path:polygon(60%_0,100%_0,40%_100%,0_100%)] animate-pulse" style={{animationDelay: '0.5s'}} />
           <div className="flex h-full items-center justify-end gap-3 pr-8">
             <span className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-xs font-semibold text-brand shadow-sm">
               <ShieldCheck size={15} className="text-signal" />Portail clients et équipes
@@ -56,9 +56,9 @@ export function AuthLayout({ children, headline = 'Vos achats par versements, su
         <svg className="pointer-events-none absolute inset-x-0 bottom-0 h-24 w-full" viewBox="0 0 1440 96" preserveAspectRatio="none" aria-hidden>
           <defs>
             <linearGradient id="lineGradient" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" style={{stopColor: '#F5B700', stopOpacity: '0'}} />
+              <stop offset="0%" style={{stopColor: '#F5B700', stopOpacity: '0.5'}} />
               <stop offset="50%" style={{stopColor: '#F5B700', stopOpacity: '1'}} />
-              <stop offset="100%" style={{stopColor: '#F5B700', stopOpacity: '0'}} />
+              <stop offset="100%" style={{stopColor: '#F5B700', stopOpacity: '0.5'}} />
             </linearGradient>
             <filter id="lineGlow">
               <feGaussianBlur stdDeviation="3" result="blur" />
@@ -68,8 +68,8 @@ export function AuthLayout({ children, headline = 'Vos achats par versements, su
           <path d="M0 70 C 360 40, 900 40, 1440 18" className="stroke-accent" strokeWidth="4" fill="none" stroke-dasharray="1440" stroke-dashoffset="1440" filter="url(#lineGlow)">
             <animate attributeName="stroke-dashoffset" from="1440" to="0" dur="2s" fill="freeze" calcMode="spline" keySplines="0.4 0 0.2 1" keyTimes="0;1" />
           </path>
-          <path d="M0 70 C 360 40, 900 40, 1440 18" strokeWidth="6" fill="none" stroke="url(#lineGradient)" stroke-dasharray="10 1430" opacity="1">
-            <animate attributeName="stroke-dashoffset" from="0" to="-1440" dur="2s" repeatCount="indefinite" />
+          <path d="M0 70 C 360 40, 900 40, 1440 18" strokeWidth="8" fill="none" stroke="url(#lineGradient)" stroke-dasharray="15 1425" opacity="1">
+            <animate attributeName="stroke-dashoffset" from="0" to="-1440" dur="1.5s" repeatCount="indefinite" />
           </path>
           <path d="M0 96 L0 84 C 360 56, 900 56, 1440 34 L1440 96 Z" className="fill-brand" />
         </svg>

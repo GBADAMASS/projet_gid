@@ -155,4 +155,13 @@
   .animate-slide-diagonal {
     animation: slideDiagonal 8s ease-in-out infinite;
   }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 0.6; }
+    50% { opacity: 1; }
+  }
+
+  .animate-pulse {
+    animation: pulse 2s ease-in-out infinite;
+  }
 }
