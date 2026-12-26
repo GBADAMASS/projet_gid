@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, Smartphone, Bell, Globe, Package, CreditCard, Zap } from 'lucide-react';
+import { ArrowRight, Smartphone, Package, CreditCard, Zap } from 'lucide-react';
 import { Flag } from '@/components/ui';
 import { Logo } from '@/components/layout/Logo';
 
@@ -15,18 +15,6 @@ export default function SplashPage() {
       <header className="relative px-6 py-6 sm:px-10">
         <div className="flex items-center justify-between">
           <Logo inverted />
-          <nav className="hidden md:flex items-center gap-8 text-sm">
-            <a href="#" className="text-white/60 hover:text-white transition-colors">Nos Services</a>
-            <a href="#" className="text-white/60 hover:text-white transition-colors">Aide</a>
-            <a href="#" className="text-white/60 hover:text-white transition-colors">Contact</a>
-          </nav>
-          <div className="flex items-center gap-4">
-            <Bell size={20} className="text-white/60 hover:text-white transition-colors cursor-pointer" />
-            <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 border border-white/20 hover:bg-white/20 transition-all cursor-pointer">
-              <Globe size={18} className="text-accent" />
-              <span className="text-sm font-medium">FR</span>
-            </div>
-          </div>
         </div>
       </header>
 
