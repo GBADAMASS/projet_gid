@@ -21,22 +21,22 @@ export default function CountryPage() {
           const active = c.code === country;
           return (
             <button key={c.code} role="radio" aria-checked={active} onClick={() => setCountry(c.code)}
-              className={cn('flex w-full items-center gap-4 rounded-card border bg-white p-4 text-left transition-all duration-300',
-                active ? 'border-action ring-2 ring-action/15 scale-[1.02] shadow-lg' : 'border-line hover:border-line-strong hover:scale-[1.01] hover:shadow-md',
+              className={cn('flex w-full items-center gap-4 rounded-card border bg-white p-4 text-left transition-all duration-500 ease-out',
+                active ? 'border-action ring-4 ring-action/20 scale-[1.05] shadow-xl bg-gradient-to-r from-white to-action/5' : 'border-line hover:border-action/50 hover:scale-[1.03] hover:shadow-lg hover:bg-gradient-to-r hover:from-white hover:to-action/5',
                 'animate-fade-slide-up')}
-              style={{animationDelay: `${0.4 + idx * 0.1}s`}}>
-              <Flag code={c.code} className="h-7 w-10" />
+              style={{animationDelay: `${0.4 + idx * 0.15}s`}}>
+              <Flag code={c.code} className="h-7 w-10 transition-transform duration-300" style={{transform: active ? 'scale(1.15)' : 'scale(1)'}} />
               <div className="flex-1">
-                <p className="font-semibold">{c.name}</p>
+                <p className="font-semibold transition-colors duration-300" style={{color: active ? 'var(--color-action)' : 'inherit'}}>{c.name}</p>
                 <p className="text-xs text-ink-subtle">{c.capital} · {c.dialCode} · {c.currency}</p>
               </div>
-              {active ? <CheckCircle2 className="text-action animate-pulse" size={22} /> : <Circle className="text-line-strong" size={22} />}
+              {active ? <CheckCircle2 className="text-action animate-pulse" size={24} /> : <Circle className="text-line-strong" size={24} />}
             </button>
           );
         })}
       </div>
-      <Button size="lg" block className="mt-6 animate-fade-slide-up" style={{animationDelay: '0.8s'}} onClick={() => nav('/inscription')}>Continuer</Button>
-      <p className="mt-4 text-center text-xs text-ink-subtle animate-fade-in" style={{animationDelay: '0.9s'}}>Vous pourrez changer de pays plus tard dans votre profil.</p>
+      <Button size="lg" block className="mt-6 animate-fade-slide-up transition-all duration-300 hover:scale-105 hover:shadow-lg" style={{animationDelay: '0.9s'}} onClick={() => nav('/inscription')}>Continuer</Button>
+      <p className="mt-4 text-center text-xs text-ink-subtle animate-fade-in hover:text-ink-muted transition-colors duration-300" style={{animationDelay: '1s'}}>Vous pourrez changer de pays plus tard dans votre profil.</p>
     </AuthLayout>
   );
 }
