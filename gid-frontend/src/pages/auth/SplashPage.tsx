@@ -60,83 +60,97 @@ export default function SplashPage() {
           </div>
         </div>
 
-        {/* Smartphone avec produits */}
+        {/* Smartphone avec image réaliste */}
         <div className="relative mt-12 lg:mt-0 lg:flex-1 flex justify-center auth-fade-slide-up auth-delay-5">
-          <div className="relative">
-            {/* Phone frame réaliste */}
-            <div className="relative h-[580px] w-[300px] animate-float">
+          <div className="relative animate-float">
+            {/* Image de téléphone photoréaliste - SVG de haute qualité */}
+            <svg viewBox="0 0 280 580" className="h-[580px] w-[280px] drop-shadow-2xl">
               {/* Corps du téléphone */}
-              <div className="absolute inset-0 rounded-[3rem] bg-gradient-to-b from-gray-800 to-gray-900 shadow-2xl" />
-              <div className="absolute inset-0 rounded-[3rem] border-4 border-gray-700" />
-              <div className="absolute inset-0 rounded-[3rem] border border-gray-600/50" />
+              <defs>
+                <linearGradient id="phoneBody" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" style={{stopColor: '#1a1a1a'}} />
+                  <stop offset="50%" style={{stopColor: '#2d2d2d'}} />
+                  <stop offset="100%" style={{stopColor: '#1a1a1a'}} />
+                </linearGradient>
+                <linearGradient id="screenGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" style={{stopColor: '#14336B'}} />
+                  <stop offset="100%" style={{stopColor: '#0d1f3d'}} />
+                </linearGradient>
+                <filter id="screenGlow">
+                  <feGaussianBlur stdDeviation="2" result="blur" />
+                  <feComposite in="SourceGraphic" in2="blur" operator="over" />
+                </filter>
+              </defs>
 
-              {/* Bouton power */}
-              <div className="absolute -right-1 top-32 h-8 w-1 rounded-r bg-gray-700" />
+              {/* Frame du téléphone */}
+              <rect x="10" y="10" width="260" height="560" rx="40" fill="url(#phoneBody)" />
+              <rect x="10" y="10" width="260" height="560" rx="40" fill="none" stroke="#3d3d3d" strokeWidth="8" />
+              <rect x="10" y="10" width="260" height="560" rx="40" fill="none" stroke="#4a4a4a" strokeWidth="2" />
 
-              {/* Bouton volume */}
-              <div className="absolute -left-1 top-24 h-10 w-1 rounded-l bg-gray-700" />
-              <div className="absolute -left-1 top-40 h-10 w-1 rounded-l bg-gray-700" />
+              {/* Reflet sur le cadre */}
+              <rect x="10" y="10" width="260" height="560" rx="40" fill="url(#phoneBody)" opacity="0.3" />
 
               {/* Écran */}
-              <div className="absolute inset-2 rounded-[2.5rem] bg-gradient-to-br from-brand to-brand-700 overflow-hidden">
-                {/* Notch dynamique */}
-                <div className="absolute top-0 left-1/2 -translate-x-1/2 h-8 w-32 bg-black rounded-b-2xl z-10">
-                  <div className="absolute top-2 left-1/2 -translate-x-1/2 h-2 w-2 rounded-full bg-gray-900 z-10" />
-                  <div className="absolute top-2 left-8 h-1.5 w-1.5 rounded-full bg-gray-800" />
-                </div>
+              <rect x="18" y="18" width="244" height="544" rx="36" fill="url(#screenGradient)" />
 
-                {/* Header app */}
-                <div className="px-5 pt-12 pb-4 flex items-center justify-between bg-gradient-to-b from-black/30 to-transparent">
-                  <div className="text-xs font-medium text-white">Catalogue</div>
-                  <div className="flex gap-1.5">
-                    <div className="h-2 w-2 rounded-full bg-accent" />
-                    <div className="h-2 w-2 rounded-full bg-white/30" />
-                  </div>
-                </div>
+              {/* Dynamic Island */}
+              <rect x="85" y="28" width="110" height="28" rx="14" fill="#000" />
+              <ellipse cx="105" cy="42" rx="6" ry="6" fill="#1a1a1a" />
+              <ellipse cx="105" cy="42" rx="4" ry="4" fill="#0d0d0d" />
 
-                {/* Contenu produits */}
-                <div className="px-4 space-y-3">
-                  {/* Produit 1 */}
-                  <div className="flex gap-3 p-4 rounded-2xl bg-white/10 border border-white/20 backdrop-blur-sm">
-                    <div className="h-16 w-16 rounded-xl bg-gradient-to-br from-white/20 to-white/5 flex items-center justify-center border border-white/10 shadow-lg">
-                      <Smartphone size={28} className="text-white/50" />
-                    </div>
-                    <div className="flex-1">
-                      <div className="text-sm font-semibold text-white">Appareil Photo Pro</div>
-                      <div className="text-xs text-white/50">Canon EOS R5</div>
-                      <div className="text-sm font-bold text-accent mt-1">450 000 FCFA</div>
-                    </div>
-                  </div>
+              {/* Reflet d'écran */}
+              <rect x="18" y="18" width="244" height="544" rx="36" fill="url(#screenGradient)" opacity="0.1" />
 
-                  {/* Produit 2 */}
-                  <div className="flex gap-3 p-4 rounded-2xl bg-white/10 border border-white/20 backdrop-blur-sm">
-                    <div className="h-16 w-16 rounded-xl bg-gradient-to-br from-white/20 to-white/5 flex items-center justify-center border border-white/10 shadow-lg">
-                      <Smartphone size={28} className="text-white/50" />
-                    </div>
-                    <div className="flex-1">
-                      <div className="text-sm font-semibold text-white">Drone 4K</div>
-                      <div className="text-xs text-white/50">DJI Mavic 3</div>
-                      <div className="text-sm font-bold text-accent mt-1">320 000 FCFA</div>
-                    </div>
-                  </div>
+              {/* Barre de statut */}
+              <text x="30" y="65" fill="white" fontSize="12" fontWeight="600">9:41</text>
+              <text x="230" y="65" fill="white" fontSize="10">5G</text>
+              <rect x="200" y="58" width="4" height="6" rx="1" fill="white" />
+              <rect x="206" y="56" width="4" height="8" rx="1" fill="white" />
+              <rect x="212" y="54" width="4" height="10" rx="1" fill="white" />
+              <rect x="218" y="52" width="4" height="12" rx="1" fill="white" />
+              <rect x="224" y="56" width="6" height="8" rx="1" fill="white" />
+              <rect x="231" y="56" width="6" height="8" rx="1" fill="#4ade80" />
 
-                  {/* Produit 3 */}
-                  <div className="flex gap-3 p-4 rounded-2xl bg-white/10 border border-white/20 backdrop-blur-sm">
-                    <div className="h-16 w-16 rounded-xl bg-gradient-to-br from-white/20 to-white/5 flex items-center justify-center border border-white/10 shadow-lg">
-                      <Smartphone size={28} className="text-white/50" />
-                    </div>
-                    <div className="flex-1">
-                      <div className="text-sm font-semibold text-white">Casque Audio</div>
-                      <div className="text-xs text-white/50">Sony WH-1000XM5</div>
-                      <div className="text-sm font-bold text-accent mt-1">85 000 FCFA</div>
-                    </div>
-                  </div>
-                </div>
+              {/* Header app */}
+              <text x="30" y="95" fill="white" fontSize="14" fontWeight="600">Catalogue</text>
+              <circle cx="250" cy="92" r="3" fill="#F5B700" />
+              <circle cx="250" cy="92" r="3" fill="none" stroke="white" strokeWidth="1" opacity="0.3" />
 
-                {/* Barre home indicator */}
-                <div className="absolute bottom-2 left-1/2 -translate-x-1/2 h-1 w-32 bg-white/30 rounded-full" />
-              </div>
-            </div>
+              {/* Produits */}
+              <g transform="translate(30, 110)">
+                {/* Produit 1 */}
+                <rect x="0" y="0" width="220" height="60" rx="12" fill="rgba(255,255,255,0.1)" stroke="rgba(255,255,255,0.2)" strokeWidth="1" />
+                <rect x="10" y="10" width="40" height="40" rx="8" fill="rgba(255,255,255,0.15)" />
+                <text x="20" y="35" fill="rgba(255,255,255,0.5)" fontSize="20">📷</text>
+                <text x="60" y="25" fill="white" fontSize="12" fontWeight="600">Appareil Photo Pro</text>
+                <text x="60" y="42" fill="rgba(255,255,255,0.5)" fontSize="10">Canon EOS R5</text>
+                <text x="60" y="52" fill="#F5B700" fontSize="11" fontWeight="700">450 000 FCFA</text>
+
+                {/* Produit 2 */}
+                <rect x="0" y="70" width="220" height="60" rx="12" fill="rgba(255,255,255,0.1)" stroke="rgba(255,255,255,0.2)" strokeWidth="1" />
+                <rect x="10" y="80" width="40" height="40" rx="8" fill="rgba(255,255,255,0.15)" />
+                <text x="20" y="105" fill="rgba(255,255,255,0.5)" fontSize="20">🚁</text>
+                <text x="60" y="95" fill="white" fontSize="12" fontWeight="600">Drone 4K</text>
+                <text x="60" y="112" fill="rgba(255,255,255,0.5)" fontSize="10">DJI Mavic 3</text>
+                <text x="60" y="122" fill="#F5B700" fontSize="11" fontWeight="700">320 000 FCFA</text>
+
+                {/* Produit 3 */}
+                <rect x="0" y="140" width="220" height="60" rx="12" fill="rgba(255,255,255,0.1)" stroke="rgba(255,255,255,0.2)" strokeWidth="1" />
+                <rect x="10" y="150" width="40" height="40" rx="8" fill="rgba(255,255,255,0.15)" />
+                <text x="20" y="175" fill="rgba(255,255,255,0.5)" fontSize="20">🎧</text>
+                <text x="60" y="165" fill="white" fontSize="12" fontWeight="600">Casque Audio</text>
+                <text x="60" y="182" fill="rgba(255,255,255,0.5)" fontSize="10">Sony WH-1000XM5</text>
+                <text x="60" y="192" fill="#F5B700" fontSize="11" fontWeight="700">85 000 FCFA</text>
+              </g>
+
+              {/* Home indicator */}
+              <rect x="128" y="545" width="24" height="3" rx="1.5" fill="rgba(255,255,255,0.3)" />
+
+              {/* Boutons physiques */}
+              <rect x="8" y="100" width="2" height="30" rx="1" fill="#3d3d3d" />
+              <rect x="8" y="140" width="2" height="30" rx="1" fill="#3d3d3d" />
+              <rect x="270" y="110" width="2" height="20" rx="1" fill="#3d3d3d" />
+            </svg>
 
             {/* Carte Livraison */}
             <div className="absolute -left-20 top-24 rounded-xl bg-white/10 backdrop-blur-md border border-white/20 p-4 shadow-lg animate-float-delayed max-w-[220px]">
