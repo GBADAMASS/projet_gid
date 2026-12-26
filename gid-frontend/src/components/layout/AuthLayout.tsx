@@ -52,7 +52,7 @@ export function AuthLayout({ children, headline = 'Vos achats par versements, su
         {/* Photo de fond facultative, puis voile sombre pour la lisibilité. */}
         <div className="absolute inset-0 bg-[url('/login-hero.jpg')] bg-cover bg-center" aria-hidden />
         <div className="absolute inset-0 bg-gradient-to-r from-ink/90 via-brand/80 to-brand/50" aria-hidden />
-        <div className="pointer-events-none absolute -left-24 top-10 h-96 w-96 rounded-full border-[40px] border-white/5" aria-hidden />
+        <div className="pointer-events-none absolute -left-24 top-10 h-96 w-96 rounded-full border-[40px] border-white/5 animate-float" aria-hidden />
         <svg className="pointer-events-none absolute inset-x-0 bottom-0 h-24 w-full" viewBox="0 0 1440 96" preserveAspectRatio="none" aria-hidden>
           <defs>
             <linearGradient id="lineGradient" x1="0%" y1="0%" x2="100%" y2="0%">
