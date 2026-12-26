@@ -54,7 +54,9 @@ export function AuthLayout({ children, headline = 'Vos achats par versements, su
         <div className="absolute inset-0 bg-gradient-to-r from-ink/90 via-brand/80 to-brand/50" aria-hidden />
         <div className="pointer-events-none absolute -left-24 top-10 h-96 w-96 rounded-full border-[40px] border-white/5" aria-hidden />
         <svg className="pointer-events-none absolute inset-x-0 bottom-0 h-24 w-full" viewBox="0 0 1440 96" preserveAspectRatio="none" aria-hidden>
-          <path d="M0 70 C 360 40, 900 40, 1440 18" className="stroke-accent" strokeWidth="4" fill="none" />
+          <path d="M0 70 C 360 40, 900 40, 1440 18" className="stroke-accent" strokeWidth="4" fill="none" stroke-dasharray="1440" stroke-dashoffset="1440">
+            <animate attributeName="stroke-dashoffset" from="1440" to="0" dur="2s" fill="freeze" calcMode="spline" keySplines="0.4 0 0.2 1" keyTimes="0;1" />
+          </path>
           <path d="M0 96 L0 84 C 360 56, 900 56, 1440 34 L1440 96 Z" className="fill-brand" />
         </svg>
 
