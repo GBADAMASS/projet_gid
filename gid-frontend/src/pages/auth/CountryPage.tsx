@@ -25,9 +25,9 @@ export default function CountryPage() {
                 active ? 'border-action ring-4 ring-action/20 scale-[1.05] shadow-xl bg-gradient-to-r from-white to-action/5' : 'border-line hover:border-action/50 hover:scale-[1.03] hover:shadow-lg hover:bg-gradient-to-r hover:from-white hover:to-action/5',
                 'animate-fade-slide-up')}
               style={{animationDelay: `${0.4 + idx * 0.15}s`}}>
-              <Flag code={c.code} className="h-7 w-10 transition-transform duration-300" style={{transform: active ? 'scale(1.15)' : 'scale(1)'}} />
+              <Flag code={c.code} className={cn('h-7 w-10', active ? 'animate-flag-pulse' : '')} />
               <div className="flex-1">
-                <p className="font-semibold transition-colors duration-300" style={{color: active ? 'var(--color-action)' : 'inherit'}}>{c.name}</p>
+                <p className={cn('font-semibold transition-colors duration-300', active ? 'text-action' : '')}>{c.name}</p>
                 <p className="text-xs text-ink-subtle">{c.capital} · {c.dialCode} · {c.currency}</p>
               </div>
               {active ? <CheckCircle2 className="text-action animate-pulse" size={24} /> : <Circle className="text-line-strong" size={24} />}
