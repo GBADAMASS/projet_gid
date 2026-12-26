@@ -209,4 +209,13 @@
   .animate-flag-wave {
     animation: flagWave 2s ease-in-out infinite;
   }
+
+  @keyframes flagBlink {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(1.1); }
+  }
+
+  .animate-flag-blink {
+    animation: flagBlink 0.8s ease-in-out infinite;
+  }
 }
