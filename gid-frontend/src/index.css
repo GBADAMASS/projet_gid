@@ -199,15 +199,21 @@
   }
 
   @keyframes flagWave {
-    0% { transform: perspective(500px) rotateY(0deg) rotateX(0deg); }
-    25% { transform: perspective(500px) rotateY(5deg) rotateX(2deg); }
-    50% { transform: perspective(500px) rotateY(0deg) rotateX(0deg); }
-    75% { transform: perspective(500px) rotateY(-5deg) rotateX(-2deg); }
-    100% { transform: perspective(500px) rotateY(0deg) rotateX(0deg); }
+    0% { transform: skewX(0deg) skewY(0deg) rotate(0deg); }
+    10% { transform: skewX(3deg) skewY(1deg) rotate(1deg); }
+    20% { transform: skewX(0deg) skewY(0deg) rotate(0deg); }
+    30% { transform: skewX(-3deg) skewY(-1deg) rotate(-1deg); }
+    40% { transform: skewX(0deg) skewY(0deg) rotate(0deg); }
+    50% { transform: skewX(2deg) skewY(1deg) rotate(0.5deg); }
+    60% { transform: skewX(0deg) skewY(0deg) rotate(0deg); }
+    70% { transform: skewX(-2deg) skewY(-1deg) rotate(-0.5deg); }
+    80% { transform: skewX(0deg) skewY(0deg) rotate(0deg); }
+    90% { transform: skewX(1deg) skewY(0.5deg) rotate(0.3deg); }
+    100% { transform: skewX(0deg) skewY(0deg) rotate(0deg); }
   }
 
   .animate-flag-wave {
-    animation: flagWave 6s ease-in-out infinite;
+    animation: flagWave 8s ease-in-out infinite;
   }
 
   @keyframes flagBlink {
