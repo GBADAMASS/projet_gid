@@ -197,4 +197,16 @@
   .animate-flag-pulse {
     animation: flagPulse 1.5s ease-in-out infinite;
   }
+
+  @keyframes flagWave {
+    0% { transform: rotate(-5deg) scaleX(1); }
+    25% { transform: rotate(5deg) scaleX(1.05); }
+    50% { transform: rotate(-3deg) scaleX(1); }
+    75% { transform: rotate(3deg) scaleX(1.05); }
+    100% { transform: rotate(-5deg) scaleX(1); }
+  }
+
+  .animate-flag-wave {
+    animation: flagWave 2s ease-in-out infinite;
+  }
 }
