@@ -199,15 +199,15 @@
   }
 
   @keyframes flagWave {
-    0% { transform: translateX(0) rotate(0deg); }
-    25% { transform: translateX(2px) rotate(1deg); }
-    50% { transform: translateX(0) rotate(0deg); }
-    75% { transform: translateX(-2px) rotate(-1deg); }
-    100% { transform: translateX(0) rotate(0deg); }
+    0% { transform: perspective(500px) rotateY(0deg) rotateX(0deg); }
+    25% { transform: perspective(500px) rotateY(5deg) rotateX(2deg); }
+    50% { transform: perspective(500px) rotateY(0deg) rotateX(0deg); }
+    75% { transform: perspective(500px) rotateY(-5deg) rotateX(-2deg); }
+    100% { transform: perspective(500px) rotateY(0deg) rotateX(0deg); }
   }
 
   .animate-flag-wave {
-    animation: flagWave 5s ease-in-out infinite;
+    animation: flagWave 6s ease-in-out infinite;
   }
 
   @keyframes flagBlink {
