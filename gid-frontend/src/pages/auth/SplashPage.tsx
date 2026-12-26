@@ -63,67 +63,78 @@ export default function SplashPage() {
         {/* Smartphone avec produits */}
         <div className="relative mt-12 lg:mt-0 lg:flex-1 flex justify-center auth-fade-slide-up auth-delay-5">
           <div className="relative">
-            {/* Phone mockup plus réaliste */}
-            <div className="relative h-[550px] w-[300px] rounded-[2.5rem] border-4 border-white/30 bg-gradient-to-b from-white/15 to-white/5 backdrop-blur-xl shadow-2xl overflow-hidden animate-float">
-              {/* Phone notch réaliste */}
-              <div className="absolute top-0 left-1/2 -translate-x-1/2 h-8 w-32 bg-black/50 rounded-b-2xl z-10" />
-              <div className="absolute top-2 left-1/2 -translate-x-1/2 h-2 w-2 rounded-full bg-black/70 z-10" />
+            {/* Phone frame réaliste */}
+            <div className="relative h-[580px] w-[300px] animate-float">
+              {/* Corps du téléphone */}
+              <div className="absolute inset-0 rounded-[3rem] bg-gradient-to-b from-gray-800 to-gray-900 shadow-2xl" />
+              <div className="absolute inset-0 rounded-[3rem] border-4 border-gray-700" />
+              <div className="absolute inset-0 rounded-[3rem] border border-gray-600/50" />
 
-              {/* Phone frame */}
-              <div className="absolute inset-0 rounded-[2.5rem] border-2 border-white/10 pointer-events-none" />
+              {/* Bouton power */}
+              <div className="absolute -right-1 top-32 h-8 w-1 rounded-r bg-gray-700" />
 
-              {/* Phone header */}
-              <div className="px-5 pt-12 pb-4 flex items-center justify-between bg-gradient-to-b from-black/20 to-transparent">
-                <div className="text-xs font-medium">Catalogue</div>
-                <div className="flex gap-1">
-                  <div className="h-2 w-2 rounded-full bg-accent" />
-                  <div className="h-2 w-2 rounded-full bg-white/30" />
-                </div>
-              </div>
+              {/* Bouton volume */}
+              <div className="absolute -left-1 top-24 h-10 w-1 rounded-l bg-gray-700" />
+              <div className="absolute -left-1 top-40 h-10 w-1 rounded-l bg-gray-700" />
 
-              {/* Phone content - produits */}
-              <div className="px-4 space-y-3">
-                {/* Produit 1 - Caméra */}
-                <div className="flex gap-3 p-4 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 transition-colors">
-                  <div className="h-16 w-16 rounded-xl bg-gradient-to-br from-white/20 to-white/5 flex items-center justify-center border border-white/10">
-                    <Smartphone size={28} className="text-white/40" />
-                  </div>
-                  <div className="flex-1">
-                    <div className="text-sm font-semibold">Appareil Photo Pro</div>
-                    <div className="text-xs text-white/50">Canon EOS R5</div>
-                    <div className="text-sm font-bold text-accent mt-1">450 000 FCFA</div>
-                  </div>
+              {/* Écran */}
+              <div className="absolute inset-2 rounded-[2.5rem] bg-gradient-to-br from-brand to-brand-700 overflow-hidden">
+                {/* Notch dynamique */}
+                <div className="absolute top-0 left-1/2 -translate-x-1/2 h-8 w-32 bg-black rounded-b-2xl z-10">
+                  <div className="absolute top-2 left-1/2 -translate-x-1/2 h-2 w-2 rounded-full bg-gray-900 z-10" />
+                  <div className="absolute top-2 left-8 h-1.5 w-1.5 rounded-full bg-gray-800" />
                 </div>
 
-                {/* Produit 2 - Drone */}
-                <div className="flex gap-3 p-4 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 transition-colors">
-                  <div className="h-16 w-16 rounded-xl bg-gradient-to-br from-white/20 to-white/5 flex items-center justify-center border border-white/10">
-                    <Smartphone size={28} className="text-white/40" />
-                  </div>
-                  <div className="flex-1">
-                    <div className="text-sm font-semibold">Drone 4K</div>
-                    <div className="text-xs text-white/50">DJI Mavic 3</div>
-                    <div className="text-sm font-bold text-accent mt-1">320 000 FCFA</div>
+                {/* Header app */}
+                <div className="px-5 pt-12 pb-4 flex items-center justify-between bg-gradient-to-b from-black/30 to-transparent">
+                  <div className="text-xs font-medium text-white">Catalogue</div>
+                  <div className="flex gap-1.5">
+                    <div className="h-2 w-2 rounded-full bg-accent" />
+                    <div className="h-2 w-2 rounded-full bg-white/30" />
                   </div>
                 </div>
 
-                {/* Produit 3 - Casque */}
-                <div className="flex gap-3 p-4 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 transition-colors">
-                  <div className="h-16 w-16 rounded-xl bg-gradient-to-br from-white/20 to-white/5 flex items-center justify-center border border-white/10">
-                    <Smartphone size={28} className="text-white/40" />
+                {/* Contenu produits */}
+                <div className="px-4 space-y-3">
+                  {/* Produit 1 */}
+                  <div className="flex gap-3 p-4 rounded-2xl bg-white/10 border border-white/20 backdrop-blur-sm">
+                    <div className="h-16 w-16 rounded-xl bg-gradient-to-br from-white/20 to-white/5 flex items-center justify-center border border-white/10 shadow-lg">
+                      <Smartphone size={28} className="text-white/50" />
+                    </div>
+                    <div className="flex-1">
+                      <div className="text-sm font-semibold text-white">Appareil Photo Pro</div>
+                      <div className="text-xs text-white/50">Canon EOS R5</div>
+                      <div className="text-sm font-bold text-accent mt-1">450 000 FCFA</div>
+                    </div>
                   </div>
-                  <div className="flex-1">
-                    <div className="text-sm font-semibold">Casque Audio</div>
-                    <div className="text-xs text-white/50">Sony WH-1000XM5</div>
-                    <div className="text-sm font-bold text-accent mt-1">85 000 FCFA</div>
+
+                  {/* Produit 2 */}
+                  <div className="flex gap-3 p-4 rounded-2xl bg-white/10 border border-white/20 backdrop-blur-sm">
+                    <div className="h-16 w-16 rounded-xl bg-gradient-to-br from-white/20 to-white/5 flex items-center justify-center border border-white/10 shadow-lg">
+                      <Smartphone size={28} className="text-white/50" />
+                    </div>
+                    <div className="flex-1">
+                      <div className="text-sm font-semibold text-white">Drone 4K</div>
+                      <div className="text-xs text-white/50">DJI Mavic 3</div>
+                      <div className="text-sm font-bold text-accent mt-1">320 000 FCFA</div>
+                    </div>
+                  </div>
+
+                  {/* Produit 3 */}
+                  <div className="flex gap-3 p-4 rounded-2xl bg-white/10 border border-white/20 backdrop-blur-sm">
+                    <div className="h-16 w-16 rounded-xl bg-gradient-to-br from-white/20 to-white/5 flex items-center justify-center border border-white/10 shadow-lg">
+                      <Smartphone size={28} className="text-white/50" />
+                    </div>
+                    <div className="flex-1">
+                      <div className="text-sm font-semibold text-white">Casque Audio</div>
+                      <div className="text-xs text-white/50">Sony WH-1000XM5</div>
+                      <div className="text-sm font-bold text-accent mt-1">85 000 FCFA</div>
+                    </div>
                   </div>
                 </div>
-              </div>
 
-              {/* Phone bottom bar */}
-              <div className="absolute bottom-0 left-0 right-0 h-6 bg-black/30 backdrop-blur flex justify-center items-center gap-2">
-                <div className="h-1 w-1 rounded-full bg-white/50" />
-                <div className="h-1 w-1 rounded-full bg-white/30" />
+                {/* Barre home indicator */}
+                <div className="absolute bottom-2 left-1/2 -translate-x-1/2 h-1 w-32 bg-white/30 rounded-full" />
               </div>
             </div>
 
