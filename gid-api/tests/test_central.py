@@ -63,7 +63,7 @@ async def test_central_schema_has_no_operational_table():
     """La base centrale ne contient que de la configuration : toute nouvelle table doit être revue ici."""
     allowed = {"currency", "country", "company", "module_activation", "article_type", "article_field",
                "payment_plan", "threshold", "document_template", "validation_circuit", "config_version",
-               "country_kpi", "audit_log", "error_event"}
+               "country_kpi", "audit_log", "error_event", "anchor_registry"}
     forbidden_columns = {"client_id", "customer_id", "sale_id", "payment_id", "installment_id", "stock_quant_id",
                          "employee_id", "phone", "national_id"}
     assert set(CentralBase.metadata.tables) <= allowed, set(CentralBase.metadata.tables) - allowed

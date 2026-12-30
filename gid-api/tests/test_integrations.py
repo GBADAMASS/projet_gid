@@ -48,6 +48,33 @@ async def _subscription(client, headers, event: str, url: str) -> tuple[str, str
     return r.json()["subscription"]["id"], r.json()["secret"]
 
 
+async def test_webhook_subscription_lifecycle(client, headers):
+    """Gestion des abonnements : désactivation, suppression douce, événement de test."""
+    h = await headers("admin_ne")
+    sub_id, _ = await _subscription(client, headers, "client.created", "https://recepteur.test/hook2")
+
+    # Désactivation : plus aucune livraison pour cet abonnement
+    r = await client.patch(f"{API}/integrations/webhooks/{sub_id}", headers=h, json={"active": False})
+    assert r.status_code == 200 and r.json()["active"] is False, r.text
+
+    # Événement de test : accepté même désactivé (l'abonnement existe)
+    r = await client.post(f"{API}/integrations/webhooks/{sub_id}/test", headers=h)
+    assert r.status_code == 202 and r.json()["event"] == "test.ping", r.text
+
+    # Suppression : désactivation douce motivée, l'historique est conservé
+    r = await client.request("DELETE", f"{API}/integrations/webhooks/{sub_id}", headers=h,
+                             json={"reason": "Abonnement inutilisé"})
+    assert r.status_code == 204, r.text
+    r = await client.get(f"{API}/integrations/webhooks", headers=h)
+    sub = next(s for s in r.json() if s["id"] == sub_id)
+    assert sub["active"] is False
+
+    # Droits : un rôle sans droit webhooks est refusé
+    r = await client.patch(f"{API}/integrations/webhooks/{sub_id}", headers=await headers("client"),
+                           json={"active": True})
+    assert r.status_code == 403
+
+
 async def test_webhook_signature_is_verifiable_by_receiver(client, headers):
     _, secret = await _subscription(client, headers, "client.created", "https://recepteur.test/hook")
     received: list[httpx.Request] = []

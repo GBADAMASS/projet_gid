@@ -78,6 +78,20 @@ def verify_audit_chains() -> dict[str, Any]:
     return _run(run)
 
 
+@celery.task(name="gid.submit_anchors")
+def submit_anchors() -> dict[str, Any]:
+    """Soumet au réseau les ancres en file de chaque pays (BLK-02 : asynchrone, nouvel essai si indisponible)."""
+    from app.modules.blockchain.service import submit_pending
+
+    async def run() -> dict[str, Any]:
+        out = {}
+        for country in databases.countries():
+            async with databases.session(country) as s:
+                out[country] = await submit_pending(s, country)
+        return out
+    return _run(run)
+
+
 @celery.task(name="gid.backup_country")
 def backup_country(country: str) -> dict[str, Any]:
     from app.modules.security.backups import run_backup
@@ -96,6 +110,7 @@ def backup_all() -> None:
 
 celery.conf.beat_schedule = {
     "webhooks": {"task": "gid.deliver_webhooks", "schedule": 30.0},
+    "ancres-blockchain": {"task": "gid.submit_anchors", "schedule": 60.0},
     "notifications": {"task": "gid.dispatch_notifications", "schedule": 15.0},
     "audit-quotidien": {"task": "gid.verify_audit_chains", "schedule": crontab(hour=2, minute=0)},
     "sauvegarde-nocturne": {"task": "gid.backup_all", "schedule": crontab(hour=1, minute=30)},

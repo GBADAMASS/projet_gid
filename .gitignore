@@ -1,0 +1,17 @@
+# Fichiers locaux de travail — ne jamais commiter
+JOURNAL_SAMVICdev.md
+Historique_SAMVICdev_assistant_2.md
+GID - Extension cahier des charges et prompts 6 assistants.md
+stitch_maquettes_cran_assistant/
+
+# Ancien backend Laravel (remplacé par gid-api) et specs locales
+gid-backend/
+mon_dossier/
+gid-frontend/vite-dev.log
+
+# Environnements / dépendances
+.env
+node_modules/
+__pycache__/
+*.pyc
+.venv/
