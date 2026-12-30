@@ -93,4 +93,27 @@ export const SCREENS: ScreenDef[] = [
   { n: 69, path: '/client/rappels', title: 'Rappels & canaux', profile: 'Client', section: 'L' },
   { n: 70, path: '/agent/echeances/encaisser', title: 'Encaissement d’échéance', profile: 'Agent', section: 'L' },
   { n: 71, path: '/agent/retards', title: 'Retards de ma tournée', profile: 'Agent', section: 'L' },
+  // Module ENC (Encaissement)
+  { n: 140, path: '/agent/versements/validation', title: 'Validation des versements', profile: 'Comptabilité', section: 'ENC' },
+  { n: 141, path: '/agent/versements/qr', title: 'QR de paiement', profile: 'Agent', section: 'ENC' },
+  { n: 142, path: '/agent/versements', title: 'Liste des versements', profile: 'Comptabilité', section: 'ENC' },
+  // Module REC (Relances)
+  { n: 150, path: '/compta/regles-relance', title: 'Règles de relance', profile: 'Comptabilité', section: 'REC' },
+  { n: 151, path: '/compta/cas-retard', title: 'Cas de retard', profile: 'Comptabilité', section: 'REC' },
+  { n: 152, path: '/compta/promesses-paiement', title: 'Promesses de paiement', profile: 'Comptabilité', section: 'REC' },
+  { n: 153, path: '/compta/reclamations', title: 'Réclamations', profile: 'Comptabilité', section: 'REC' },
+  // Module CPT (Comptabilité)
+  { n: 160, path: '/compta/comptes', title: 'Comptes comptables', profile: 'Comptabilité', section: 'CPT' },
+  { n: 161, path: '/compta/journaux', title: 'Journaux comptables', profile: 'Comptabilité', section: 'CPT' },
+  { n: 162, path: '/compta/ecritures', title: 'Écritures comptables', profile: 'Comptabilité', section: 'CPT' },
+  { n: 163, path: '/compta/factures', title: 'Factures', profile: 'Comptabilité', section: 'CPT' },
+  { n: 164, path: '/compta/immobilisations', title: 'Immobilisations', profile: 'Comptabilité', section: 'CPT' },
+  { n: 165, path: '/compta/comptes-bancaires', title: 'Comptes bancaires', profile: 'Comptabilité', section: 'CPT' },
+  { n: 166, path: '/compta/rapprochements', title: 'Lettrage et rapprochement', profile: 'Comptabilité', section: 'CPT' },
+  // Module RH (Ressources humaines)
+  { n: 170, path: '/rh/employes', title: 'Employés', profile: 'Administration', section: 'RH' },
+  { n: 171, path: '/rh/conges', title: 'Demandes de congé', profile: 'Administration', section: 'RH' },
+  { n: 172, path: '/rh/unites', title: 'Unités organisationnelles', profile: 'Administration', section: 'RH' },
+  { n: 173, path: '/rh/postes', title: 'Postes', profile: 'Administration', section: 'RH' },
+  { n: 174, path: '/rh/carriere', title: 'Événements de carrière', profile: 'Administration', section: 'RH' },
 ];
