@@ -223,7 +223,104 @@ async def seed_country(s: AsyncSession, country: str, *, demo: bool) -> None:
             s.add(User(identifier=identifier, email=email, phone=None, full_name="Administrateur GID",
                        password_hash=hash_password(secret), country_code=country, agency_id=None,
                        roles=[roles["admin_central"]], scopes=[UserScope(agency_id=None)]))
+    await _seed_catalog(s, country)
+    await _seed_stock(s, country, agencies)
     await s.commit()
+
+
+async def _seed_catalog(s: AsyncSession, country: str) -> None:
+    """Données de démonstration du catalogue (CAT) : unités, familles, articles multi-types."""
+    from app.modules.catalog.models import Article, ArticleFamily, Uom
+
+    uoms = {u.code: u for u in (await s.execute(select(Uom))).scalars()}
+    for code, name, cat in [("PCE", "Pièce", "unite"), ("LOT", "Parcelle", "surface"), ("CRT", "Carton", "colis")]:
+        if code not in uoms:
+            u = Uom(code=code, name=name, category=cat)
+            s.add(u)
+            uoms[code] = u
+    await s.flush()
+
+    families = {f.code: f for f in (await s.execute(select(ArticleFamily))).scalars()}
+    for code, name, tcode, val, exit_s in [
+        ("FAM-TERRAIN", "Terrains lotis", "terrain", "standard", "libre"),
+        ("FAM-MOTO", "Motos & Tricycles", "vehicule", "fifo", "fifo"),
+        ("FAM-ELEC", "Électroménager & Téléphones", "bien_durable", "cmp", "fifo"),
+        ("FAM-COURANT", "Biens courants", "bien_courant", "cmp", "fefo"),
+    ]:
+        if code not in families:
+            f = ArticleFamily(code=code, name=name, article_type_code=tcode, valuation_method=val, exit_strategy=exit_s)
+            s.add(f)
+            families[code] = f
+    await s.flush()
+
+    articles = {a.code: a for a in (await s.execute(select(Article))).scalars()}
+    demo_articles = [
+        ("ART-TER-01", "Parcelle 300 m² — Zone résidentielle", "terrain", "FAM-TERRAIN", "LOT", 3_500_000, "aucun", True,
+         {"site": f"Site {country}", "lot": "A-12", "surface_m2": 300, "titre": "Titre foncier"}),
+        ("ART-MOTO-01", "Moto Haojue 125cc", "vehicule", "FAM-MOTO", "PCE", 680_000, "serie", True,
+         {"marque": "Haojue", "modele": "HJ125", "chassis": f"CH-{country}-001", "annee": 2026}),
+        ("ART-TV-01", "Téléviseur LED 43\" Smart", "bien_durable", "FAM-ELEC", "PCE", 195_000, "serie", True,
+         {"marque": "Samsung", "serie": f"SN-{country}-4301", "garantie_mois": 12}),
+        ("ART-SOL-01", "Kit solaire domestique 200W", "bien_durable", "FAM-ELEC", "PCE", 145_000, "lot", False,
+         {"marque": "SunKing", "garantie_mois": 24}),
+        ("ART-RIZ-01", "Sac de riz parfumé 50 kg", "bien_courant", "FAM-COURANT", "PCE", 32_000, "lot", False,
+         {"unite": "sac", "peremption": "2027-06-30"}),
+    ]
+    for code, name, tcode, fam_code, uom_code, price, track, unique_item, fields in demo_articles:
+        if code not in articles:
+            s.add(Article(
+                code=code, name=name, description=f"{name} — disponible en vente à crédit ({country})",
+                article_type_code=tcode, family_id=families[fam_code].id, sale_price=price, currency="XOF",
+                uom_stock_id=uoms[uom_code].id, uom_purchase_id=uoms[uom_code].id, uom_sale_id=uoms[uom_code].id,
+                tracking=track, unique_item=unique_item, fields=fields,
+            ))
+
+
+async def _seed_stock(s: AsyncSession, country: str, agencies: dict) -> None:
+    """Données de démonstration du stock (STK) : entrepôt principal, emplacements, fournisseur et stock initial."""
+    from datetime import date, timedelta
+    from decimal import Decimal
+    from app.modules.catalog.models import Article
+    from app.modules.stock.models import Location, StockLot, StockQuant, Supplier, Warehouse
+
+    if not agencies:
+        return
+    first_agency = next(iter(agencies.values()))
+    wh_code = f"WH-{country}-01"
+    wh = (await s.execute(select(Warehouse).where(Warehouse.code == wh_code))).scalar_one_or_none()
+    if wh is None:
+        wh = Warehouse(agency_id=first_agency.id, code=wh_code, name=f"Entrepôt principal {country}",
+                       kind="magasin", address=first_agency.city)
+        s.add(wh)
+        await s.flush()
+    locs = {l.code: l for l in (await s.execute(select(Location).where(Location.warehouse_id == wh.id))).scalars()}
+    for code, kind in [("RECEP", "reception"), ("A-01-01", "case"), ("QUAR", "quarantaine"), ("REBUT", "rebut"), ("PERTE", "perte")]:
+        if code not in locs:
+            loc = Location(warehouse_id=wh.id, code=code, kind=kind, qr_code=f"{wh_code}:{code}")
+            s.add(loc)
+            locs[code] = loc
+    await s.flush()
+
+    sup_code = f"FOUR-{country}-01"
+    if (await s.execute(select(Supplier.id).where(Supplier.code == sup_code))).first() is None:
+        s.add(Supplier(code=sup_code, name=f"Fournisseur Général {country}", avg_lead_days=7))
+
+    storage_loc = locs["A-01-01"]
+    articles = list((await s.execute(select(Article))).scalars())
+    for art in articles:
+        existing_q = (await s.execute(select(StockQuant.id).where(
+            StockQuant.article_id == art.id, StockQuant.location_id == storage_loc.id
+        ))).first()
+        if existing_q is None:
+            lot_id = None
+            if art.tracking == "lot":
+                lot = StockLot(article_id=art.id, number=f"LOT-{art.code}-01",
+                               expiry_date=date.today() + timedelta(days=180), received_on=date.today(), status="libre")
+                s.add(lot)
+                await s.flush()
+                lot_id = lot.id
+            s.add(StockQuant(article_id=art.id, lot_id=lot_id, location_id=storage_loc.id,
+                             qty_physical=Decimal("10"), qty_reserved=Decimal("0")))
 
 
 async def seed() -> None:

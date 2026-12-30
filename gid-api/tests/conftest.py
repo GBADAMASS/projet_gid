@@ -65,10 +65,14 @@ async def auth(client: AsyncClient, who: str) -> dict[str, str]:
 @pytest.fixture(scope="session")
 async def headers(client):
     """En-têtes d'authentification par profil, mis en cache pour la session de tests."""
-    cache: dict[str, dict[str, str]] = {}
+    import time
+
+    cache: dict[str, tuple[float, dict[str, str]]] = {}
 
     async def get(who: str) -> dict[str, str]:
-        if who not in cache:
-            cache[who] = await auth(client, who)
-        return cache[who]
+        now = time.monotonic()
+        entry = cache.get(who)
+        if entry is None or (now - entry[0]) > 600:
+            cache[who] = (now, await auth(client, who))
+        return cache[who][1]
     return get
