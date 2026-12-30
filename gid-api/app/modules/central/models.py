@@ -20,6 +20,7 @@ FREQUENCIES = ("daily", "weekly", "biweekly", "monthly")
 MODULES = (
     "central", "security", "integrations", "catalog", "stock", "census", "sales", "payments", "cash",
     "supervision", "portal", "collections", "accounting", "hr", "blockchain",
+    "cli", "vte", "enc", "rec", "cpt", "rh",
 )
 
 
