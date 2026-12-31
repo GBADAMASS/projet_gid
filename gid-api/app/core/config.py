@@ -61,7 +61,7 @@ class Settings(BaseSettings):
     backup_keep_min: int = 3          # …sauf les N plus récents de chaque base, quoi qu'il arrive
 
     # Secret HMAC pour webhooks Mobile Money
-    webhook_mm_secret: str = Field("change-me-dev-only-webhook-mm-secret-64-chars-min", env="WEBHOOK_MM_SECRET")
+    webhook_mm_secret: str = "change-me-dev-only-webhook-mm-secret-64-chars-min"
 
     @property
     def device_roles(self) -> set[str]:

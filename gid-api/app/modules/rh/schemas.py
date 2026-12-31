@@ -1,11 +1,17 @@
 """Module RH — schémas Pydantic."""
+import datetime as _dt
 from datetime import date
 from typing import Any
 from uuid import UUID
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
-from app.schemas.common import Timestamped
+
+class Timestamped(BaseModel):
+    """Champs d'horodatage communs (lecture depuis les modèles SQLAlchemy)."""
+    model_config = ConfigDict(from_attributes=True)
+    created_at: _dt.datetime | None = None
+    updated_at: _dt.datetime | None = None
 
 
 # === OrgUnit ===
@@ -127,7 +133,7 @@ class EmploymentContract(EmploymentContractBase, Timestamped):
 class CareerEventBase(BaseModel):
     employee_id: UUID
     type: str = Field(..., max_length=20)
-    date: date
+    date: _dt.date
     details: dict[str, Any] | None = None
 
 
@@ -234,7 +240,7 @@ class LeaveRequest(LeaveRequestBase, Timestamped):
 # === ExpenseClaim ===
 class ExpenseClaimBase(BaseModel):
     employee_id: UUID
-    date: date
+    date: _dt.date
     total: int | None = None
     statut: str = Field(default="brouillon", max_length=20)
     payslip_id: UUID | None = None
@@ -309,7 +315,7 @@ class RecruitmentCandidate(RecruitmentCandidateBase, Timestamped):
 class RecruitmentStageBase(BaseModel):
     candidate_id: UUID
     etape: str = Field(..., max_length=200)
-    date: date | None = None
+    date: _dt.date | None = None
     note: str | None = None
 
 

@@ -1,4 +1,5 @@
 """Module 13 · Comptabilité complète — schemas Pydantic v2."""
+import datetime as _dt
 from datetime import date, datetime
 from typing import Any, Literal
 from uuid import UUID
@@ -299,7 +300,7 @@ class PaymentBatchCreate(Schema):
     numero: str = Field(max_length=50, description="Numéro du lot")
     journal_id: UUID | None = Field(None, description="Journal")
     type: Literal["clients", "fournisseurs", "salaires"] = Field(..., description="Type de lot")
-    date: date = Field(..., description="Date du paiement")
+    date: _dt.date = Field(..., description="Date du paiement")
     statut: Literal["brouillon", "valide", "paye"] = "brouillon"
 
 
@@ -309,7 +310,7 @@ class PaymentBatchOut(Schema):
     numero: str
     journal_id: UUID | None
     type: str
-    date: date
+    date: _dt.date
     statut: str
     total: int | None
     created_at: datetime
@@ -407,7 +408,7 @@ class BudgetUpdate(Schema):
 class ExchangeRateCreate(Schema):
     """Création d'un taux de change."""
     devise: str = Field(max_length=3, description="Devise")
-    date: date = Field(..., description="Date du taux")
+    date: _dt.date = Field(..., description="Date du taux")
     taux: float = Field(gt=0, description="Taux de change")
     source: str | None = Field(None, max_length=50, description="Source du taux")
 
@@ -416,7 +417,7 @@ class ExchangeRateOut(Schema):
     """Taux de change."""
     id: UUID
     devise: str
-    date: date
+    date: _dt.date
     taux: float
     source: str | None
     created_at: datetime

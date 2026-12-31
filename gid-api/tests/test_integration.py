@@ -1,6 +1,6 @@
 """Tests d'intégration entre modules (ENC, REC, CPT, RH)."""
 import pytest
-from uuid import uuid7
+from app.core.ids import uuid7
 from datetime import date
 from sqlalchemy.ext.asyncio import AsyncSession
 

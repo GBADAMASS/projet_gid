@@ -88,6 +88,6 @@ def test_production_refuses_development_settings():
     dev = Settings(APP_ENV="production")
     assert {"jwt_secret", "config_signing_key", "secrets_key", "enforce_2fa", "notify_driver"} <= set(
         dev.production_problems())
-    ok = Settings(APP_ENV="production", JWT_SECRET="j" * 40, CONFIG_SIGNING_KEY="c" * 40, SECRETS_KEY="s" * 40,
+    ok = Settings(APP_ENV="production", JWT_SECRET="j" * 40, CONFIG_SIGNING_KEY="c" * 40, SECRETS_KEY="s" * 40, WEBHOOK_MM_SECRET="w" * 40,
                   ENFORCE_2FA=True, NOTIFY_DRIVER="providers")
     assert ok.production_problems() == []
