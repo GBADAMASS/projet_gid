@@ -5,11 +5,11 @@ type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'success';
 type Size = 'sm' | 'md' | 'lg';
 
 const variants: Record<Variant, string> = {
-  primary: 'bg-action text-white hover:bg-action-hover',
-  secondary: 'border border-line-strong bg-white text-ink hover:bg-surface-muted',
-  ghost: 'text-ink-muted hover:bg-surface-muted hover:text-ink',
-  danger: 'bg-danger text-white hover:bg-danger-ink',
-  success: 'bg-success text-white hover:bg-success-ink',
+  primary: 'bg-gradient-to-r from-action to-action-hover text-white hover:from-action-700 hover:to-action-800 shadow-lg shadow-action/20 hover:shadow-action/40 transition-all duration-200 hover:-translate-y-0.5',
+  secondary: 'border border-line-strong bg-white text-ink hover:bg-surface-muted hover:shadow-md transition-all duration-200',
+  ghost: 'text-ink-muted hover:bg-surface-muted hover:text-ink hover:shadow-sm transition-all duration-200',
+  danger: 'bg-gradient-to-r from-danger to-danger-ink text-white hover:from-danger-700 hover:to-danger-800 shadow-lg shadow-danger/20 hover:shadow-danger/40 transition-all duration-200 hover:-translate-y-0.5',
+  success: 'bg-gradient-to-r from-success to-success-ink text-white hover:from-success-700 hover:to-success-800 shadow-lg shadow-success/20 hover:shadow-success/40 transition-all duration-200 hover:-translate-y-0.5',
 };
 const sizes: Record<Size, string> = {
   sm: 'h-8 px-3 text-xs gap-1.5',

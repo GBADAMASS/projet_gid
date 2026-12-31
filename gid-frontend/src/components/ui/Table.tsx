@@ -15,9 +15,9 @@ export function DataTable<T>({ columns, rows, rowKey, onRowClick, selectedKey, e
 }) {
   const align = (a?: string) => (a === 'right' ? 'text-right' : a === 'center' ? 'text-center' : 'text-left');
   return (
-    <div className="overflow-x-auto">
+    <div className="overflow-x-auto rounded-card border border-line bg-surface-card shadow-card">
       <table className="w-full border-collapse">
-        <thead className="border-b border-line bg-surface">
+        <thead className="border-b border-line bg-gradient-to-r from-surface to-surface-muted">
           <tr>{columns.map((c) => <th key={c.key} className={cn('th', align(c.align), c.className)}>{c.header}</th>)}</tr>
         </thead>
         <tbody className="divide-y divide-line">
@@ -28,7 +28,11 @@ export function DataTable<T>({ columns, rows, rowKey, onRowClick, selectedKey, e
             const k = rowKey(r);
             return (
               <tr key={k} onClick={onRowClick ? () => onRowClick(r) : undefined}
-                className={cn(onRowClick && 'cursor-pointer hover:bg-surface', selectedKey === k && 'bg-action-soft/60')}>
+                className={cn(
+                  'transition-colors duration-150',
+                  onRowClick && 'cursor-pointer hover:bg-surface-muted/50',
+                  selectedKey === k && 'bg-action-soft/60 shadow-sm'
+                )}>
                 {columns.map((c) => <td key={c.key} className={cn('td', align(c.align), c.className)}>{c.render(r)}</td>)}
               </tr>
             );

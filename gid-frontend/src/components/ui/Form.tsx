@@ -17,7 +17,12 @@ export function Field({ label, hint, error, required, children, className }: {
 
 export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement> & { invalid?: boolean }>(
   ({ className, invalid, ...rest }, ref) => (
-    <input ref={ref} className={cn('input', invalid && 'border-danger focus:border-danger focus:ring-danger/20', className)} {...rest} />
+    <input ref={ref} className={cn(
+      'input transition-all duration-200',
+      'focus:shadow-glow focus:ring-2 focus:ring-action/20',
+      invalid && 'border-danger focus:border-danger focus:ring-danger/20 focus:shadow-glowDanger',
+      className
+    )} {...rest} />
   ),
 );
 Input.displayName = 'Input';
@@ -36,8 +41,13 @@ export function Textarea({ className, ...rest }: TextareaHTMLAttributes<HTMLText
 export const PhoneInput = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement> & { dialCode: string; invalid?: boolean }>(
   ({ dialCode, className, invalid, ...rest }, ref) => (
     <div className="flex">
-      <span className="inline-flex h-11 items-center rounded-l-lg border border-r-0 border-line-strong bg-surface-muted px-3 text-sm font-medium text-ink-muted num">{dialCode}</span>
-      <input ref={ref} type="tel" inputMode="tel" className={cn('input rounded-l-none num', invalid && 'border-danger focus:border-danger focus:ring-danger/20', className)} {...rest} />
+      <span className="inline-flex h-11 items-center rounded-l-lg border border-r-0 border-line-strong bg-gradient-to-r from-surface-muted to-surface-muted/50 px-3 text-sm font-medium text-ink-muted num shadow-sm">{dialCode}</span>
+      <input ref={ref} type="tel" inputMode="tel" className={cn(
+        'input rounded-l-none num transition-all duration-200',
+        'focus:shadow-glow focus:ring-2 focus:ring-action/20',
+        invalid && 'border-danger focus:border-danger focus:ring-danger/20 focus:shadow-glowDanger',
+        className
+      )} {...rest} />
     </div>
   ),
 );
