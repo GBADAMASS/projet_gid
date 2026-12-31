@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, Smartphone, Package, CreditCard, Zap } from 'lucide-react';
+import { ArrowRight, Package, CreditCard, Zap } from 'lucide-react';
 import { Flag } from '@/components/ui';
 import { Logo } from '@/components/layout/Logo';
 

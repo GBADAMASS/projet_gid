@@ -54,9 +54,9 @@ export function Stat({ label, value, className }: { label: string; value: ReactN
   );
 }
 
-export function Stepper({ step, total }: { step: number; total: number }) {
+export function Stepper({ step, total, className }: { step: number; total: number; className?: string }) {
   return (
-    <div className="flex items-center gap-1.5" aria-label={`Étape ${step} sur ${total}`}>
+    <div className={cn('flex items-center gap-1.5', className)} aria-label={`Étape ${step} sur ${total}`}>
       {Array.from({ length: total }, (_, i) => (
         <span key={i} className={cn('h-1.5 flex-1 rounded-full', i < step ? 'bg-action' : 'bg-line')} />
       ))}
