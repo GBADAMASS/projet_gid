@@ -12,7 +12,7 @@ router = APIRouter(prefix="/rh", tags=["RH"])
 
 
 # === OrgUnit ===
-@router.post("/org-units", response_model=s.OrgUnit)
+@router.post("/org-units", response_model=s.OrgUnit, status_code=201)
 async def create_org_unit(data: s.OrgUnitCreate, ctx: Annotated[Ctx, Depends(require("rh.org_units", "create"))]):
     return await svc.OrgUnitService.create(ctx.session, **data.model_dump())
 
@@ -38,7 +38,7 @@ async def delete_org_unit(org_unit_id: UUID, ctx: Annotated[Ctx, Depends(require
 
 
 # === Position ===
-@router.post("/positions", response_model=s.Position)
+@router.post("/positions", response_model=s.Position, status_code=201)
 async def create_position(data: s.PositionCreate, ctx: Annotated[Ctx, Depends(require("rh.positions", "create"))]):
     return await svc.PositionService.create(ctx.session, **data.model_dump())
 
@@ -64,7 +64,7 @@ async def delete_position(position_id: UUID, ctx: Annotated[Ctx, Depends(require
 
 
 # === Employee ===
-@router.post("/employees", response_model=s.Employee)
+@router.post("/employees", response_model=s.Employee, status_code=201)
 async def create_employee(data: s.EmployeeCreate, ctx: Annotated[Ctx, Depends(require("rh.employees", "create"))]):
     return await svc.EmployeeService.create(ctx.session, **data.model_dump())
 
@@ -81,15 +81,14 @@ async def get_employee(employee_id: UUID, ctx: Annotated[Ctx, Depends(require("r
 
 @router.patch("/employees/{employee_id}", response_model=s.Employee)
 async def update_employee(employee_id: UUID, data: s.EmployeeUpdate, ctx: Annotated[Ctx, Depends(require("rh.employees", "update"))]):
-    from app.core.audit import Actor
-    actor = Actor(user_id=ctx.principal.user_id, label=ctx.principal.email, device_id=ctx.principal.device_id)
+    actor = ctx.principal.actor
     reason = data.reason
     kwargs = data.model_dump(exclude_unset=True, exclude={'reason'})
     return await svc.EmployeeService.update(ctx.session, employee_id, reason=reason, actor=actor, **kwargs)
 
 
 # === EmploymentContract ===
-@router.post("/contracts", response_model=s.EmploymentContract)
+@router.post("/contracts", response_model=s.EmploymentContract, status_code=201)
 async def create_contract(data: s.EmploymentContractCreate, ctx: Annotated[Ctx, Depends(require("rh.contracts", "create"))]):
     return await svc.EmploymentContractService.create(ctx.session, **data.model_dump())
 
@@ -110,7 +109,7 @@ async def update_contract(contract_id: UUID, data: s.EmploymentContractUpdate, c
 
 
 # === CareerEvent ===
-@router.post("/career-events", response_model=s.CareerEvent)
+@router.post("/career-events", response_model=s.CareerEvent, status_code=201)
 async def create_career_event(data: s.CareerEventCreate, ctx: Annotated[Ctx, Depends(require("rh.career_events", "create"))]):
     return await svc.CareerEventService.create(ctx.session, **data.model_dump())
 
@@ -126,7 +125,7 @@ async def list_employee_career_events(employee_id: UUID, ctx: Annotated[Ctx, Dep
 
 
 # === Attendance ===
-@router.post("/attendance", response_model=s.Attendance)
+@router.post("/attendance", response_model=s.Attendance, status_code=201)
 async def create_attendance(data: s.AttendanceCreate, ctx: Annotated[Ctx, Depends(require("rh.attendance", "create"))]):
     return await svc.AttendanceService.create(ctx.session, **data.model_dump())
 
@@ -147,7 +146,7 @@ async def update_attendance(attendance_id: UUID, data: s.AttendanceUpdate, ctx: 
 
 
 # === LeaveType ===
-@router.post("/leave-types", response_model=s.LeaveType)
+@router.post("/leave-types", response_model=s.LeaveType, status_code=201)
 async def create_leave_type(data: s.LeaveTypeCreate, ctx: Annotated[Ctx, Depends(require("rh.leave_types", "create"))]):
     return await svc.LeaveTypeService.create(ctx.session, **data.model_dump())
 
@@ -173,7 +172,7 @@ async def delete_leave_type(leave_type_id: UUID, ctx: Annotated[Ctx, Depends(req
 
 
 # === LeaveBalance ===
-@router.post("/leave-balances", response_model=s.LeaveBalance)
+@router.post("/leave-balances", response_model=s.LeaveBalance, status_code=201)
 async def create_leave_balance(data: s.LeaveBalanceCreate, ctx: Annotated[Ctx, Depends(require("rh.leave_balances", "create"))]):
     return await svc.LeaveBalanceService.create(ctx.session, **data.model_dump())
 
@@ -194,7 +193,7 @@ async def update_leave_balance(balance_id: UUID, data: s.LeaveBalanceUpdate, ctx
 
 
 # === LeaveRequest ===
-@router.post("/leave-requests", response_model=s.LeaveRequest)
+@router.post("/leave-requests", response_model=s.LeaveRequest, status_code=201)
 async def create_leave_request(data: s.LeaveRequestCreate, ctx: Annotated[Ctx, Depends(require("rh.leave_requests", "create"))]):
     return await svc.LeaveRequestService.create(ctx.session, **data.model_dump())
 
@@ -215,7 +214,7 @@ async def update_leave_request(request_id: UUID, data: s.LeaveRequestUpdate, ctx
 
 
 # === ExpenseClaim ===
-@router.post("/expense-claims", response_model=s.ExpenseClaim)
+@router.post("/expense-claims", response_model=s.ExpenseClaim, status_code=201)
 async def create_expense_claim(data: s.ExpenseClaimCreate, ctx: Annotated[Ctx, Depends(require("rh.expense_claims", "create"))]):
     return await svc.ExpenseClaimService.create(ctx.session, **data.model_dump())
 
@@ -236,7 +235,7 @@ async def update_expense_claim(claim_id: UUID, data: s.ExpenseClaimUpdate, ctx: 
 
 
 # === ExpenseLine ===
-@router.post("/expense-lines", response_model=s.ExpenseLine)
+@router.post("/expense-lines", response_model=s.ExpenseLine, status_code=201)
 async def create_expense_line(data: s.ExpenseLineCreate, ctx: Annotated[Ctx, Depends(require("rh.expense_claims", "create"))]):
     return await svc.ExpenseLineService.create(ctx.session, **data.model_dump())
 
@@ -252,7 +251,7 @@ async def update_expense_line(line_id: UUID, data: s.ExpenseLineUpdate, ctx: Ann
 
 
 # === RecruitmentCandidate ===
-@router.post("/recruitment/candidates", response_model=s.RecruitmentCandidate)
+@router.post("/recruitment/candidates", response_model=s.RecruitmentCandidate, status_code=201)
 async def create_candidate(data: s.RecruitmentCandidateCreate, ctx: Annotated[Ctx, Depends(require("rh.recruitment", "create"))]):
     return await svc.RecruitmentCandidateService.create(ctx.session, **data.model_dump())
 
@@ -273,7 +272,7 @@ async def update_candidate(candidate_id: UUID, data: s.RecruitmentCandidateUpdat
 
 
 # === RecruitmentStage ===
-@router.post("/recruitment/stages", response_model=s.RecruitmentStage)
+@router.post("/recruitment/stages", response_model=s.RecruitmentStage, status_code=201)
 async def create_recruitment_stage(data: s.RecruitmentStageCreate, ctx: Annotated[Ctx, Depends(require("rh.recruitment", "create"))]):
     return await svc.RecruitmentStageService.create(ctx.session, **data.model_dump())
 
@@ -284,7 +283,7 @@ async def list_candidate_stages(candidate_id: UUID, ctx: Annotated[Ctx, Depends(
 
 
 # === Appraisal ===
-@router.post("/appraisals", response_model=s.Appraisal)
+@router.post("/appraisals", response_model=s.Appraisal, status_code=201)
 async def create_appraisal(data: s.AppraisalCreate, ctx: Annotated[Ctx, Depends(require("rh.appraisals", "create"))]):
     return await svc.AppraisalService.create(ctx.session, **data.model_dump())
 
@@ -305,7 +304,7 @@ async def update_appraisal(appraisal_id: UUID, data: s.AppraisalUpdate, ctx: Ann
 
 
 # === Training ===
-@router.post("/training", response_model=s.Training)
+@router.post("/training", response_model=s.Training, status_code=201)
 async def create_training(data: s.TrainingCreate, ctx: Annotated[Ctx, Depends(require("rh.training", "create"))]):
     return await svc.TrainingService.create(ctx.session, **data.model_dump())
 
@@ -326,7 +325,7 @@ async def update_training(training_id: UUID, data: s.TrainingUpdate, ctx: Annota
 
 
 # === TrainingParticipant ===
-@router.post("/training/participants", response_model=s.TrainingParticipant)
+@router.post("/training/participants", response_model=s.TrainingParticipant, status_code=201)
 async def create_training_participant(data: s.TrainingParticipantCreate, ctx: Annotated[Ctx, Depends(require("rh.training", "create"))]):
     return await svc.TrainingParticipantService.create(ctx.session, **data.model_dump())
 
@@ -337,7 +336,7 @@ async def list_training_participants(training_id: UUID, ctx: Annotated[Ctx, Depe
 
 
 # === PayStructure ===
-@router.post("/pay-structures", response_model=s.PayStructure)
+@router.post("/pay-structures", response_model=s.PayStructure, status_code=201)
 async def create_pay_structure(data: s.PayStructureCreate, ctx: Annotated[Ctx, Depends(require("rh.pay_structures", "create"))]):
     return await svc.PayStructureService.create(ctx.session, **data.model_dump())
 
@@ -358,7 +357,7 @@ async def update_pay_structure(structure_id: UUID, data: s.PayStructureUpdate, c
 
 
 # === PayStructureLine ===
-@router.post("/pay-structure-lines", response_model=s.PayStructureLine)
+@router.post("/pay-structure-lines", response_model=s.PayStructureLine, status_code=201)
 async def create_pay_structure_line(data: s.PayStructureLineCreate, ctx: Annotated[Ctx, Depends(require("rh.pay_structures", "create"))]):
     return await svc.PayStructureLineService.create(ctx.session, **data.model_dump())
 
@@ -374,7 +373,7 @@ async def update_pay_structure_line(line_id: UUID, data: s.PayStructureLineUpdat
 
 
 # === CommissionRule ===
-@router.post("/commission-rules", response_model=s.CommissionRule)
+@router.post("/commission-rules", response_model=s.CommissionRule, status_code=201)
 async def create_commission_rule(data: s.CommissionRuleCreate, ctx: Annotated[Ctx, Depends(require("rh.commission_rules", "create"))]):
     return await svc.CommissionRuleService.create(ctx.session, **data.model_dump())
 
@@ -395,7 +394,7 @@ async def update_commission_rule(rule_id: UUID, data: s.CommissionRuleUpdate, ct
 
 
 # === CommissionEntry ===
-@router.post("/commission-entries", response_model=s.CommissionEntry)
+@router.post("/commission-entries", response_model=s.CommissionEntry, status_code=201)
 async def create_commission_entry(data: s.CommissionEntryCreate, ctx: Annotated[Ctx, Depends(require("rh.commission_entries", "create"))]):
     return await svc.CommissionEntryService.create(ctx.session, **data.model_dump())
 
@@ -416,7 +415,7 @@ async def update_commission_entry(entry_id: UUID, data: s.CommissionEntryUpdate,
 
 
 # === PayrollRuleSet ===
-@router.post("/payroll-rule-sets", response_model=s.PayrollRuleSet)
+@router.post("/payroll-rule-sets", response_model=s.PayrollRuleSet, status_code=201)
 async def create_payroll_rule_set(data: s.PayrollRuleSetCreate, ctx: Annotated[Ctx, Depends(require("rh.payroll_rules", "create"))]):
     return await svc.PayrollRuleSetService.create(ctx.session, **data.model_dump())
 
@@ -437,7 +436,7 @@ async def update_payroll_rule_set(rule_set_id: UUID, data: s.PayrollRuleSetUpdat
 
 
 # === PayrollRule ===
-@router.post("/payroll-rules", response_model=s.PayrollRule)
+@router.post("/payroll-rules", response_model=s.PayrollRule, status_code=201)
 async def create_payroll_rule(data: s.PayrollRuleCreate, ctx: Annotated[Ctx, Depends(require("rh.payroll_rules", "create"))]):
     return await svc.PayrollRuleService.create(ctx.session, **data.model_dump())
 
@@ -453,7 +452,7 @@ async def update_payroll_rule(rule_id: UUID, data: s.PayrollRuleUpdate, ctx: Ann
 
 
 # === PayrollRun ===
-@router.post("/payroll-runs", response_model=s.PayrollRun)
+@router.post("/payroll-runs", response_model=s.PayrollRun, status_code=201)
 async def create_payroll_run(data: s.PayrollRunCreate, ctx: Annotated[Ctx, Depends(require("rh.payroll", "create"))]):
     return await svc.PayrollRunService.create(ctx.session, **data.model_dump())
 
@@ -474,7 +473,7 @@ async def update_payroll_run(run_id: UUID, data: s.PayrollRunUpdate, ctx: Annota
 
 
 # === Payslip ===
-@router.post("/payslips", response_model=s.Payslip)
+@router.post("/payslips", response_model=s.Payslip, status_code=201)
 async def create_payslip(data: s.PayslipCreate, ctx: Annotated[Ctx, Depends(require("rh.payroll", "create"))]):
     return await svc.PayslipService.create(ctx.session, **data.model_dump())
 
@@ -500,7 +499,7 @@ async def update_payslip(payslip_id: UUID, data: s.PayslipUpdate, ctx: Annotated
 
 
 # === PayslipLine ===
-@router.post("/payslip-lines", response_model=s.PayslipLine)
+@router.post("/payslip-lines", response_model=s.PayslipLine, status_code=201)
 async def create_payslip_line(data: s.PayslipLineCreate, ctx: Annotated[Ctx, Depends(require("rh.payroll", "create"))]):
     return await svc.PayslipLineService.create(ctx.session, **data.model_dump())
 
@@ -516,7 +515,7 @@ async def update_payslip_line(line_id: UUID, data: s.PayslipLineUpdate, ctx: Ann
 
 
 # === SalaryPaymentBatch ===
-@router.post("/salary-payment-batches", response_model=s.SalaryPaymentBatch)
+@router.post("/salary-payment-batches", response_model=s.SalaryPaymentBatch, status_code=201)
 async def create_salary_payment_batch(data: s.SalaryPaymentBatchCreate, ctx: Annotated[Ctx, Depends(require("rh.payroll", "create"))]):
     return await svc.SalaryPaymentBatchService.create(ctx.session, **data.model_dump())
 
@@ -537,7 +536,7 @@ async def update_salary_payment_batch(batch_id: UUID, data: s.SalaryPaymentBatch
 
 
 # === ContributionStatement ===
-@router.post("/contribution-statements", response_model=s.ContributionStatement)
+@router.post("/contribution-statements", response_model=s.ContributionStatement, status_code=201)
 async def create_contribution_statement(data: s.ContributionStatementCreate, ctx: Annotated[Ctx, Depends(require("rh.payroll", "create"))]):
     return await svc.ContributionStatementService.create(ctx.session, **data.model_dump())
 

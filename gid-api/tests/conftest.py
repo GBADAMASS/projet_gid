@@ -76,3 +76,12 @@ async def headers(client):
             cache[who] = (now, await auth(client, who))
         return cache[who][1]
     return get
+
+
+@pytest.fixture
+async def session(databases_ready):
+    """Session directe sur la base pays TG (tests d'intégration entre modules) ; annulée à la fin du test."""
+    from app.db.session import databases
+    async with databases.session("TG") as s:
+        yield s
+        await s.rollback()

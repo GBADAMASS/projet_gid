@@ -26,8 +26,9 @@ class PaymentService:
     """Service pour la gestion des versements."""
 
     @staticmethod
-    async def create(session: AsyncSession, data: PaymentCreate, actor: Actor | None = None) -> Payment:
-        """Créer un nouveau paiement (statut 'declared')."""
+    async def create(session: AsyncSession, data: PaymentCreate, commercial_id: UUID,
+                     actor: Actor | None = None) -> Payment:
+        """Créer un nouveau paiement (statut 'declared'). Le commercial est l'utilisateur authentifié."""
         payment = Payment(
             id=uuid7(),
             client_id=str(data.client_id),
@@ -36,7 +37,7 @@ class PaymentService:
             amount=data.amount,
             mode=data.mode,
             status="declared",
-            commercial_id=str(data.commercial_id),
+            commercial_id=str(commercial_id),
             device_id=str(data.device_id) if data.device_id else None,
             gps_latitude=data.gps_latitude,
             gps_longitude=data.gps_longitude,

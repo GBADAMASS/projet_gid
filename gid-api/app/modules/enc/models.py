@@ -30,7 +30,7 @@ class Payment(UUIDPk, Timestamps, CountryBase):
     installment_id: Mapped[str | None] = mapped_column(String(36), index=True, doc="Échéance imputée - FK à ajouter après création du module VTE")
     amount: Mapped[int] = mapped_column(BigInteger, doc="Montant en FCFA (entier)")
     mode: Mapped[str] = mapped_column(String(20))
-    status: Mapped[str] = mapped_column(String(12), default="declared")
+    status: Mapped[str] = mapped_column(String(20), default="declared")
     rejection_reason: Mapped[str | None] = mapped_column(Text)
     commercial_id: Mapped[str] = mapped_column(ForeignKey("app_user.id"), index=True)
     device_id: Mapped[str | None] = mapped_column(ForeignKey("device.id"))

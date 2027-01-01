@@ -11,7 +11,7 @@ async def test_create_org_unit_requires_permission(client: AsyncClient, headers)
         "/api/v1/rh/org-units",
         headers=h,
         json={
-            "name": "Direction",
+            "nom": "Direction",
             "code": "DIR",
         }
     )
@@ -26,13 +26,13 @@ async def test_create_org_unit_success(client: AsyncClient, headers):
         "/api/v1/rh/org-units",
         headers=h,
         json={
-            "name": "Direction",
+            "nom": "Direction",
             "code": "DIR",
         }
     )
     assert r.status_code == 201
     data = r.json()
-    assert data["name"] == "Direction"
+    assert data["nom"] == "Direction"
     assert data["code"] == "DIR"
 
 

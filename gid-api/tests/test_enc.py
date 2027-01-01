@@ -3,6 +3,12 @@ import pytest
 from httpx import AsyncClient
 
 
+async def _client_id(client: AsyncClient, headers) -> str:
+    """Identifiant du compte client de démonstration (le versement référence un utilisateur existant)."""
+    r = await client.get("/api/v1/auth/me", headers=await headers("client"))
+    return r.json()["user"]["id"]
+
+
 @pytest.mark.asyncio
 async def test_create_payment_requires_permission(client: AsyncClient, headers):
     """Test que la création de paiement nécessite la permission enc.payments.create."""
@@ -12,7 +18,7 @@ async def test_create_payment_requires_permission(client: AsyncClient, headers):
         "/api/v1/enc/payments",
         headers=h,
         json={
-            "client_id": "00000000-0000-0000-0000-000000000001",
+            "client_id": await _client_id(client, headers),
             "amount": 5000,
             "mode": "cash",
             "country_code": "TG",
@@ -29,7 +35,7 @@ async def test_create_payment_success(client: AsyncClient, headers):
         "/api/v1/enc/payments",
         headers=h,
         json={
-            "client_id": "00000000-0000-0000-0000-000000000001",
+            "client_id": await _client_id(client, headers),
             "amount": 5000,
             "mode": "cash",
             "country_code": "TG",
@@ -59,7 +65,7 @@ async def test_validate_payment_requires_permission(client: AsyncClient, headers
         "/api/v1/enc/payments",
         headers=h,
         json={
-            "client_id": "00000000-0000-0000-0000-000000000001",
+            "client_id": await _client_id(client, headers),
             "amount": 5000,
             "mode": "cash",
             "country_code": "TG",
@@ -81,7 +87,7 @@ async def test_validate_payment_success(client: AsyncClient, headers):
         "/api/v1/enc/payments",
         headers=h,
         json={
-            "client_id": "00000000-0000-0000-0000-000000000001",
+            "client_id": await _client_id(client, headers),
             "amount": 5000,
             "mode": "cash",
             "country_code": "TG",
@@ -123,7 +129,7 @@ async def test_reject_payment_requires_permission(client: AsyncClient, headers):
         "/api/v1/enc/payments",
         headers=h,
         json={
-            "client_id": "00000000-0000-0000-0000-000000000001",
+            "client_id": await _client_id(client, headers),
             "amount": 5000,
             "mode": "cash",
             "country_code": "TG",
@@ -149,7 +155,7 @@ async def test_reject_payment_success(client: AsyncClient, headers):
         "/api/v1/enc/payments",
         headers=h,
         json={
-            "client_id": "00000000-0000-0000-0000-000000000001",
+            "client_id": await _client_id(client, headers),
             "amount": 5000,
             "mode": "cash",
             "country_code": "TG",

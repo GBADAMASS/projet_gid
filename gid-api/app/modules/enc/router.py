@@ -22,14 +22,11 @@ payments = APIRouter(prefix="/payments", tags=["Paiements"])
 
 @payments.post("", response_model=PaymentOut, status_code=201, summary="Créer un versement")
 async def create_payment(body: PaymentCreate, ctx: Annotated[Ctx, Depends(require("enc.payments", "create"))]) -> dict:
-    from app.core.audit import Actor
-    actor = Actor(user_id=ctx.principal.user_id, label=ctx.principal.email, device_id=ctx.principal.device_id)
+    actor = ctx.principal.actor
     # commercial_id provient de ctx.principal.user_id (authentifié), pas du body
-    body_dict = body.model_dump()
-    body_dict['commercial_id'] = str(ctx.principal.user_id)
-    body_modified = PaymentCreate(**body_dict)
-    payment = await service.PaymentService.create(ctx.session, body_modified, actor)
+    payment = await service.PaymentService.create(ctx.session, body, ctx.principal.user_id, actor)
     await ctx.session.commit()
+    await ctx.session.refresh(payment)
     return service.PaymentService.to_out(payment)
 
 
@@ -50,30 +47,30 @@ async def get_payment(payment_id: UUID, ctx: Annotated[Ctx, Depends(require("enc
 async def validate_payment(payment_id: UUID,
                           ctx: Annotated[Ctx, Depends(require("enc.payments", "validate"))],
                           body: Reason | None = None) -> dict:
-    from app.core.audit import Actor
-    actor = Actor(user_id=ctx.principal.user_id, label=ctx.principal.email, device_id=ctx.principal.device_id)
+    actor = ctx.principal.actor
     payment = await service.PaymentService.validate(ctx.session, payment_id, body.reason if body else None, actor)
     await ctx.session.commit()
+    await ctx.session.refresh(payment)
     return service.PaymentService.to_out(payment)
 
 
 @payments.post("/{payment_id}/reject", response_model=PaymentOut, summary="Rejeter un versement")
 async def reject_payment(payment_id: UUID, body: Reason,
                         ctx: Annotated[Ctx, Depends(require("enc.payments", "validate"))]) -> dict:
-    from app.core.audit import Actor
-    actor = Actor(user_id=ctx.principal.user_id, label=ctx.principal.email, device_id=ctx.principal.device_id)
+    actor = ctx.principal.actor
     payment = await service.PaymentService.reject(ctx.session, payment_id, body.reason, actor)
     await ctx.session.commit()
+    await ctx.session.refresh(payment)
     return service.PaymentService.to_out(payment)
 
 
 @payments.post("/{payment_id}/approve-final", response_model=PaymentOut, summary="Approbation finale (superviseur)")
 async def approve_final(payment_id: UUID, body: Reason,
                            ctx: Annotated[Ctx, Depends(require("enc.payments", "validate"))]) -> dict:
-    from app.core.audit import Actor
-    actor = Actor(user_id=ctx.principal.user_id, label=ctx.principal.email, device_id=ctx.principal.device_id)
+    actor = ctx.principal.actor
     payment = await service.PaymentService.approve_final(ctx.session, payment_id, body.reason if body else None, actor)
     await ctx.session.commit()
+    await ctx.session.refresh(payment)
     return service.PaymentService.to_out(payment)
 
 
@@ -86,6 +83,7 @@ proofs = APIRouter(prefix="/payment-proofs", tags=["Preuves de paiement"])
 async def create_proof(body: PaymentProofCreate, ctx: Annotated[Ctx, Depends(require("enc.payments", "create"))]) -> dict:
     proof = await service.PaymentProofService.create(ctx.session, body)
     await ctx.session.commit()
+    await ctx.session.refresh(proof)
     return service.PaymentProofService.to_out(proof)
 
 
@@ -98,6 +96,7 @@ mobile_money = APIRouter(prefix="/mobile-money", tags=["Mobile Money"])
 async def initiate_mobile_money(body: MobileMoneyInitiate, ctx: Annotated[Ctx, Depends(require("enc.payments", "create"))]) -> dict:
     txn = await service.MobileMoneyService.create_transaction(ctx.session, body)
     await ctx.session.commit()
+    await ctx.session.refresh(txn)
     return service.MobileMoneyService.to_out(txn)
 
 
@@ -147,6 +146,7 @@ receipts = APIRouter(prefix="/receipts", tags=["Reçus"])
 async def create_receipt(body: ReceiptCreate, ctx: Annotated[Ctx, Depends(require("enc.payments", "create"))]) -> dict:
     receipt = await service.ReceiptService.create(ctx.session, body)
     await ctx.session.commit()
+    await ctx.session.refresh(receipt)
     return service.ReceiptService.to_out(receipt)
 
 
@@ -170,6 +170,7 @@ commercial_qr = APIRouter(prefix="/commercial-qr", tags=["QR commerciaux"])
 async def generate_qr(body: CommercialQRCreate, ctx: Annotated[Ctx, Depends(require("enc.payments", "create"))]) -> dict:
     qr = await service.CommercialQRService.generate(ctx.session, body)
     await ctx.session.commit()
+    await ctx.session.refresh(qr)
     return service.CommercialQRService.to_out(qr)
 
 
@@ -177,6 +178,7 @@ async def generate_qr(body: CommercialQRCreate, ctx: Annotated[Ctx, Depends(requ
 async def deactivate_qr(qr_id: UUID, ctx: Annotated[Ctx, Depends(require("enc.payments", "update"))]) -> dict:
     qr = await service.CommercialQRService.deactivate(ctx.session, qr_id)
     await ctx.session.commit()
+    await ctx.session.refresh(qr)
     return service.CommercialQRService.to_out(qr)
 
 

@@ -1,4 +1,5 @@
 """Service d'intégration pour le module CPT."""
+import datetime as _dt
 from uuid import UUID
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -34,7 +35,7 @@ class IntegrationService:
         
         # Compte de caisse par défaut selon le mode
         cash_account_map = {
-            "especes": "5701",  # Caisse espèces
+            "cash": "5701",  # Caisse espèces
             "mobile_money": "5721",  # Caisse Mobile Money
             "qr": "5722",  # Caisse QR
             "virement": "5121",  # Banque
@@ -80,7 +81,7 @@ class IntegrationService:
             numero=f"PAI-{payment_id}",
             journal_id=str(journal.id),
             period_id=str(period.id),
-            date=payment_date[:10],  # Extraire la date YYYY-MM-DD
+            date_comptable=_dt.date.fromisoformat(payment_date[:10]),  # Extraire la date YYYY-MM-DD
             libelle=f"Paiement client {reference}",
             etat="valide",
             source_type="payment",
@@ -188,7 +189,7 @@ class IntegrationService:
             numero=f"PAIE-{payroll_run_id}",
             journal_id=str(journal.id),
             period_id=str(period.id),
-            date=period.debut,
+            date_comptable=period.debut,
             libelle=f"Paie - Run {payroll_run_id}",
             etat="valide",
             source_type="payroll_run",

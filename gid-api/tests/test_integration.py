@@ -9,7 +9,9 @@ from app.modules.enc.schemas import PaymentCreate
 from app.modules.enc.service import PaymentService
 from app.modules.rec.models import OverdueCase
 from app.modules.rec.integration import RecIntegrationService
-from app.modules.cpt.models import Account, Journal, Period
+from app.modules.cpt.models import Account, FiscalYear, Journal, Period
+from app.modules.security.models import User
+from sqlalchemy import select
 from app.modules.cpt.integration import IntegrationService
 
 
@@ -35,10 +37,14 @@ async def test_enc_creates_cpt_journal_entry(session: AsyncSession):
     )
     session.add(client_account)
     
-    # Créer une période comptable ouverte
+    # Créer un exercice et une période comptable ouverte
+    fiscal_year = FiscalYear(id=uuid7(), code="FY-TEST-2026", debut=date(2026, 1, 1), fin=date(2026, 12, 31),
+                             statut="ouvert")
+    session.add(fiscal_year)
+    await session.flush()
     period = Period(
         id=uuid7(),
-        fiscal_year_id=uuid7(),
+        fiscal_year_id=fiscal_year.id,
         debut=date(2026, 1, 1),
         fin=date(2026, 12, 31),
         statut="ouverte",
@@ -67,7 +73,7 @@ async def test_enc_creates_cpt_journal_entry(session: AsyncSession):
             payment_id=payment_id,
             client_id=client_id,
             amount=10000,
-            payment_mode="especes",
+            payment_mode="cash",
             payment_date="2026-12-25T10:00:00",
             commercial_id=commercial_id,
             reference="REC-TEST",
@@ -184,15 +190,16 @@ async def test_enc_to_vte_payment_notification(session: AsyncSession):
     # Ce test nécessite le module VTE pour être complet
     # Pour l'instant, on teste que la méthode existe et ne plante pas
     
+    user_id = str((await session.execute(select(User.id).limit(1))).scalar_one())
     payment = Payment(
         id=uuid7(),
-        client_id=str(uuid7()),
+        client_id=user_id,
         sale_id=str(uuid7()),
         installment_id=str(uuid7()),
         amount=10000,
-        mode="especes",
+        mode="cash",
         status="declared",
-        commercial_id=str(uuid7()),
+        commercial_id=user_id,
         country_code="TG",
     )
     session.add(payment)
@@ -209,15 +216,16 @@ async def test_enc_to_vte_payment_notification(session: AsyncSession):
 @pytest.mark.asyncio
 async def test_enc_to_cpt_journal_entry_notification(session: AsyncSession):
     """Test que ENC notifie CPT pour l'écriture comptable."""
+    user_id = str((await session.execute(select(User.id).limit(1))).scalar_one())
     payment = Payment(
         id=uuid7(),
-        client_id=str(uuid7()),
+        client_id=user_id,
         sale_id=str(uuid7()),
         installment_id=str(uuid7()),
         amount=10000,
-        mode="especes",
+        mode="cash",
         status="declared",
-        commercial_id=str(uuid7()),
+        commercial_id=user_id,
         country_code="TG",
     )
     session.add(payment)

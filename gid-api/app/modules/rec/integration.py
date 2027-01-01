@@ -113,7 +113,8 @@ class RecIntegrationService:
         overdue_case = stmt.scalar_one_or_none()
         if overdue_case:
             overdue_case.statut = "promesse"
-        
+        await session.flush()
+
         return promise
 
     @staticmethod

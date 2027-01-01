@@ -13,7 +13,7 @@ async def test_create_reminder_rule_requires_permission(client: AsyncClient, hea
         json={
             "nom": "Règle test",
             "decalage_jours": 7,
-            "canal": "SMS",
+            "canal": "sms",
             "template_id": "00000000-0000-0000-0000-000000000001",
             "actif": True,
         }
@@ -31,7 +31,7 @@ async def test_create_reminder_rule_success(client: AsyncClient, headers):
         json={
             "nom": "Règle test",
             "decalage_jours": 7,
-            "canal": "SMS",
+            "canal": "sms",
             "template_id": "00000000-0000-0000-0000-000000000001",
             "actif": True,
         }
@@ -39,7 +39,7 @@ async def test_create_reminder_rule_success(client: AsyncClient, headers):
     assert r.status_code == 201
     data = r.json()
     assert data["nom"] == "Règle test"
-    assert data["decalage_jours"] == 7
+    assert data["decalageJours"] == 7
 
 
 @pytest.mark.asyncio
