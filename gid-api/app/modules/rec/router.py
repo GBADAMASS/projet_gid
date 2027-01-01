@@ -3,10 +3,11 @@ from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query
+from sqlalchemy import select
 
 from app.core.deps import Ctx, CurrentCtx, require
 from app.core.errors import NotFound
-from app.core.pagination import Page, PageParams, page_of, paginate
+from app.core.pagination import Page, PageParams, page_of, page_params, paginate
 from app.core.schemas import Reason
 from app.modules.rec.models import ReminderRule, OverdueCase, PaymentPromise, Penalty, Claim, ClaimEvent
 from app.modules.rec.schemas import (
@@ -38,8 +39,9 @@ async def create_reminder_rule(body: ReminderRuleCreate,
 
 @reminder_rules.get("", response_model=Page[ReminderRuleOut], summary="Lister les règles de relance")
 async def list_reminder_rules(ctx: Annotated[Ctx, Depends(require("rec.reminder_rules", "view"))],
-                             params: Annotated[PageParams, Depends()]) -> dict:
-    rows, total = await paginate(ctx.session, ReminderRule, params)
+                             params: Annotated[PageParams, Depends(page_params)]) -> dict:
+    stmt = select(ReminderRule).order_by(ReminderRule.decalage_jours, ReminderRule.created_at)
+    rows, total = await paginate(ctx.session, stmt, params)
     return page_of(rows, total, params)
 
 
@@ -73,13 +75,15 @@ async def create_overdue_case(body: OverdueCaseCreate, ctx: Annotated[Ctx, Depen
 
 @overdue_cases.get("", response_model=Page[OverdueCaseOut], summary="Lister les cas de retard")
 async def list_overdue_cases(ctx: Annotated[Ctx, Depends(require("rec.overdue_cases", "view"))],
-                             params: Annotated[PageParams, Depends()],
-                             client_id: Annotated[UUID, Query(alias="clientId")] = None) -> dict:
+                             params: Annotated[PageParams, Depends(page_params)],
+                             client_id: Annotated[UUID | None, Query(alias="clientId")] = None,
+                             statut: str | None = None) -> dict:
+    stmt = select(OverdueCase).order_by(OverdueCase.created_at.desc())
     if client_id:
-        rows = await OverdueCaseService.list_by_client(ctx.session, client_id, params.skip, params.limit)
-        total = len(rows)
-    else:
-        rows, total = await paginate(ctx.session, OverdueCase, params)
+        stmt = stmt.where(OverdueCase.client_id == client_id)
+    if statut:
+        stmt = stmt.where(OverdueCase.statut == statut)
+    rows, total = await paginate(ctx.session, stmt, params)
     return page_of(rows, total, params)
 
 
@@ -102,6 +106,20 @@ payment_promises = APIRouter(prefix="/payment-promises", tags=["Promesses de pai
 @payment_promises.post("", response_model=PaymentPromiseOut, status_code=201, summary="Créer une promesse de paiement")
 async def create_payment_promise(body: PaymentPromiseCreate, ctx: Annotated[Ctx, Depends(require("rec.payment_promises", "create"))]) -> PaymentPromiseOut:
     return await PaymentPromiseService.create(ctx.session, body)
+
+
+@payment_promises.get("", response_model=Page[PaymentPromiseOut], summary="Lister les promesses de paiement")
+async def list_payment_promises(ctx: Annotated[Ctx, Depends(require("rec.payment_promises", "view"))],
+                                params: Annotated[PageParams, Depends(page_params)],
+                                case_id: Annotated[UUID | None, Query(alias="caseId")] = None,
+                                statut: str | None = None) -> dict:
+    stmt = select(PaymentPromise).order_by(PaymentPromise.date_promise, PaymentPromise.created_at)
+    if case_id:
+        stmt = stmt.where(PaymentPromise.case_id == case_id)
+    if statut:
+        stmt = stmt.where(PaymentPromise.statut == statut)
+    rows, total = await paginate(ctx.session, stmt, params)
+    return page_of(rows, total, params)
 
 
 @payment_promises.get("/{promise_id}", response_model=PaymentPromiseOut, summary="Récupérer une promesse de paiement")
@@ -134,13 +152,12 @@ async def get_penalty(penalty_id: UUID,
 
 @penalties.get("", response_model=Page[PenaltyOut], summary="Lister les pénalités d'une échéance")
 async def list_penalties(ctx: Annotated[Ctx, Depends(require("rec.penalties", "view"))],
-                         params: Annotated[PageParams, Depends()],
+                         params: Annotated[PageParams, Depends(page_params)],
                          installment_id: Annotated[int | None, Query(alias="installmentId")] = None) -> dict:
-    if installment_id:
-        rows = await PenaltyService.list_by_installment(ctx.session, installment_id)
-        total = len(rows)
-    else:
-        rows, total = await paginate(ctx.session, Penalty, params)
+    stmt = select(Penalty).order_by(Penalty.periode.desc(), Penalty.created_at.desc())
+    if installment_id is not None:
+        stmt = stmt.where(Penalty.installment_id == installment_id)
+    rows, total = await paginate(ctx.session, stmt, params)
     return page_of(rows, total, params)
 
 
@@ -156,13 +173,15 @@ async def create_claim(body: ClaimCreate, ctx: Annotated[Ctx, Depends(require("r
 
 @claims.get("", response_model=Page[ClaimOut], summary="Lister les réclamations")
 async def list_claims(ctx: Annotated[Ctx, Depends(require("rec.claims", "view"))],
-                      params: Annotated[PageParams, Depends()],
-                      client_id: Annotated[UUID, Query(alias="clientId")] = None) -> dict:
+                      params: Annotated[PageParams, Depends(page_params)],
+                      client_id: Annotated[UUID | None, Query(alias="clientId")] = None,
+                      statut: str | None = None) -> dict:
+    stmt = select(Claim).order_by(Claim.created_at.desc())
     if client_id:
-        rows = await ClaimService.list_by_client(ctx.session, client_id, params.skip, params.limit)
-        total = len(rows)
-    else:
-        rows, total = await paginate(ctx.session, Claim, params)
+        stmt = stmt.where(Claim.client_id == client_id)
+    if statut:
+        stmt = stmt.where(Claim.statut == statut)
+    rows, total = await paginate(ctx.session, stmt, params)
     return page_of(rows, total, params)
 
 
