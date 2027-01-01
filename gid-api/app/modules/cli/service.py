@@ -172,8 +172,11 @@ class ClientService:
         except IntegrityError as e:
             await db.rollback()
             # Vérifier le code PostgreSQL 23505 (unique_violation) — asyncpg expose sqlstate
-            pgcode = getattr(e.orig, "sqlstate", None) or getattr(e.orig, "pgcode", None)
-            constraint = getattr(e.orig, "constraint_name", "") or ""
+            # Avec asyncpg, e.orig est l'adaptateur SQLAlchemy : le nom de contrainte est sur l'erreur d'origine
+            cause = getattr(e.orig, "__cause__", None)
+            pgcode = (getattr(e.orig, "sqlstate", None) or getattr(e.orig, "pgcode", None)
+                      or getattr(cause, "sqlstate", None))
+            constraint = getattr(e.orig, "constraint_name", None) or getattr(cause, "constraint_name", None) or ""
             if pgcode == "23505" and data.client_op_id and "client_op_id" in constraint.lower():
                     # Relire la fiche existante (idempotence)
                     existing = await db.execute(
@@ -571,9 +574,11 @@ class ClientService:
         Pour l'instant, utilise un générateur basé sur UUID v7 pour les tests.
         TODO : Implémenter une séquence par pays dans la configuration.
         """
-        # Code unique garanti par uuid7 (triable par temps) — pas de collision temporelle
+        # Les 12 premiers caractères d'un uuid7 ne sont que l'horodatage en millisecondes : on ajoute
+        # la partie aléatoire, sinon deux créations dans la même milliseconde ont le même code.
         from app.core.ids import uuid7
-        return f"CLI{uuid7().hex[:12].upper()}"
+        h = uuid7().hex
+        return f"CLI{(h[:12] + h[-8:]).upper()}"
 
     def _generate_card_code(self, db: AsyncSession) -> str:
         """Génère un code de carte client (pas uuid7).
@@ -582,9 +587,10 @@ class ClientService:
         Pour l'instant, utilise un générateur basé sur UUID v7 pour les tests.
         TODO : Implémenter une séquence par pays dans la configuration.
         """
-        # Code unique garanti par uuid7 (triable par temps) — pas de collision temporelle
+        # Horodatage + partie aléatoire de l'uuid7 (voir _generate_client_code)
         from app.core.ids import uuid7
-        return f"CARD{uuid7().hex[:12].upper()}"
+        h = uuid7().hex
+        return f"CARD{(h[:12] + h[-8:]).upper()}"
 
     def _generate_qr_code(self, card_code: str) -> str:
         """Génère le QR de la carte (contient uniquement le code)."""
