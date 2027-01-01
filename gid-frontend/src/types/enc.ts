@@ -7,7 +7,7 @@ export interface Payment {
   installment_id: string | null;
   amount: number;
   mode: 'cash' | 'mobile_money' | 'qr';
-  status: 'declared' | 'validated' | 'rejected';
+  status: 'declared' | 'pending_validation' | 'validated' | 'rejected';
   rejection_reason: string | null;
   commercial_id: string;
   device_id: string | null;
@@ -21,8 +21,8 @@ export interface Payment {
 
 export interface PaymentCreate {
   client_id: string;
-  sale_id?: string;
-  installment_id?: string;
+  sale_id?: number;  // contrat de vente VTE (identifiant entier)
+  installment_id?: number;  // échéance VTE imputée à l'approbation finale
   amount: number;
   mode: 'cash' | 'mobile_money' | 'qr';
   commercial_id: string;

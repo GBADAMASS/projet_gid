@@ -22,6 +22,7 @@ from app.modules.vte.schemas import (
 from app.modules.vte.service import VteService
 from app.modules.vte.models import PaymentPlanConfig as PaymentPlanConfigModel
 from app.modules.vte.models import Installment as InstallmentModel
+from app.modules.vte.models import InstallmentContract as InstallmentContractModel
 
 router = APIRouter(prefix="/payment-plans", tags=["payment-plans"])
 contracts_router = APIRouter(prefix="/contracts", tags=["contracts"])
@@ -76,7 +77,7 @@ async def get_contract(
 ):
     """Récupère un contrat."""
     ctx = await require("vte.contracts", "view")(ctx)
-    contract = await ctx.session.get(InstallmentContract, id)
+    contract = await ctx.session.get(InstallmentContractModel, id)
     if not contract:
         raise HTTPException(status_code=404, detail="Contrat non trouvé")
     return contract

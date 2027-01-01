@@ -143,8 +143,25 @@ class VteService:
         LOGIQUE CRITIQUE : Imputation sur l'échéance la plus ancienne,
         ordre pénalité/principal, trop-perçu géré.
         """
+        payment = await self.apply_installment_payment(db, data.installment_id, data.amount, user_id)
+        await db.commit()
+        await db.refresh(payment)
+        return payment
+
+    async def apply_installment_payment(
+        self,
+        db: AsyncSession,
+        installment_id: int,
+        amount: int,
+        user_id: UUID,
+    ) -> InstallmentPayment:
+        """Impute un paiement sur une échéance, sans valider la transaction.
+
+        Utilisé par record_payment (route VTE) et par ENC lors de l'approbation finale d'un versement :
+        l'appelant décide du commit.
+        """
         # Récupérer l'échéance
-        installment = await db.get(Installment, data.installment_id)
+        installment = await db.get(Installment, installment_id)
         if not installment:
             raise NotFoundError("Échéance non trouvée")
 
@@ -155,7 +172,7 @@ class VteService:
         payment = InstallmentPayment(
             contract_id=installment.contract_id,
             installment_id=installment.id,
-            amount=data.amount,
+            amount=amount,
             paid_at=datetime.now(),
             created_by_id=user_id,
         )
@@ -163,8 +180,8 @@ class VteService:
         await db.flush()
 
         # Mettre à jour l'échéance
-        installment.paid_amount += data.amount
-        installment.balance -= data.amount
+        installment.paid_amount += amount
+        installment.balance -= amount
 
         # Gérer le trop-perçu
         if installment.balance < 0:
@@ -179,8 +196,8 @@ class VteService:
 
         # Mettre à jour le contrat
         contract = await db.get(InstallmentContract, installment.contract_id)
-        contract.paid_amount += data.amount
-        contract.balance -= data.amount
+        contract.paid_amount += amount
+        contract.balance -= amount
 
         if contract.balance == 0:
             contract.status = "solde"
@@ -197,8 +214,7 @@ class VteService:
             after={"amount": payment.amount, "installment_id": installment.id},
         )
 
-        await db.commit()
-        await db.refresh(payment)
+        await db.flush()
         return payment
 
     async def create_collection_case(

@@ -1,7 +1,7 @@
 """Service métier pour le module ENC."""
-from datetime import datetime, timedelta
+import logging
+from datetime import datetime, timedelta, timezone
 from uuid import UUID
-import httpx
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -16,10 +16,7 @@ from app.modules.enc.schemas import (CommercialQRCreate, CommercialQROut, Mobile
                                       ReceiptOut)
 
 
-# Client HTTP pour les appels inter-modules (VTE, CPT)
-HTTP_CLIENT = httpx.AsyncClient(timeout=30.0)
-VTE_API_BASE = "http://localhost:8000/api/v1/vte"
-CPT_API_BASE = "http://localhost:8000/api/v1/cpt"
+log = logging.getLogger("gid.enc")
 
 
 class PaymentService:
@@ -88,82 +85,61 @@ class PaymentService:
         await record(session, actor or SYSTEM, "payment.approve_final", "payment", payment.id,
                     before=before, after=after, reason=reason, require_reason=True)
 
-        # Notifier le module VTE si un échéance est imputée
-        if payment.installment_id:
-            await PaymentService._notify_vte_payment(payment)
-
-        # Notifier le module VTE pour le déclencheur de commission
-        if payment.sale_id:
-            await PaymentService._notify_vte_commission(payment)
-
-        # Notifier le module CPT pour l'écriture comptable
-        await PaymentService._notify_cpt_journal_entry(payment)
+        # Intégrations dans la même transaction que l'approbation (pas d'appel HTTP vers sa propre API) :
+        # chacune dans un SAVEPOINT, pour qu'un échec n'empêche pas la validation du versement.
+        approved_by = actor.user_id if actor else None
+        await PaymentService._notify_vte_payment(session, payment, approved_by)
+        await PaymentService._notify_cpt_journal_entry(session, payment)
 
         return payment
 
     @staticmethod
-    async def _notify_vte_payment(payment: Payment) -> None:
-        """Notifie le module VTE qu'un versement a été validé."""
+    async def _notify_vte_payment(session: AsyncSession, payment: Payment, user_id: UUID | None = None) -> bool:
+        """Impute le versement validé sur l'échéance VTE (identifiant entier du module VTE).
+
+        Renvoie True si l'imputation a été faite. Un échec est journalisé sans bloquer la validation.
+        """
         if not payment.installment_id:
-            return
-
+            return False
+        if not str(payment.installment_id).isdigit():
+            log.warning("ENC→VTE : échéance %s non reconnue par VTE (identifiant entier attendu), versement %s",
+                        payment.installment_id, payment.id)
+            return False
+        from app.modules.vte.service import VteService
         try:
-            response = await HTTP_CLIENT.post(
-                f"{VTE_API_BASE}/installments/{payment.installment_id}/payment",
-                json={
-                    "payment_id": payment.id,
-                    "amount": payment.amount,
-                    "payment_date": payment.updated_at.isoformat(),
-                    "payment_mode": payment.mode,
-                    "reference": payment.receipt_number,
-                }
-            )
-            response.raise_for_status()
-        except Exception as e:
-            # Log l'erreur mais ne bloque pas la validation
-            # TODO: Implémenter un système de retry ou de file d'attente
-            pass
+            async with session.begin_nested():
+                await VteService().apply_installment_payment(
+                    session, int(payment.installment_id), payment.amount,
+                    user_id or UUID(str(payment.commercial_id)))
+            return True
+        except Exception:  # noqa: BLE001 — l'échec d'intégration ne doit pas bloquer l'encaissement
+            log.exception("ENC→VTE : imputation impossible pour le versement %s", payment.id)
+            return False
 
     @staticmethod
-    async def _notify_vte_commission(payment: Payment) -> None:
-        """Notifie le module VTE pour le déclencheur de commission."""
-        try:
-            response = await HTTP_CLIENT.post(
-                f"{VTE_API_BASE}/sales/{payment.sale_id}/commission-trigger",
-                json={
-                    "payment_id": payment.id,
-                    "amount": payment.amount,
-                    "commercial_id": payment.commercial_id,
-                    "trigger_date": payment.updated_at.isoformat(),
-                }
-            )
-            response.raise_for_status()
-        except Exception as e:
-            # Log l'erreur mais ne bloque pas la validation
-            # TODO: Implémenter un système de retry ou de file d'attente
-            pass
+    async def _notify_cpt_journal_entry(session: AsyncSession, payment: Payment) -> bool:
+        """Génère l'écriture comptable du versement validé (module CPT).
 
-    @staticmethod
-    async def _notify_cpt_journal_entry(payment: Payment) -> None:
-        """Notifie le module CPT pour générer l'écriture comptable."""
+        Renvoie True si l'écriture a été créée. Sans plan comptable, journal de caisse ou période ouverte,
+        l'échec est journalisé sans bloquer la validation.
+        """
+        from app.modules.cpt.integration import IntegrationService
         try:
-            response = await HTTP_CLIENT.post(
-                f"{CPT_API_BASE}/journal-entries/payment",
-                json={
-                    "payment_id": payment.id,
-                    "client_id": payment.client_id,
-                    "amount": payment.amount,
-                    "payment_mode": payment.mode,
-                    "payment_date": payment.updated_at.isoformat(),
-                    "commercial_id": payment.commercial_id,
-                    "reference": payment.receipt_number,
-                }
-            )
-            response.raise_for_status()
-        except Exception as e:
-            # Log l'erreur mais ne bloque pas la validation
-            # TODO: Implémenter un système de retry ou de file d'attente
-            pass
+            async with session.begin_nested():
+                await IntegrationService.create_payment_move(
+                    session=session,
+                    payment_id=payment.id,
+                    client_id=payment.client_id,
+                    amount=payment.amount,
+                    payment_mode=payment.mode,
+                    payment_date=datetime.now(timezone.utc).isoformat(),
+                    commercial_id=payment.commercial_id,
+                    reference=payment.receipt_number or str(payment.id),
+                )
+            return True
+        except Exception:  # noqa: BLE001
+            log.exception("ENC→CPT : écriture comptable impossible pour le versement %s", payment.id)
+            return False
 
     @staticmethod
     async def reject(session: AsyncSession, payment_id: UUID, reason: str, actor: Actor | None = None) -> Payment:

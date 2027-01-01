@@ -205,12 +205,12 @@ async def test_enc_to_vte_payment_notification(session: AsyncSession):
     session.add(payment)
     await session.flush()
     
-    # La notification sera tentée mais peut échouer si VTE n'est pas disponible
-    # C'est acceptable - l'important est que cela ne bloque pas la validation
-    try:
-        await PaymentService._notify_vte_payment(payment)
-    except Exception:
-        pass  # Erreur acceptable si VTE n'est pas disponible
+    # Échéance non reconnue par VTE (identifiant non entier) : aucune imputation, aucune exception
+    assert await PaymentService._notify_vte_payment(session, payment) is False
+    # Échéance VTE inexistante : l'échec est isolé dans un SAVEPOINT, la session reste utilisable
+    payment.installment_id = "999999"
+    assert await PaymentService._notify_vte_payment(session, payment) is False
+    assert (await session.execute(select(User.id).limit(1))).scalar_one() is not None
 
 
 @pytest.mark.asyncio
@@ -231,9 +231,6 @@ async def test_enc_to_cpt_journal_entry_notification(session: AsyncSession):
     session.add(payment)
     await session.flush()
     
-    # La notification sera tentée mais peut échouer si CPT n'est pas configuré
-    # C'est acceptable - l'important est que cela ne bloque pas la validation
-    try:
-        await PaymentService._notify_cpt_journal_entry(payment)
-    except Exception:
-        pass  # Erreur acceptable si CPT n'est pas configuré
+    # Sans plan comptable ni journal de caisse, l'écriture est impossible : échec isolé, sans exception
+    assert await PaymentService._notify_cpt_journal_entry(session, payment) is False
+    assert (await session.get(Payment, payment.id)) is not None

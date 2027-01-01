@@ -182,3 +182,45 @@ async def test_get_payment_requires_permission(client: AsyncClient, headers):
     h = await headers("client")
     r = await client.get("/api/v1/enc/payments/00000000-0000-0000-0000-000000000001", headers=h)
     assert r.status_code == 403
+
+
+@pytest.mark.asyncio
+async def test_approve_final_imputes_vte_installment(client: AsyncClient, headers):
+    """L'approbation finale impute le versement sur l'échéance VTE, dans la même transaction (sans HTTP)."""
+    h_admin = await headers("admin")
+    r = await client.post("/api/v1/payment-plans", headers=h_admin, json={
+        "name": "ENC→VTE", "installment_count": 1, "fee_percent": 0, "frequency": "mensuelle", "country_code": "TG",
+    })
+    assert r.status_code == 201, r.text
+    r = await client.post("/api/v1/contracts", headers=await headers("agent"), json={
+        "payment_plan_id": r.json()["id"], "client_id": "11111111-1111-4111-8111-111111111111",
+        "client_name": "Client ENC", "dossier": "DOS-ENC", "country_code": "TG", "purchase_id": 1,
+        "product_name": "Téléphone", "principal_amount": 20000, "fee_percent": 0,
+        "installment_count": 1, "frequency": "mensuelle",
+    })
+    assert r.status_code == 201, r.text
+    contract = r.json()
+    r = await client.post("/api/v1/installments", headers=h_admin, json={
+        "contract_id": contract["id"], "number": 98, "due_date": "2027-02-01", "amount": 10000,
+    })
+    assert r.status_code == 201, r.text
+    installment = r.json()
+
+    h_agent = await headers("agent")
+    r = await client.post("/api/v1/enc/payments", headers=h_agent, json={
+        "client_id": await _client_id(client, headers), "sale_id": contract["id"],
+        "installment_id": installment["id"], "amount": 4000, "mode": "cash", "country_code": "TG",
+    })
+    assert r.status_code == 201, r.text
+    payment_id = r.json()["id"]
+    r = await client.post(f"/api/v1/enc/payments/{payment_id}/validate", headers=await headers("comptable"),
+                          json={"reason": "Validation comptable"})
+    assert r.status_code == 200, r.text
+    r = await client.post(f"/api/v1/enc/payments/{payment_id}/approve-final", headers=await headers("superviseur"),
+                          json={"reason": "Approbation finale"})
+    assert r.status_code == 200, r.text
+    assert r.json()["status"] == "validated"
+
+    r = await client.get(f"/api/v1/contracts/{contract['id']}", headers=h_admin)
+    assert r.status_code == 200, r.text
+    assert r.json()["paid_amount"] == contract["paid_amount"] + 4000

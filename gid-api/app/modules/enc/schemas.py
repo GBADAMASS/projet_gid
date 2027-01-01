@@ -9,8 +9,9 @@ from pydantic import BaseModel, Field
 class PaymentCreate(BaseModel):
     """Création d'un versement."""
     client_id: UUID
-    sale_id: UUID | None = None
-    installment_id: UUID | None = None
+    # Identifiants du module VTE (entiers) : contrat de vente et échéance imputée
+    sale_id: int | None = Field(None, description="Contrat de vente VTE")
+    installment_id: int | None = Field(None, description="Échéance VTE imputée à l'approbation finale")
     amount: int = Field(gt=0, description="Montant en FCFA")
     mode: str = Field(description="cash, mobile_money, qr")
     device_id: UUID | None = None
@@ -23,8 +24,8 @@ class PaymentOut(BaseModel):
     """Versement en lecture."""
     id: UUID
     client_id: UUID
-    sale_id: UUID | None
-    installment_id: UUID | None
+    sale_id: str | None
+    installment_id: str | None
     amount: int
     mode: str
     status: str
