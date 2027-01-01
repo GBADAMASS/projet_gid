@@ -232,7 +232,7 @@ class PenaltyService:
         return PenaltyOut.model_validate(penalty)
 
     @staticmethod
-    async def list_by_installment(db: AsyncSession, installment_id: UUID) -> list[PenaltyOut]:
+    async def list_by_installment(db: AsyncSession, installment_id: int) -> list[PenaltyOut]:
         """Lister les pénalités d'une échéance."""
         result = await db.execute(
             select(Penalty)

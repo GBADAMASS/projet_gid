@@ -41,7 +41,8 @@ class ReminderLog(UUIDPk, CountryBase):
         UniqueConstraint("installment_id", "rule_id", name="reminder_log_unique"),
     )
 
-    installment_id: Mapped[UUID] = mapped_column(nullable=False, doc="Échéance concernée")
+    installment_id: Mapped[int] = mapped_column(ForeignKey("installment.id", ondelete="CASCADE"), nullable=False,
+                                                index=True, doc="Échéance VTE concernée")
     rule_id: Mapped[UUID] = mapped_column(ForeignKey("reminder_rule.id", ondelete="CASCADE"), nullable=False)
     envoye_le: Mapped[date] = mapped_column(Date, nullable=False, default=func.now())
     canal: Mapped[str | None] = mapped_column(String(20), nullable=True)
@@ -58,8 +59,10 @@ class OverdueCase(UUIDPk, Timestamps, CountryBase):
         UniqueConstraint("installment_id", name="overdue_case_unique"),
     )
 
-    installment_id: Mapped[UUID] = mapped_column(nullable=False, unique=True, doc="Échéance en retard")
-    sale_id: Mapped[UUID] = mapped_column(nullable=False, doc="Référence vers la vente")
+    installment_id: Mapped[int] = mapped_column(ForeignKey("installment.id", ondelete="CASCADE"), nullable=False,
+                                                unique=True, index=True, doc="Échéance VTE en retard")
+    sale_id: Mapped[int] = mapped_column(ForeignKey("installment_contract.id", ondelete="CASCADE"), nullable=False,
+                                         index=True, doc="Contrat VTE concerné")
     client_id: Mapped[UUID] = mapped_column(nullable=False, doc="Client concerné")
     jours_retard: Mapped[int] = mapped_column(Integer, nullable=False, doc="Nombre de jours de retard")
     statut: Mapped[str] = mapped_column(String(20), default="ouvert", nullable=False)
@@ -92,7 +95,8 @@ class Penalty(UUIDPk, Timestamps, CountryBase):
         UniqueConstraint("installment_id", "periode", name="penalty_unique"),
     )
 
-    installment_id: Mapped[UUID] = mapped_column(nullable=False, doc="Échéance concernée")
+    installment_id: Mapped[int] = mapped_column(ForeignKey("installment.id", ondelete="CASCADE"), nullable=False,
+                                                index=True, doc="Échéance VTE concernée")
     periode: Mapped[date] = mapped_column(Date, nullable=False, doc="Période de la pénalité")
     regle: Mapped[dict[str, Any] | None] = mapped_column(JSONB, nullable=True, doc="Règle de calcul appliquée")
     montant: Mapped[int] = mapped_column(BigInteger, nullable=False, doc="Montant de la pénalité en FCFA")
@@ -107,7 +111,8 @@ class Claim(UUIDPk, Timestamps, CountryBase):
     )
 
     client_id: Mapped[UUID] = mapped_column(nullable=False, doc="Client qui réclame")
-    sale_id: Mapped[UUID | None] = mapped_column(nullable=True, doc="Référence vers la vente concernée")
+    sale_id: Mapped[int | None] = mapped_column(ForeignKey("installment_contract.id", ondelete="SET NULL"),
+                                                nullable=True, index=True, doc="Contrat VTE concerné")
     objet: Mapped[str] = mapped_column(String(500), nullable=False, doc="Objet de la réclamation")
     statut: Mapped[str] = mapped_column(String(20), default="ouverte", nullable=False)
     canal: Mapped[str | None] = mapped_column(String(50), nullable=True, doc="Canal de la réclamation")

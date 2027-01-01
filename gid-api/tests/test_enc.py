@@ -224,3 +224,46 @@ async def test_approve_final_imputes_vte_installment(client: AsyncClient, header
     r = await client.get(f"/api/v1/contracts/{contract['id']}", headers=h_admin)
     assert r.status_code == 200, r.text
     assert r.json()["paid_amount"] == contract["paid_amount"] + 4000
+
+
+@pytest.mark.asyncio
+async def test_approve_final_closes_rec_overdue_case(client: AsyncClient, headers):
+    """ENC → VTE → REC : le versement qui solde une échéance en retard clôt son dossier de recouvrement."""
+    h_admin = await headers("admin")
+    r = await client.post("/api/v1/payment-plans", headers=h_admin, json={
+        "name": "ENC→REC", "installment_count": 1, "fee_percent": 0, "frequency": "mensuelle", "country_code": "TG",
+    })
+    r = await client.post("/api/v1/contracts", headers=await headers("agent"), json={
+        "payment_plan_id": r.json()["id"], "client_id": "11111111-1111-4111-8111-111111111111",
+        "client_name": "Client REC", "dossier": "DOS-REC", "country_code": "TG", "purchase_id": 1,
+        "product_name": "Téléviseur", "principal_amount": 10000, "fee_percent": 0,
+        "installment_count": 1, "frequency": "mensuelle",
+    })
+    contract = r.json()
+    r = await client.post("/api/v1/installments", headers=h_admin, json={
+        "contract_id": contract["id"], "number": 97, "due_date": "2026-11-01", "amount": 10000,
+    })
+    assert r.status_code == 201, r.text
+    installment = r.json()
+
+    # Détection du retard (ce que fait la tâche quotidienne)
+    r = await client.post(f"/api/v1/rec/integrations/detect-overdue?installmentId={installment['id']}",
+                          headers=h_admin)
+    assert r.status_code == 200, r.text
+    assert r.json()["status"] == "detected"
+    case_id = r.json()["case_id"]
+
+    r = await client.post("/api/v1/enc/payments", headers=await headers("agent"), json={
+        "client_id": await _client_id(client, headers), "sale_id": contract["id"],
+        "installment_id": installment["id"], "amount": 10000, "mode": "cash", "country_code": "TG",
+    })
+    payment_id = r.json()["id"]
+    await client.post(f"/api/v1/enc/payments/{payment_id}/validate", headers=await headers("comptable"),
+                      json={"reason": "Validation comptable"})
+    r = await client.post(f"/api/v1/enc/payments/{payment_id}/approve-final", headers=await headers("superviseur"),
+                          json={"reason": "Approbation finale"})
+    assert r.status_code == 200, r.text
+
+    r = await client.get(f"/api/v1/rec/overdue-cases/{case_id}", headers=h_admin)
+    assert r.status_code == 200, r.text
+    assert r.json()["statut"] == "solde"

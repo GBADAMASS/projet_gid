@@ -45,7 +45,7 @@ class ReminderRuleUpdate(Schema):
 class ReminderLogOut(Schema):
     """Journal de relance."""
     id: UUID
-    installment_id: UUID
+    installment_id: int
     rule_id: UUID
     envoye_le: date
     canal: str | None
@@ -57,8 +57,8 @@ class ReminderLogOut(Schema):
 
 class OverdueCaseCreate(Schema):
     """Création d'un cas de retard."""
-    installment_id: UUID = Field(..., description="Échéance en retard")
-    sale_id: UUID = Field(..., description="Référence vers la vente")
+    installment_id: int = Field(..., description="Échéance VTE en retard")
+    sale_id: int = Field(..., description="Contrat VTE")
     client_id: UUID = Field(..., description="Client concerné")
     jours_retard: int = Field(ge=0, description="Nombre de jours de retard")
     agent_id: UUID | None = Field(None, description="Agent en charge")
@@ -67,8 +67,8 @@ class OverdueCaseCreate(Schema):
 class OverdueCaseOut(Schema):
     """Cas de retard."""
     id: UUID
-    installment_id: UUID
-    sale_id: UUID
+    installment_id: int
+    sale_id: int
     client_id: UUID
     jours_retard: int
     statut: str
@@ -116,7 +116,7 @@ class PaymentPromiseUpdate(Schema):
 
 class PenaltyCreate(Schema):
     """Création d'une pénalité."""
-    installment_id: UUID = Field(..., description="Échéance concernée")
+    installment_id: int = Field(..., description="Échéance concernée")
     periode: date = Field(..., description="Période de la pénalité")
     regle: dict[str, Any] | None = Field(None, description="Règle de calcul appliquée")
     montant: int = Field(gt=0, description="Montant de la pénalité en FCFA")
@@ -125,7 +125,7 @@ class PenaltyCreate(Schema):
 class PenaltyOut(Schema):
     """Pénalité."""
     id: UUID
-    installment_id: UUID
+    installment_id: int
     periode: date
     regle: dict[str, Any] | None
     montant: int
@@ -139,7 +139,7 @@ class PenaltyOut(Schema):
 class ClaimCreate(Schema):
     """Création d'une réclamation."""
     client_id: UUID = Field(..., description="Client qui réclame")
-    sale_id: UUID | None = Field(None, description="Référence vers la vente concernée")
+    sale_id: int | None = Field(None, description="Référence vers la vente concernée")
     objet: str = Field(max_length=500, description="Objet de la réclamation")
     canal: str | None = Field(None, max_length=50, description="Canal de la réclamation")
     delai_reponse: date | None = Field(None, description="Date limite de réponse")
@@ -150,7 +150,7 @@ class ClaimOut(Schema):
     """Réclamation."""
     id: UUID
     client_id: UUID
-    sale_id: UUID | None
+    sale_id: int | None
     objet: str
     statut: str
     canal: str | None

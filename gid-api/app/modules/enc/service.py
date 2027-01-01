@@ -95,7 +95,7 @@ class PaymentService:
 
     @staticmethod
     async def _notify_vte_payment(session: AsyncSession, payment: Payment, user_id: UUID | None = None) -> bool:
-        """Impute le versement validé sur l'échéance VTE (identifiant entier du module VTE).
+        """Impute le versement validé sur l'échéance VTE (identifiant entier) puis met à jour le recouvrement (REC).
 
         Renvoie True si l'imputation a été faite. Un échec est journalisé sans bloquer la validation.
         """
@@ -105,12 +105,16 @@ class PaymentService:
             log.warning("ENC→VTE : échéance %s non reconnue par VTE (identifiant entier attendu), versement %s",
                         payment.installment_id, payment.id)
             return False
+        from app.modules.rec.integration import RecIntegrationService
         from app.modules.vte.service import VteService
         try:
             async with session.begin_nested():
                 await VteService().apply_installment_payment(
                     session, int(payment.installment_id), payment.amount,
                     user_id or UUID(str(payment.commercial_id)))
+                # REC : l'échéance soldée clôt son dossier de retard, les promesses couvertes sont tenues
+                await RecIntegrationService.resolve_overdue_on_payment(
+                    session, int(payment.installment_id), payment.amount)
             return True
         except Exception:  # noqa: BLE001 — l'échec d'intégration ne doit pas bloquer l'encaissement
             log.exception("ENC→VTE : imputation impossible pour le versement %s", payment.id)

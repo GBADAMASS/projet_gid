@@ -92,6 +92,21 @@ def submit_anchors() -> dict[str, Any]:
     return _run(run)
 
 
+@celery.task(name="gid.detect_overdue")
+def detect_overdue() -> dict[str, Any]:
+    """REC : ouvre chaque jour les dossiers de retard des échéances VTE échues et non soldées, pays par pays."""
+    from app.modules.rec.integration import RecIntegrationService
+
+    async def run() -> dict[str, Any]:
+        out = {}
+        for country in databases.countries():
+            async with databases.session(country) as s:
+                out[country] = await RecIntegrationService.detect_overdue_installments(s)
+                await s.commit()
+        return out
+    return _run(run)
+
+
 @celery.task(name="gid.backup_country")
 def backup_country(country: str) -> dict[str, Any]:
     from app.modules.security.backups import run_backup
@@ -112,6 +127,7 @@ celery.conf.beat_schedule = {
     "webhooks": {"task": "gid.deliver_webhooks", "schedule": 30.0},
     "ancres-blockchain": {"task": "gid.submit_anchors", "schedule": 60.0},
     "notifications": {"task": "gid.dispatch_notifications", "schedule": 15.0},
+    "retards-echeances": {"task": "gid.detect_overdue", "schedule": crontab(hour=0, minute=30)},
     "audit-quotidien": {"task": "gid.verify_audit_chains", "schedule": crontab(hour=2, minute=0)},
     "sauvegarde-nocturne": {"task": "gid.backup_all", "schedule": crontab(hour=1, minute=30)},
 }

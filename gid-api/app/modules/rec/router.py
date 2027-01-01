@@ -135,7 +135,7 @@ async def get_penalty(penalty_id: UUID,
 @penalties.get("", response_model=Page[PenaltyOut], summary="Lister les pénalités d'une échéance")
 async def list_penalties(ctx: Annotated[Ctx, Depends(require("rec.penalties", "view"))],
                          params: Annotated[PageParams, Depends()],
-                         installment_id: Annotated[UUID, Query(alias="installmentId")] = None) -> dict:
+                         installment_id: Annotated[int | None, Query(alias="installmentId")] = None) -> dict:
     if installment_id:
         rows = await PenaltyService.list_by_installment(ctx.session, installment_id)
         total = len(rows)
@@ -197,38 +197,34 @@ async def list_claim_events(claim_id: Annotated[UUID, Query(alias="claimId")], c
 integrations = APIRouter(prefix="/integrations", tags=["Intégrations"])
 
 
-@integrations.post("/detect-overdue", status_code=201, summary="Détecter un cas de retard (appelé par ENC)")
+@integrations.post("/detect-overdue", summary="Détecter les échéances VTE en retard (toutes, ou une seule)")
 async def detect_overdue(
-    installment_id: UUID,
-    sale_id: UUID,
-    client_id: UUID,
-    due_date: str,
-    amount_due: int,
-    ctx: Annotated[Ctx, Depends(require("rec.overdue_cases", "create"))]
+    ctx: Annotated[Ctx, Depends(require("rec.overdue_cases", "create"))],
+    installment_id: Annotated[int | None, Query(alias="installmentId")] = None,
 ) -> dict:
-    """Endpoint appelé par le module ENC lors de la validation d'un paiement incomplet."""
-    from datetime import datetime
-    case = await RecIntegrationService.detect_overdue_case(
-        ctx.session, installment_id, sale_id, client_id,
-        datetime.fromisoformat(due_date).date(), amount_due
-    )
-    if case:
-        return {"case_id": case.id, "status": "detected"}
-    return {"status": "no_overdue"}
+    """Ouvre les dossiers de retard des échéances VTE échues et non soldées (la tâche quotidienne fait de même)."""
+    if installment_id is not None:
+        case = await RecIntegrationService.detect_overdue_case(ctx.session, installment_id)
+        await ctx.session.commit()
+        if case:
+            return {"case_id": case.id, "status": "detected", "jours_retard": case.jours_retard}
+        return {"status": "no_overdue"}
+    report = await RecIntegrationService.detect_overdue_installments(ctx.session)
+    await ctx.session.commit()
+    return report
 
 
-@integrations.post("/resolve-overdue", summary="Résoudre un cas de retard (appelé par ENC)")
+@integrations.post("/resolve-overdue", summary="Mettre à jour un dossier de retard après un versement")
 async def resolve_overdue(
-    installment_id: UUID,
-    payment_amount: int,
+    installment_id: Annotated[int, Query(alias="installmentId")],
+    payment_amount: Annotated[int, Query(alias="paymentAmount", gt=0)],
     ctx: Annotated[Ctx, Depends(require("rec.overdue_cases", "update"))]
 ) -> dict:
-    """Endpoint appelé par le module ENC lors d'un paiement complet."""
-    case = await RecIntegrationService.resolve_overdue_on_payment(
-        ctx.session, installment_id, payment_amount
-    )
+    """ENC l'appelle directement à l'approbation finale ; la route sert aux corrections manuelles."""
+    case = await RecIntegrationService.resolve_overdue_on_payment(ctx.session, installment_id, payment_amount)
+    await ctx.session.commit()
     if case:
-        return {"case_id": case.id, "status": "resolved"}
+        return {"case_id": case.id, "status": case.statut}
     return {"status": "no_case"}
 
 

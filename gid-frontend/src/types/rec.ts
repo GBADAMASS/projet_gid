@@ -22,7 +22,8 @@ export interface ReminderRuleCreate {
 export interface OverdueCase {
   id: string;
   client_id: string;
-  sale_id: string;
+  installment_id: number;  // échéance VTE
+  sale_id: number;  // contrat VTE
   amount_due: number;
   days_overdue: number;
   status: 'open' | 'in_progress' | 'resolved' | 'escalated';
